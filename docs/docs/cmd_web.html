@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Command Reference ( web mode ) &mdash; cmdbox 2026/11/23 documentation</title>
+  <title>Command Reference ( web mode ) &mdash; cmdbox 2026/11/29 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fafac33" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=357837a9"></script>
+      <script src="../_static/documentation_options.js?v=856b0ad5"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -2902,10 +2902,10 @@
 <tr class="row-odd"><td><p>--user_pass &lt;user_pass&gt;</p></td>
 <td><p>passwd</p></td>
 <td></td>
-<td><p>required</p></td>
 <td></td>
 <td></td>
-<td><p>Specify the user password.</p></td>
+<td></td>
+<td><p>Specify the user password.This step can be omitted if the user performing the action holds the <cite>PFMASTER</cite> or <cite>USERADMIN</cite> role.</p></td>
 </tr>
 <tr class="row-even"><td><p>--signin_file &lt;signin_file&gt;</p></td>
 <td><p>file</p></td>
@@ -4406,7 +4406,15 @@
 <td></td>
 <td><p>Specifies the groups to which the user belongs.</p></td>
 </tr>
-<tr class="row-even"><td><p>--user_home &lt;user_home&gt;</p></td>
+<tr class="row-even"><td><p>--user_role &lt;user_role&gt;</p></td>
+<td><p>str</p></td>
+<td><p>multi</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td><p>Specifies the roles owned by the user. Existing roles are preserved when omitted.</p></td>
+</tr>
+<tr class="row-odd"><td><p>--user_home &lt;user_home&gt;</p></td>
 <td><p>str</p></td>
 <td></td>
 <td><p>required</p></td>
@@ -4414,7 +4422,7 @@
 <td></td>
 <td><p>Specify the home directory for the user.</p></td>
 </tr>
-<tr class="row-odd"><td><p>--signin_file &lt;signin_file&gt;</p></td>
+<tr class="row-even"><td><p>--signin_file &lt;signin_file&gt;</p></td>
 <td><p>file</p></td>
 <td></td>
 <td><p>required</p></td>

@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cmdbox.app.features.cli.cmdbox_a2asv_start &mdash; cmdbox 2026/11/22 documentation</title>
+  <title>cmdbox.app.features.cli.cmdbox_a2asv_start &mdash; cmdbox 2026/11/29 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/custom.css?v=3fafac33" />
@@ -13,7 +13,7 @@
   
       <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../../_static/documentation_options.js?v=9100b3b0"></script>
+      <script src="../../../../../_static/documentation_options.js?v=856b0ad5"></script>
       <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../../_static/js/theme.js"></script>
@@ -218,7 +218,8 @@
                 <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">RESP_WARN</span><span class="p">,</span> <span class="n">msg</span><span class="p">,</span> <span class="kc">None</span>
             <span class="n">signin_data</span> <span class="o">=</span> <span class="n">signin</span><span class="o">.</span><span class="n">Signin</span><span class="o">.</span><span class="n">load_signin_file</span><span class="p">(</span><span class="n">signin_file</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="bp">self</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="n">logger</span><span class="p">)</span> <span class="k">if</span> <span class="n">signin_file</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
             <span class="c1"># ツール側で参照できるようにするためにインスタンス化</span>
-            <span class="n">_web</span> <span class="o">=</span> <span class="n">web</span><span class="o">.</span><span class="n">Web</span><span class="o">.</span><span class="n">getInstance</span><span class="p">(</span><span class="n">logger</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">data</span><span class="p">),</span> <span class="n">appcls</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">appcls</span><span class="p">,</span> <span class="n">ver</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ver</span><span class="p">,</span> <span class="n">language</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">language</span><span class="p">,</span>
+            <span class="n">_web</span> <span class="o">=</span> <span class="n">web</span><span class="o">.</span><span class="n">Web</span><span class="o">.</span><span class="n">getInstance</span><span class="p">(</span><span class="n">logger</span><span class="p">,</span> <span class="n">Path</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">data</span><span class="p">),</span> <span class="n">tenant_id</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">tenant_id</span><span class="p">,</span>
+                                       <span class="n">appcls</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">appcls</span><span class="p">,</span> <span class="n">ver</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">ver</span><span class="p">,</span> <span class="n">language</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">language</span><span class="p">,</span>
                                        <span class="n">redis_host</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">host</span><span class="p">,</span> <span class="n">redis_port</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">port</span><span class="p">,</span> <span class="n">redis_password</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">password</span><span class="p">,</span> <span class="n">svname</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">svname</span><span class="p">,</span>
                                        <span class="n">retry_count</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">retry_count</span><span class="p">,</span> <span class="n">retry_interval</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">retry_interval</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">timeout</span><span class="p">,</span>
                                        <span class="n">signin_file</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">signin_file</span><span class="p">)</span>
@@ -290,7 +291,8 @@
             <span class="k">try</span><span class="p">:</span>
                 <span class="k">def</span><span class="w"> </span><span class="nf">_w</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
                     <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getpid</span><span class="p">()))</span>
-                <span class="n">common</span><span class="o">.</span><span class="n">save_file</span><span class="p">(</span><span class="s2">"a2a.pid"</span><span class="p">,</span> <span class="n">_w</span><span class="p">,</span> <span class="n">nolock</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+                <span class="n">pid_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">data</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"a2a.pid"</span>
+                <span class="n">common</span><span class="o">.</span><span class="n">save_file</span><span class="p">(</span><span class="n">pid_path</span><span class="p">,</span> <span class="n">_w</span><span class="p">,</span> <span class="n">nolock</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
                 <span class="c1"># ブロッキングで稼働</span>
                 <span class="kn">import</span><span class="w"> </span><span class="nn">gevent</span>
                 <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>

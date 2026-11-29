@@ -20,6 +20,7 @@ server ( list ) : ``cmdbox -m server -c list <Option>``
     "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
     "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
     "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
+    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**

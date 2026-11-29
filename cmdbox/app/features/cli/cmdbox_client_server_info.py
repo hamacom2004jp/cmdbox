@@ -141,7 +141,8 @@ class ClientServerInfo(feature.OneshotResultEdgeFeature, validator.Validator):
             int: レスポンスコード
         """
         try:
-            server_info = dict(svname=redis_cli.svname, redis_host=redis_cli.host, redis_port=redis_cli.port, redis_password=redis_cli.password, data_dir=data_dir)
+            #server_info = dict(svname=redis_cli.svname, redis_host=redis_cli.host, redis_port=redis_cli.port, redis_password=redis_cli.password, data_dir=data_dir)
+            server_info = dict(svname=redis_cli.svname, redis_host='*****', redis_port='*****', redis_password='*****', data_dir='*****')
             msg = dict(success=server_info)
             redis_cli.rpush(reskey, msg)
             return self.RESP_SUCCESS

@@ -782,7 +782,7 @@ web ( totp_del ) : ``cmdbox -m web -c totp_del <Option>``
     "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--user_name <user_name>","str","","required","","","Specify a user name."
-    "--user_pass <user_pass>","passwd","","required","","","Specify the user password."
+    "--user_pass <user_pass>","passwd","","","","","Specify the user password.This step can be omitted if the user performing the action holds the `PFMASTER` or `USERADMIN` role."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
 
 **Output Schema**
@@ -1197,6 +1197,7 @@ web ( user_edit ) : ``cmdbox -m web -c user_edit <Option>``
     "--user_pass_hash <user_pass_hash>","str","","","sha1","oauth2 | saml | plain | md5 | sha1 | sha256","Specifies the hash algorithm for user passwords."
     "--user_email <user_email>","str","","","","","Specify the user email. Required when `user_pass_hash` is `oauth2` or `saml`."
     "--user_group <user_group>","str","multi","required","","","Specifies the groups to which the user belongs."
+    "--user_role <user_role>","str","multi","","","","Specifies the roles owned by the user. Existing roles are preserved when omitted."
     "--user_home <user_home>","str","","required","","","Specify the home directory for the user."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
 

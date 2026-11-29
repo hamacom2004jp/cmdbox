@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cmdbox.app.features.web.cmdbox_web_exec_pipe &mdash; cmdbox 2026/11/15 documentation</title>
+  <title>cmdbox.app.features.web.cmdbox_web_exec_pipe &mdash; cmdbox 2026/11/29 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/custom.css?v=3fafac33" />
@@ -13,7 +13,7 @@
   
       <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../../_static/documentation_options.js?v=f7d953b1"></script>
+      <script src="../../../../../_static/documentation_options.js?v=856b0ad5"></script>
       <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../../_static/js/theme.js"></script>
@@ -110,8 +110,9 @@
 <span class="sd">            web (Web): Webオブジェクト</span>
 <span class="sd">            app (FastAPI): FastAPIオブジェクト</span>
 <span class="sd">        """</span>
-        <span class="nd">@app</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'/exec_pipe/</span><span class="si">{title}</span><span class="s1">'</span><span class="p">,</span> <span class="n">responses</span><span class="o">=</span><span class="n">feature</span><span class="o">.</span><span class="n">WebFeature</span><span class="o">.</span><span class="n">DEFAULT_RESPONCE_STATES</span><span class="p">)</span>
-        <span class="nd">@app</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="s1">'/exec_pipe/</span><span class="si">{title}</span><span class="s1">'</span><span class="p">,</span> <span class="n">responses</span><span class="o">=</span><span class="n">feature</span><span class="o">.</span><span class="n">WebFeature</span><span class="o">.</span><span class="n">DEFAULT_RESPONCE_STATES</span><span class="p">)</span>
+        <span class="c1"># セキュリティ上の理由から無効化</span>
+        <span class="c1">#@app.get('/exec_pipe/{title}', responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)</span>
+        <span class="c1">#@app.post('/exec_pipe/{title}', responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)</span>
         <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">exec_pipe</span><span class="p">(</span><span class="n">req</span><span class="p">:</span><span class="n">Request</span><span class="p">,</span> <span class="n">res</span><span class="p">:</span><span class="n">Response</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span><span class="nb">str</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
             <span class="n">upfiles</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">()</span>
             <span class="k">try</span><span class="p">:</span>
