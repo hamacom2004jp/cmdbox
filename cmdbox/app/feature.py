@@ -288,7 +288,7 @@ class Feature(object):
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <title>{self.ver.__appid__}</title>
 </head>
-<body class="overflow-hidden p-2" style="background:transparent;">
+<body class="overflow-hidden p-3" style="background:transparent;">
 <div id="mcpapps_main" data-resource-uri="{uri}" data-mode="{self.get_mode()}" data-cmd="{self.get_cmd()}">
 <div id="mcpapps_content">
 {mcpapps_content}</div></div>

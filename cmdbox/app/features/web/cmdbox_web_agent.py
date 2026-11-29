@@ -4,7 +4,7 @@ from cmdbox.app.features.cli import cmdbox_agent_chat, cmdbox_llm_translation
 from cmdbox.app.features.web import cmdbox_web_exec_cmd
 from cmdbox.app.web import Web
 from fastapi import FastAPI, Depends, HTTPException, Request, Response, WebSocket
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from starlette.websockets import WebSocketDisconnect
 from typing import Dict, Any, Tuple, List, Union
 import argparse
@@ -67,19 +67,75 @@ class Agent(cmdbox_web_exec_cmd.ExecCmd):
                 await websocket.send_text(res)
             return dict(success="connected")
 
-        async def _chat(session:Dict[str, Any], runner_name:str, session_id:str, sock, res:Response, receive_text=None):
+        @app.get('/{webapp}/chat/sse/{runner_name}')
+        @app.get('/{webapp}/chat/sse/{runner_name}/{session_id}')
+        @app.post('/{webapp}/chat/sse/{runner_name}')
+        @app.post('/{webapp}/chat/sse/{runner_name}/{session_id}')
+        async def sse_chat(req:Request=None, res:Response=None, runner_name:str=None, session_id:str=None, webapp:str=None, scope=Depends(signin.create_request_scope)):
+            try:
+                signin = web.signin.check_signin(req, res)
+                if signin is not None:
+                    raise HTTPException(status_code=401, detail=self.DEFAULT_401_MESSAGE)
+                # リクエストパラメータを読み込み
+                opt = None
+                content_type = req.headers.get('content-type')
+                def _marge_opt(opt:Dict[str, Any], param:Dict[str, Any]) -> Dict[str, Any]:
+                    opt.update(param)
+                    return opt
+                opt = {}
+                if content_type is None:
+                    opt = _marge_opt(opt, req.query_params)
+                elif content_type.startswith('application/json'):
+                    if not await req.body():
+                        raise HTTPException(status_code=400, detail='Request body is empty.')
+                    try:
+                        opt = await req.json()
+                    except Exception as e:
+                        raise HTTPException(status_code=400, detail=f'Invalid JSON: {e}')
+                    opt = _marge_opt(opt, opt)
+                elif content_type.startswith('application/octet-stream'):
+                    opt = _marge_opt(opt, req.query_params)
+                    opt['_stdin_body'] = await req.body()
+                else:
+                    opt = _marge_opt(opt, req.query_params)
+                # リクエストパラメータからユーザーメッセージを読取り
+                user_message = opt.get('message') or opt.get('query') or opt.get('text')
+                if not user_message:
+                    raise HTTPException(status_code=400, detail='User message not found.')
+                # チャットSSE処理
+                async def sse_event_generator(req:Request, res:Response, runner_name:str, session_id:str, user_message:Any):
+                    async def receive_text():
+                        if not user_message:
+                            raise self.SSEDisconnect()
+                        return user_message
+                    async for res in _chat(req.session, runner_name, session_id, req, res, receive_text, skip_startmsg=True):
+                        yield res
+                        yield '\n'
+                        res = json.loads(res)
+                        if res.get('end', False) is True:
+                            break
+                return StreamingResponse(sse_event_generator(req, res, runner_name, session_id, user_message), media_type='text/event-stream')
+            except HTTPException as e:
+                web.logger.warning(f"HTTPException: {e.detail}", exc_info=True)
+                return dict(warn=f'sse chat failed. {e.detail}')
+            except:
+                web.logger.warning(f"Exception: {traceback.format_exc()}", exc_info=True)
+                return dict(warn=f'sse chat failed. {traceback.format_exc()}')
+
+        async def _chat(session:Dict[str, Any], runner_name:str, session_id:str, sock, res:Response, receive_text=None, skip_startmsg=False):
             if web.logger.level == logging.DEBUG:
                 web.logger.debug(f"agent_chat: connected")
             llm_translation = cmdbox_llm_translation.LLMTranslation(self.appcls, self.ver)
             # ユーザー情報を取得する
             user_name, groups, mcpserver_apikey, a2asv_apikey, language = self.get_user_info(web, session)
-            startmsg = self.get_startmsg(web, user_name, groups, mcpserver_apikey, a2asv_apikey)
-            if startmsg:
-                st, ret, _ = await llm_translation.apprun(web.logger, argparse.Namespace(
-                    host=web.redis_host, port=web.redis_port, password=web.redis_password, svname=web.svname,
-                    target_lang=language, words=[startmsg], cache_clear=False), 0, [])
-                startmsg = ret.get('success', {}).get('data', {}).get(startmsg, startmsg)
-            yield json.dumps(dict(success=dict(message=startmsg)), default=common.default_json_enc)
+            if not skip_startmsg:
+                startmsg = self.get_startmsg(web, user_name, groups, mcpserver_apikey, a2asv_apikey)
+                if startmsg:
+                    st, ret, _ = await llm_translation.apprun(web.logger, argparse.Namespace(
+                        host=web.redis_host, port=web.redis_port, password=web.redis_password, svname=web.svname,
+                        target_lang=language, words=[startmsg], cache_clear=False), 0, [])
+                    startmsg = ret.get('success', {}).get('data', {}).get(startmsg, startmsg)
+                yield json.dumps(dict(success=dict(message=startmsg)), default=common.default_json_enc)
 
             agent_chat = cmdbox_agent_chat.AgentChat(self.appcls, self.ver)
             _options = options.Options.getInstance(self.appcls, self.ver)

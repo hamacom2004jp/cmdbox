@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Agent Chat Sample</title>
+</head>
+<body class="bg-body-tertiary">
+    <main class="container py-3 py-md-4">
+        <section id="chatSection" class="card shadow-sm mx-auto" style="width:800px;">
+            <header class="card-header d-flex align-items-center justify-content-between gap-2">
+                <h1 class="h6 mb-0 me-auto">Agent Chat Sample</h1>
+                <button id="chatSettings" class="btn btn-sm btn-outline-secondary border-0" type="button" aria-label="APIキー設定" title="APIキー設定">
+                    <i class="fas fa-key"></i>
+                </button>
+                <button id="chatMaximize" class="btn btn-sm btn-outline-secondary border-0" type="button" aria-label="最大表示" aria-pressed="false" title="最大表示">
+                    <i class="fa-regular fa-window-maximize" aria-hidden="true"></i>
+                </button>
+            </header>
+
+            <section id="chatLog" class="card-body console-panel d-flex flex-column gap-2 overflow-auto" aria-live="polite" style="height: min(60vh, 560px);"></section>
+
+            <form id="chatForm" class="card-footer d-flex flex-column flex-md-row gap-2" autocomplete="off">
+                <textarea id="chatInput" class="form-control" rows="2" placeholder="メッセージを入力..." required></textarea>
+                <div class="d-flex gap-2 align-self-end">
+                    <button id="chatSend" class="btn btn-primary p-3" type="submit">
+                        <i class="fas fa-xl fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <dialog id="apiKeyDialog" class="p-0 border-0 rounded" aria-labelledby="apiKeyDialogTitle">
+        <form id="apiKeyForm" class="card mb-0" method="dialog" style="min-width: min(92vw, 480px);">
+            <header class="card-header d-flex align-items-center justify-content-between">
+                <h2 id="apiKeyDialogTitle" class="h6 mb-0">APIキー設定</h2>
+                <button id="apiKeyClose" type="button" class="btn btn-sm btn-outline-secondary border-0" aria-label="閉じる">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+            </header>
+            <div class="card-body d-flex flex-column gap-2">
+                <label for="apiKeyInput" class="form-label mb-1">Bearer APIキー</label>
+                <input id="apiKeyInput" type="password" class="form-control" placeholder="例: sk-..." autocomplete="off">
+                <p class="small text-secondary mb-0">キーはこのブラウザのローカルストレージに保存されます。</p>
+            </div>
+            <footer class="card-footer d-flex justify-content-end gap-2">
+                <button id="apiKeyClear" type="button" class="btn btn-outline-danger">クリア</button>
+                <button id="apiKeySave" type="button" class="btn btn-primary">保存</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <script src="agent_sample.js"></script>
+    <script src="agent_mcpapps_host.js"></script>
+</body>
+</html>

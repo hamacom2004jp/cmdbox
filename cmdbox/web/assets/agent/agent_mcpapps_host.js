@@ -1,5 +1,4 @@
 const mcpapps_host = {};
-
 const REQUEST_TIMEOUT = 60000;
 const JSON_RPC_VERSION = "2.0";
 const JSON_RPC_ERROR_CODE = -32603;
@@ -7,25 +6,23 @@ const JSON_RPC_ERROR_CODE = -32603;
 /**
  * cmdbox.change_color_mode をグローバルにラップして、実行時にテーマ変更を通知します
  */
-(() => {
-    if (typeof cmdbox === 'undefined' || typeof cmdbox.change_color_mode !== 'function') {
-        return;
+mcpapps_host.init = () => {
+    try {
+        const originalChangeColorMode = cmdbox.change_color_mode || (async function() {});
+        cmdbox.change_color_mode = async function(...args) {
+            const result = await originalChangeColorMode.apply(this, args);
+            const newTheme = document.documentElement.dataset.bsTheme || 'dark';
+            // すべてのアクティブなブリッジにテーマ変更を通知
+            if (typeof window.mcpapps_bridges !== 'undefined') {
+                window.mcpapps_bridges.forEach(bridge => {
+                    bridge.notify('ui/notifications/host-context-changed', { theme: newTheme });
+                });
+            }
+            return result;
+        };
+    } catch (_e) {
+        console.warn('Skipped to wrap cmdbox.change_color_mode', _e);
     }
-    
-    const originalChangeColorMode = cmdbox.change_color_mode;
-    let isWrapped = false;
-    
-    cmdbox.change_color_mode = async function(...args) {
-        const result = await originalChangeColorMode.apply(this, args);
-        const newTheme = document.documentElement.dataset.bsTheme || 'dark';
-        // すべてのアクティブなブリッジにテーマ変更を通知
-        if (typeof window.mcpapps_bridges !== 'undefined') {
-            window.mcpapps_bridges.forEach(bridge => {
-                bridge.notify('ui/notifications/host-context-changed', { theme: newTheme });
-            });
-        }
-        return result;
-    };
     const consolePanel = document.querySelector('.console-panel');
     if (consolePanel) {
         const resizeObserver = new ResizeObserver(() => {
@@ -47,7 +44,7 @@ const JSON_RPC_ERROR_CODE = -32603;
         });
         resizeObserver.observe(consolePanel);
     }
-})();
+};
 
 /**
  * MCP Apps プロトコルの JSON-RPC 2.0 ブリッジを作成します
@@ -57,7 +54,7 @@ const JSON_RPC_ERROR_CODE = -32603;
  * @param {any} options.toolResult - 初期ツール結果（初期化時に iframe に送信）
  * @returns {Object} JSON-RPC ブリッジ（on, request, notify, connect, disconnect メソッドを持つ）
  */
-function createMCPBridge(iframeElement, options = {}) {
+mcpapps_host.createMCPBridge = (iframeElement, options = {}) => {
     let nextRequestId = 1;
     const pendingRequests = {};
     const listeners = {};
@@ -66,7 +63,7 @@ function createMCPBridge(iframeElement, options = {}) {
      * iframe へ JSON-RPC メッセージを送信します
      * @param {Object} message - JSON-RPC メッセージオブジェクト
      */
-    function postMessage(message) {
+    const postMessage = (message) => {
         iframeElement.contentWindow?.postMessage(message, '*');
     }
 
@@ -75,7 +72,7 @@ function createMCPBridge(iframeElement, options = {}) {
      * @param {number|string} id - リクエストの ID
      * @param {any} result - レスポンス結果
      */
-    function sendResponse(id, result) {
+    const sendResponse = (id, result) => {
         postMessage({ jsonrpc: JSON_RPC_VERSION, id, result });
     }
 
@@ -84,7 +81,7 @@ function createMCPBridge(iframeElement, options = {}) {
      * @param {number|string} id - リクエストの ID
      * @param {Error} error - エラーオブジェクト
      */
-    function sendError(id, error) {
+    const sendError = (id, error) => {
         postMessage({
             jsonrpc: JSON_RPC_VERSION,
             id,
@@ -101,7 +98,7 @@ function createMCPBridge(iframeElement, options = {}) {
      * @param {number} params.width - 希望幅（ピクセル）
      * @param {number} params.height - 希望高さ（ピクセル）
      */
-    function resize(params = {}) {
+    const resize = (params = {}) => {
         const width = Number(params.width);
         const height = Number(params.height);
         const maxWidth = iframeElement.parentElement?.clientWidth || window.innerWidth;
@@ -117,12 +114,14 @@ function createMCPBridge(iframeElement, options = {}) {
      * ui/initialize リクエストを処理し、ホスト文脈を iframe に返します
      * @param {Object} message - JSON-RPC リクエストメッセージ
      */
-    function initialize(message) {
+    const initialize = (message) => {
         const protocolVersion = message.params?.protocolVersion || '2026-01-26';
         const protocol = window.location.protocol;
         const host = window.location.hostname;
         const port = window.location.port;
-        const path = window.location.pathname.replace(/\/agent$/, '');
+        let path = window.location.pathname.replace(/\/[^\/\.]*\..+$/, '');
+        path = path.replace(/\/agent$/, '');
+        path = path.replace(/\/assets$/, '');
         sendResponse(message.id, {
             protocolVersion,
             hostCapabilities: {
@@ -153,7 +152,7 @@ function createMCPBridge(iframeElement, options = {}) {
      * tools/call リクエストを処理し、MCP サーバーでツールを実行します
      * @param {Object} message - JSON-RPC リクエストメッセージ（params に name と arguments を含む）
      */
-    function callTool(message) {
+    const callTool = (message) => {
         mcpapps_host.executeToolOnServer(message.params || {}, options.serverInfo || {})
             .then((result) => sendResponse(message.id, result))
             .catch((error) => sendError(message.id, error));
@@ -163,7 +162,7 @@ function createMCPBridge(iframeElement, options = {}) {
      * JSON-RPC リクエストメッセージを処理します
      * @param {Object} message - JSON-RPC リクエストメッセージ
      */
-    function handleRequest(message) {
+    const handleRequest = (message) => {
         if (message.method === 'ui/initialize') {
             initialize(message);
             return;
@@ -179,7 +178,7 @@ function createMCPBridge(iframeElement, options = {}) {
      * JSON-RPC レスポンスメッセージを処理し、待機中のリクエストを解決します
      * @param {Object} message - JSON-RPC レスポンスメッセージ
      */
-    function handleResponse(message) {
+    const handleResponse = (message) => {
         const pending = pendingRequests[message.id];
         if (!pending) return;
         clearTimeout(pending.timeout);
@@ -195,7 +194,7 @@ function createMCPBridge(iframeElement, options = {}) {
      * JSON-RPC 通知メッセージを処理します（レスポンス不要）
      * @param {Object} message - JSON-RPC 通知メッセージ
      */
-    function handleNotification(message) {
+    const handleNotification = (message) => {
         if (message.method === 'ui/notifications/size-changed' ||
             message.method === 'ui/notifications/initialized') {
             resize(message.params);
@@ -213,7 +212,8 @@ function createMCPBridge(iframeElement, options = {}) {
      * window の message イベントハンドラー
      * @param {MessageEvent} event - postMessage から受信したイベント
      */
-    function onMessage(event) {
+    const onMessage = (event) => {
+        //console.log('Received message from iframe:', event.source, iframeElement.contentWindow);
         if (event.source !== iframeElement.contentWindow) return;
         const message = event.data;
         if (!message || message.jsonrpc !== JSON_RPC_VERSION) return;
@@ -232,7 +232,7 @@ function createMCPBridge(iframeElement, options = {}) {
      * @param {Object} params - メソッドパラメータ
      * @returns {Promise<any>} - レスポンス結果
      */
-    function request(method, params) {
+    const request = (method, params) => {
         return new Promise((resolve, reject) => {
             const id = nextRequestId++;
             const timeout = setTimeout(() => {
@@ -249,7 +249,7 @@ function createMCPBridge(iframeElement, options = {}) {
      * @param {string} method - JSON-RPC メソッド名
      * @param {Object} params - メソッドパラメータ
      */
-    function notify(method, params) {
+    const notify = (method, params) => {
         postMessage({ jsonrpc: JSON_RPC_VERSION, method, params });
     }
 
@@ -305,7 +305,7 @@ function createMCPBridge(iframeElement, options = {}) {
  * @returns {Promise<Object>} - 初期化完了後のブリッジオブジェクト
  */
 mcpapps_host.setupMCPApp = function(iframeElement, options = {}) {
-    const bridge = createMCPBridge(iframeElement, options);
+    const bridge = mcpapps_host.createMCPBridge(iframeElement, options);
     iframeElement.mcpBridge = bridge;
     return bridge.connect().then(() => bridge);
 };
@@ -351,3 +351,5 @@ mcpapps_host.executeToolOnServer = async function(params, serverInfo) {
     if (!response?.success) throw new Error(response?.warn || `MCP tool '${params.name}' failed.`);
     return response.success;
 };
+
+window.addEventListener("DOMContentLoaded", mcpapps_host.init);
