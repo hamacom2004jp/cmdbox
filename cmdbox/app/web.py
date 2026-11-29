@@ -1306,6 +1306,45 @@ class Web:
         user_path = self.users_path / f"user-{uid}_{user_name}.json"
         return user_path.stat().st_mtime_ns if user_path.is_file() else 0
 
+    def can_edit_user(self, req:Request, uid:str, user_name:str) -> bool:
+        """
+        指定されたユーザーを編集できるかどうかを判定する
+
+        Args:
+            req (Request): リクエスト
+            uid (str): ユーザーID
+            user_name (str): ユーザー名
+
+        Returns:
+            bool: 編集可能であればTrue、そうでなければFalse
+        """
+        # Roleによる権限確認
+        pfrole = self.has_role(req, ['PFDEVELOPER', 'PFMASTER'])
+        admrole = self.has_role(req, ['USERADMIN'])
+        mgrrole = self.has_role(req, ['MANAGER'])
+        myrole = self.is_my(req, uid, user_name)
+        if not pfrole and not admrole and not mgrrole and not myrole:
+            return False
+        # 所属グループ以外は編集できない
+        signin_data = self.signin.signin_file_data
+        users = [u for u in signin_data['users'] if u['name'] == user_name]
+        user = copy.deepcopy(users[0]) if users else dict()
+        if req is not None and not users and not myrole:
+            return False
+        if not pfrole and not admrole and not myrole and not self.in_group(req, signin_data, user.get('groups', [])):
+            return False
+        # 上位ロールを持つユーザーに編集できない
+        if not pfrole:
+            roles = user.get('roles', [])
+            if any(r in ['PFDEVELOPER', 'PFMASTER'] for r in roles):
+                return False
+            if not admrole:
+                if any(r in ['USERADMIN'] for r in roles):
+                    return False
+                if not mgrrole and any(r in ['MANAGER'] for r in roles):
+                    return False
+        return True
+
     def user_data(self, req:Request, uid:str, user_name:str, categoly:str, key:str=None, val:Any=None, delkey:bool=False) -> Any:
         """
         ユーザーデータを取得または設定する

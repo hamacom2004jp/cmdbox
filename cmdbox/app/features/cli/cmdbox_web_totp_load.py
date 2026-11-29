@@ -103,10 +103,12 @@ class WebTotpLoad(feature.UnsupportEdgeFeature, validator.Validator):
             if s: return self.RESP_WARN, dict(warn="User is not signed in."), None
             if "signin" not in req.session or req.session["signin"] is None or "name" not in req.session["signin"]:
                 return self.RESP_WARN, dict(warn="User is not signed in."), None
-            uid = req.session["signin"]["uid"]
-            user_name = req.session["signin"]["name"]
+            user = _web.user_list(args.user_name)
+            if not user:
+                return self.RESP_WARN, dict(warn="User not found."), None
+            uid = user[0]['uid']
             # TOTP情報の読み込みを行う
-            st, msg, _ = self.load_info(client_data, args.user_name, uid, user_name)
+            st, msg, _ = self.load_info(client_data, uid, args.user_name, req, _web)
             if st != self.RESP_SUCCESS:
                 return st, msg, None
             common.print_format(msg, args.format, tm, pf=pf)
@@ -129,11 +131,11 @@ class WebTotpLoad(feature.UnsupportEdgeFeature, validator.Validator):
             success: Union[Data, None] = pydantic.Field(default=None, description="成功した場合の結果")
         return Result
 
-    def load_info(self, client_data:Path, arg_user_name:str, uid:str, user_name:str) -> Dict[str, Any]:
-        if user_name != arg_user_name:
-            return self.RESP_WARN, dict(warn="User name does not match."), None
+    def load_info(self, client_data:Path, arg_user_uid:str, arg_user_name:str, req, _web:web.Web) -> Dict[str, Any]:
+        if not _web.can_edit_user(req, arg_user_uid, arg_user_name):
+            return self.RESP_WARN, dict(warn="User does not have permission to load this user."), None
         # TOTP情報ファイルのパスを取得
-        totp_path = client_data / ".totp" / f"{common.safe_fname(uid)}_{common.safe_fname(user_name)}.json"
+        totp_path = client_data / ".totp" / f"{common.safe_fname(arg_user_uid)}_{common.safe_fname(arg_user_name)}.json"
         if not totp_path.exists():
             return self.RESP_WARN, dict(warn="TOTP is not configured for this user."), None
 

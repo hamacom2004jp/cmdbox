@@ -1,4 +1,25 @@
 const users = {};
+// ユーザーのTOTP設定状態を確認
+users.get_totp_status = async (user_name) => {
+    try {
+        const result = await cmdbox.sv_exec_cmd({
+            'mode': 'web',
+            'cmd': 'totp_load',
+            'user_name': user_name,
+        });
+        if (result) {
+            if (result?.success?.data?.verify === true) {
+                return 'Enabled';
+            } else if (result?.warn) {
+                return `${result.warn}`;
+            }
+        }
+    } catch (e) {
+        console.warn(e);
+        return '-'
+    }
+    return 'Disabled';
+};
 // ユーザー一覧
 users.users_list = async () => {
     const groups_res = await fetch('groups/list', {method: 'GET'});
@@ -288,6 +309,45 @@ users.users_list = async () => {
         !user ? modal.find('#cmd_add_apikey').hide() : modal.find('#cmd_add_apikey').show();
         !user ? modal.find('#cmd_del_apikey').hide() : modal.find('#cmd_del_apikey').show();
         !user ? modal.find('#cmd_del').hide() : modal.find('#cmd_del').show();
+
+        // 2FA削除ボタン（編集時のみ、2FA有効時に表示）
+        let cmd_del_totp = modal.find('#cmd_del_totp');
+        if (cmd_del_totp.length === 0) {
+            cmd_del_totp = $('<button id="cmd_del_totp" type="button" class="btn btn-outline-danger i18n">Delete Two-Factor Auth</button>');
+            cmd_del_totp.insertAfter(modal.find('#cmd_del'));
+        }
+        cmd_del_totp.off('click').on('click', async () => {
+            if (!user || !user['name']) return;
+            cmdbox.show_loading();
+            try {
+                const result = await cmdbox.sv_exec_cmd({
+                    'mode': 'web',
+                    'cmd': 'totp_del',
+                    'user_name': user['name']
+                });
+                cmdbox.hide_loading();
+                if (result && result.success) {
+                    await cmdbox.message('Two-Factor Auth deleted successfully!', true);
+                    cmd_del_totp.hide();
+                    users.users_list();
+                } else if (result && result.warn) {
+                    cmdbox.message(result.warn, true);
+                } else {
+                    cmdbox.message(result, true);
+                }
+            } catch (e) {
+                cmdbox.hide_loading();
+                cmdbox.message(e.message, true);
+            }
+        });
+        if (!user || !user['name']) {
+            cmd_del_totp.hide();
+        } else {
+            users.get_totp_status(user['name']).then((status) => {
+                status === 'enabled' ? cmd_del_totp.show() : cmd_del_totp.hide();
+            });
+        }
+
         cmdbox.process_i18n(modal);
         modal.modal('show');
     };
@@ -304,6 +364,7 @@ users.users_list = async () => {
         for (const row of users_data) {
             for (const key in row) cols.add(key);
         }
+        cols.add('two_factor_auth');
         $('<th class="th"/>').text('-').attr('scope', 'col').attr('width', '40').appendTo(user_thead_tr);
         for (const col of cols) {
             $('<th class="th"/>').text(col).attr('scope', 'col').appendTo(user_thead_tr);
@@ -321,6 +382,15 @@ users.users_list = async () => {
         edit_btn.append('<svg width="24" height="24" fill="currentColor" class="bi bi-plus-lg"><use href="#svg_edit_btn"></use></svg>');
         // 明細項目
         for (const col of cols) {
+            if (col == 'two_factor_auth') {
+                const td = $('<td>').text('Checking...').appendTo(user_tbody_tr);
+                users.get_totp_status(user_data['name']).then((status) => {
+                    td.text(status);
+                }).catch(() => {
+                    td.text('Disabled');
+                });
+                continue;
+            }
             const data = user_data[col];
             if (data && Array.isArray(data)) {
                 const div = $('<div>').addClass('p-0 m-0');

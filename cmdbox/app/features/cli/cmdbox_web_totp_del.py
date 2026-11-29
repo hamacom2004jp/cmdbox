@@ -68,9 +68,9 @@ class WebTotpDel(feature.UnsupportEdgeFeature, validator.Validator):
                 dict(opt="user_name", type=Options.T_STR, default=None, required=True, multi=False, hide=False, choice=None,
                      description_ja="ユーザー名を指定します。",
                      description_en="Specify a user name."),
-                dict(opt="user_pass", type=Options.T_PASSWD, default=None, required=True, multi=False, hide=False, choice=None,
-                     description_ja="ユーザーの現在のパスワードを指定します。",
-                     description_en="Specify the user password."),
+                dict(opt="user_pass", type=Options.T_PASSWD, default=None, required=False, multi=False, hide=False, choice=None,
+                     description_ja="ユーザーの現在のパスワードを指定します。`PFMASTER`, `USERADMIN` のRoleを所有するユーザーが実行する場合は省略可能です。",
+                     description_en="Specify the user password.This step can be omitted if the user performing the action holds the `PFMASTER` or `USERADMIN` role."),
                 dict(opt="signin_file", type=Options.T_FILE, default=f'.{self.ver.__appid__}/user_list.yml', required=True, multi=False, hide=False, choice=None, fileio="in", web="mask",
                      description_ja=f"サインイン可能なユーザーとパスワードを記載したファイルを指定します。通常 '.{self.ver.__appid__}/user_list.yml' を指定します。",
                      description_en=f"Specify a file containing users and passwords with which they can signin.Typically, specify '.{self.ver.__appid__}/user_list.yml'."),
@@ -106,22 +106,12 @@ class WebTotpDel(feature.UnsupportEdgeFeature, validator.Validator):
             if s: return self.RESP_WARN, dict(warn="User is not signed in."), None
             if "signin" not in req.session or req.session["signin"] is None or "name" not in req.session["signin"]:
                 return self.RESP_WARN, dict(warn="User is not signed in."), None
-            uid = req.session["signin"]["uid"]
-            user_name = req.session["signin"]["name"]
-            user_pass = req.session["signin"]["password"]
-            hash_alg = req.session["signin"]["hash"]
-            if user_name != args.user_name:
-                return self.RESP_WARN, dict(warn="User name does not match."), None
-            if hash_alg is None or user_pass in ['oauth2', 'saml']:
-                return self.RESP_WARN, dict(warn="User password is not set or uses external authentication."), None
-            hashed_passwd = args.user_pass
-            if hash_alg != 'plain':
-                hashed_passwd = common.hash_password(args.user_pass, hash_alg)
-            if hashed_passwd != user_pass:
-                return self.RESP_WARN, dict(warn="User password does not match."), None
-
+            user = _web.user_list(args.user_name)
+            if not user:
+                return self.RESP_WARN, dict(warn="User not found."), None
+            uid = user[0]['uid']
             # TOTP情報を削除
-            st, msg, _ = self.delete_info(client_data, args.user_name, uid, user_name)
+            st, msg, _ = self.delete_info(client_data, uid, args.user_name, args.user_pass, req, _web)
             if st != self.RESP_SUCCESS:
                 return st, msg, None
             common.print_format(msg, args.format, tm, pf=pf)
@@ -140,11 +130,25 @@ class WebTotpDel(feature.UnsupportEdgeFeature, validator.Validator):
             success: Union[Data, None] = pydantic.Field(default=None, description="成功した場合の結果")
         return Result
 
-    def delete_info(self, client_data:Path, arg_user_name:str, uid:str, user_name:str) -> Tuple[int, Dict[str, Any], Any]:
-        if user_name != arg_user_name:
-            return self.RESP_WARN, dict(warn="User name does not match."), None
+    def delete_info(self, client_data:Path, arg_user_uid:str, arg_user_name:str, arg_user_pass:str, req, _web:web.Web) -> Tuple[int, Dict[str, Any], Any]:
+        if not _web.can_edit_user(req, arg_user_uid, arg_user_name):
+            return self.RESP_WARN, dict(warn="User does not have permission to edit this user."), None
+        if _web.is_my(req, arg_user_uid, arg_user_name):
+            user_name = req.session["signin"]["name"]
+            user_pass = req.session["signin"]["password"]
+            hash_alg = req.session["signin"]["hash"]
+            if user_name != arg_user_name:
+                return self.RESP_WARN, dict(warn="User name does not match."), None
+            if hash_alg is None or user_pass in ['oauth2', 'saml']:
+                return self.RESP_WARN, dict(warn="User password is not set or uses external authentication."), None
+            hashed_passwd = arg_user_pass
+            if hash_alg != 'plain':
+                hashed_passwd = common.hash_password(arg_user_pass, hash_alg)
+            if hashed_passwd != user_pass:
+                return self.RESP_WARN, dict(warn="User password does not match."), None
+
         # TOTP情報ファイルのパスを取得
-        totp_path = client_data / ".totp" / f"{common.safe_fname(uid)}_{common.safe_fname(user_name)}.json"
+        totp_path = client_data / ".totp" / f"{common.safe_fname(arg_user_uid)}_{common.safe_fname(arg_user_name)}.json"
         if not totp_path.exists():
             return self.RESP_WARN, dict(warn="TOTP is not configured for this user."), None
 
