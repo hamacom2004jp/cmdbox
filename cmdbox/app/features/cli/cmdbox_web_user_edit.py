@@ -82,6 +82,10 @@ class WebUserEdit(feature.UnsupportEdgeFeature, validator.Validator):
                 dict(opt="user_group", type=Options.T_STR, default=None, required=True, multi=True, hide=False, choice=None,
                      description_ja="ユーザーが所属するグループを指定します。",
                      description_en="Specifies the groups to which the user belongs."),
+                dict(opt="user_role", type=Options.T_STR, default=None, required=False, multi=True, hide=False, choice=None,
+                     choice_fn=self.choice_roles,
+                     description_ja="ユーザーが所有するロールを指定します。省略時は現在のロールを保持します。",
+                     description_en="Specifies the roles owned by the user. Existing roles are preserved when omitted."),
                 dict(opt="user_home", type=Options.T_STR, default=None, required=True, multi=False, hide=False, choice=None,
                      description_ja="ユーザーのホームディレクトリを指定します。",
                      description_en="Specify the home directory for the user."),
@@ -90,6 +94,10 @@ class WebUserEdit(feature.UnsupportEdgeFeature, validator.Validator):
                      description_en=f"Specify a file containing users and passwords with which they can signin.Typically, specify '.{self.ver.__appid__}/user_list.yml'."),
             ]
         )
+
+    def choice_roles(self, o:Dict[str, Any], webmode:bool, opt:Dict[str, Any]) -> Any:
+        _web = web.Web.getInstance()
+        return [r.name for r in _web.list_role(None)]
 
     @validator.apprun_check
     def apprun(self, logger:logging.Logger, args:argparse.Namespace, tm:float, pf:List[Dict[str, float]]=[]) -> Tuple[int, Dict[str, Any], Any]:
@@ -112,8 +120,12 @@ class WebUserEdit(feature.UnsupportEdgeFeature, validator.Validator):
                         redis_host=args.host, redis_port=args.port, redis_password=args.password, svname=args.svname,
                         retry_count=args.retry_count, retry_interval=args.retry_interval, timeout=args.timeout,
                         signin_file=args.signin_file)
+            if isinstance(args.user_role, str):
+                args.user_role = [args.user_role]
             user = dict(uid=args.user_id, name=args.user_name, password=args.user_pass, hash=args.user_pass_hash,
                         email=args.user_email, groups=args.user_group, home=args.user_home)
+            if args.user_role:
+                user['roles'] = args.user_role
             scope = signin.get_request_scope()
             if scope and 'req' in scope and scope['req']:
                 w.user_edit(user, req=scope['req'])

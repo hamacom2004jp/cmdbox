@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Callable, List, Dict, Any, Tuple
 import argparse
 import glob
+import keyword
 import logging
 import time
 import os
@@ -458,6 +459,9 @@ class ToolListProvider(Provider):
             return dict(title=title, type="array", items=dict(type="string"), description=description)
         raise ValueError(f"Unknown type: {t} for option {o['opt']}")
 
+    def _escape_docstring(self, text:str) -> str:
+        return text.replace('\\', '\\\\').replace('"""', r'\"\"\"')
+
     def _ds(self, d:str) -> str:
         v = d.replace('\\', '/') if d is not None else None
         return f"'{v}'" if v is not None else 'None'
@@ -497,9 +501,11 @@ class ToolListProvider(Provider):
         else:
             raise ValueError(f"Unknown type: {t} for option {o['opt']}")
         desc = f'{o["description_ja"] if is_japan else o["description_en"]}'
-        return f"        {o['opt']} ({ret}, optional): {desc} Defaults to {dft}"
+        return self._escape_docstring(f"        {o['opt']} ({ret}, optional): {desc} Defaults to {dft}")
 
     def _create_func_txt(self, func_name:str, mode:str, cmd:str, is_japan:bool, options:Options, title:str='', params={}) -> str:
+        if not func_name.isidentifier() or keyword.iskeyword(func_name):
+            return None
         description = options.get_cmd_attr(mode, cmd, 'description_ja' if is_japan else 'description_en')
         choices = options.get_cmd_choices(mode, cmd, False, {}, skip_choice_fn=True)
         if len(choices) <= 1:
@@ -512,7 +518,7 @@ class ToolListProvider(Provider):
         if "description" in params and params["description"]:
             description += '\n' + params["description"]
 
-        description_escaped = description.replace('\\', '\\\\').replace('"""', r'\"\"\"')
+        description_escaped = self._escape_docstring(description)
 
         func_doc_args = "\n".join([self._doc_arg(o, is_japan) for o in choices])
         func_txt  = f"def {func_name}(*args, **kwargs):\n"

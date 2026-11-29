@@ -24,8 +24,9 @@ class ExecPipe(cmdbox_web_load_pipe.LoadPipe, cmdbox_web_raw_pipe.RawPipe):
             web (Web): Webオブジェクト
             app (FastAPI): FastAPIオブジェクト
         """
-        @app.get('/exec_pipe/{title}', responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
-        @app.post('/exec_pipe/{title}', responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
+        # セキュリティ上の理由から無効化
+        #@app.get('/exec_pipe/{title}', responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
+        #@app.post('/exec_pipe/{title}', responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         async def exec_pipe(req:Request, res:Response, title:str=None):
             upfiles = dict()
             try:

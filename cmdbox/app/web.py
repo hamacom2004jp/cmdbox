@@ -762,6 +762,10 @@ class Web:
             user['roles'] = ['MEMBER']
         if 'roles' in user and type(user['roles']) is str:
             user['roles'] = [user['roles']]
+        if type(user['roles']) is not list:
+            raise ValueError(f"User roles is not found or empty.")
+        for role_name in user['roles']:
+            self.get_role(role_name)
         if len([u for u in signin_data['users'] if u['uid'] == user['uid']]) > 0:
             raise ValueError(f"User uid is already exists.")
         if len([u for u in signin_data['users'] if u['name'] == user['name']]) > 0:
@@ -851,10 +855,19 @@ class Web:
         for gn in user['groups']:
             if len(self.group_list(gn, ret_hidden=True)) <= 0:
                 raise ValueError(f"Group is not found. ({gn})")
+        existing_user = next((u for u in signin_data['users'] if u['uid'] == user['uid']), None)
+        if existing_user is None:
+            raise ValueError(f"User uid is not found.")
         if 'roles' not in user or not user['roles']:
-            user['roles'] = ['MEMBER']
-        if 'roles' in user and type(user['roles']) is str:
+            user['roles'] = existing_user.get('roles', ['MEMBER'])
+            if isinstance(user['roles'], str):
+                user['roles'] = [user['roles']]
+        elif isinstance(user['roles'], str):
             user['roles'] = [user['roles']]
+        if type(user['roles']) is not list:
+            raise ValueError(f"User roles is not found or empty.")
+        for role_name in user['roles']:
+            self.get_role(role_name)
         if len([u for u in signin_data['users'] if u['uid'] == user['uid']]) <= 0:
             raise ValueError(f"User uid is not found.")
         if len([u for u in signin_data['users'] if u['name'] == user['name']]) <= 0:

@@ -49,16 +49,40 @@ class FilerUpload(cmdbox_web_exec_cmd.ExecCmd):
                    scope=q.get("scope"), client_data=q.get('client_data'), overwrite=('overwrite' in q))
         form = await req.form()
         with tempfile.TemporaryDirectory() as tmpdir:
+            tmpdir_path = Path(tmpdir).resolve()
             for _, fv in form.multi_items():
                 if not isinstance(fv, UploadFile): continue
-                raw_filename = fv.filename.replace('\\','/').replace('//','/')
-                raw_filename = raw_filename if not raw_filename.startswith('/') else raw_filename[1:]
-                upload_file:Path = Path(tmpdir) / raw_filename
+                # アップロードファイルのファイルパスを正規化する
+                filename = (fv.filename or '').replace('\\', '/').strip()
+                while '//' in filename:
+                    filename = filename.replace('//', '/')
+                filename = filename.lstrip('/')
+                if filename == '':
+                    raise HTTPException(status_code=400, detail="Invalid upload filename.")
+                path_parts = []
+                for part in filename.split('/'):
+                    if part in ['', '.']:
+                        continue
+                    if part == '..' or ':' in part:
+                        raise HTTPException(status_code=400, detail=f"Unsafe upload filename: {filename}")
+                    path_parts.append(part)
+                if len(path_parts) == 0:
+                    raise HTTPException(status_code=400, detail="Invalid upload filename.")
+                rel_upload_path = Path(*path_parts)
+                upload_file:Path = (tmpdir_path / rel_upload_path).resolve()
+                try:
+                    upload_file.relative_to(tmpdir_path)
+                except ValueError:
+                    raise HTTPException(status_code=400, detail=f"Unsafe upload filename: {fv.filename}")
+                # アップロード先のディレクトリが存在しない場合は作成する
                 if not upload_file.parent.exists():
-                    upload_file.parent.mkdir(parents=True)
-                opt['svpath'] = str(svpath / Path(raw_filename).parent).replace('\\','/')
+                    upload_file.parent.mkdir(parents=True, exist_ok=True)
+                opt['svpath'] = str(Path(svpath) / rel_upload_path.parent).replace('\\','/')
                 opt['upload_file'] = str(upload_file).replace('"','').replace('\\','/')
-                shutil.copyfileobj(fv.file, Path(opt['upload_file']).open('wb'))
+                if not web.signin.check_cmd(req, res, opt['mode'], opt['cmd'], opt):
+                    return str(dict(warn=f'Execute command denyed. mode={opt["mode"]}, cmd={opt["cmd"]}, title=file_upload'))
+                with Path(opt['upload_file']).open('wb') as wfp:
+                    shutil.copyfileobj(fv.file, wfp)
                 web.options.audit_exec(req, res, web,
                                        body=dict(scope=opt.get('scope'), svpath=svpath, upload_file=opt.get('upload_file')))
                 ret = await self.exec_cmd(req, res, web, "file_upload", opt, nothread=True)

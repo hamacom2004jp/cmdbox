@@ -54,22 +54,26 @@ class SaveCmd(feature.WebFeature):
             if 'groups' in req.session['signin'] and req.session['signin']['groups'] is not None:
                 signin_groups = req.session['signin']['groups']
 
-        allow_groups = opt['allow_groups']
+        if not web.signin.check_cmd(req, None, opt['mode'], opt['cmd'], opt):
+            return dict(warn=f'You do not have permission to save this command. (your groups: {signin_groups})')
+
+        allow_groups = opt.get('allow_groups', [])
         if isinstance(allow_groups, str):
             allow_groups = [allow_groups]
         allow_groups = [group for group in allow_groups if group and group.strip()]
         if allow_groups and not any(group in signin_groups for group in allow_groups):
             return dict(warn=f'Your own group has not been set up. (your groups: {signin_groups})')
 
-        if modal_mode == 'edit' and opt_path.exists():
+        if opt_path.exists():
             org_opt = common.loadopt(opt_path, False)
-            if 'allow_groups' in org_opt and org_opt['allow_groups']:
-                org_allow_groups = org_opt['allow_groups']
-                if isinstance(org_allow_groups, str):
-                    org_allow_groups = [org_allow_groups]
-                org_allow_groups = [group for group in org_allow_groups if group and group.strip()]
-                if org_allow_groups and not any(group in signin_groups for group in org_allow_groups):
-                    return dict(warn=f'You do not have permission to save this command. (your groups: {signin_groups})')
+            if not web.signin.check_cmd(req, None, org_opt['mode'], org_opt['cmd'], org_opt):
+                return dict(warn=f'You do not have permission to save this command. (your groups: {signin_groups})')
+            org_allow_groups = org_opt.get('allow_groups', [])
+            if isinstance(org_allow_groups, str):
+                org_allow_groups = [org_allow_groups]
+            org_allow_groups = [group for group in org_allow_groups if group and group.strip()]
+            if org_allow_groups and not any(group in signin_groups for group in org_allow_groups):
+                return dict(warn=f'You do not have permission to save this command. (your groups: {signin_groups})')
 
         if 'title_disabled' in opt: del opt['title_disabled']
         if 'mode_disabled' in opt: del opt['mode_disabled']
