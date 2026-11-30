@@ -342,7 +342,9 @@ cmdbox.set_logoicon = async (sel) => {
     const verinfos = await res.json();
     for (const v of verinfos) {
         if (!v['thisapp']) continue;
-        $(sel).before(`<img class="icon-logo me-3" src="${v['icon']}" width="40" height="40"/>`);
+        const img = $(`<img class="icon-logo me-3" src="${v['icon']}" width="40" height="40"/>`);
+        img.on('error', (e)=>img.remove());
+        $(sel).before(img);
         cmdbox.logoicon_src = v['icon'];
         break;
     }
@@ -1195,9 +1197,13 @@ cmdbox.init_version_modal = () => {
         // cmdboxのバージョン情報取得
         const versions_func = async (tabid, title, icon, url) => {
             const tab = $(`<li class="nav-item" role="presentation">`)
-            const btn = $(`<button class="nav-link" id="${tabid}-tab" data-bs-toggle="tab" data-bs-target="#${tabid}" type="button" role="tab" aria-controls="${tabid}" aria-selected="true"/>`);
-            if (icon) btn.append(`<span><img class="me-2" src="${icon}" width="32" height="32"/>${title}</span>`);
-            else {
+            const btn = $(`<button class="nav-link mt-2" id="${tabid}-tab" data-bs-toggle="tab" data-bs-target="#${tabid}" type="button" role="tab" aria-controls="${tabid}" aria-selected="true"/>`);
+            const img = $(`<img class="me-2" src="${icon}" width="32" height="32"/>`);
+            img.on('error', (e)=>img.remove());
+            if (icon) {
+                btn.append(img);
+                btn.append(`<span>${title}</span>`);
+            } else {
                 btn.addClass('mt-2');
                 btn.html(title);
             }

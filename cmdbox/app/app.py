@@ -1,5 +1,6 @@
 from cmdbox import version
 from cmdbox.app import common, feature, options
+from cmdbox.app.commons import cache
 from pathlib import Path
 from typing import List
 import argparse
@@ -42,6 +43,7 @@ class CmdBoxApp:
         self.options = options.Options.getInstance(self.appcls, self.ver)
         self.cli_features_packages = cli_features_packages
         self.cli_features_prefix = cli_features_prefix
+        self.logger_cache = cache.MemoryCache()
 
     @staticmethod
     def _tenant_path(value, tenant_id:str):
@@ -278,7 +280,10 @@ class CmdBoxApp:
         """
         アプリケーションの設定を読み込みます。
         """
+        if self.logger_cache.exists(args.mode):
+            return self.logger_cache.get(args.mode)
         logger, _ = common.load_config(args.mode, debug=args.debug, data=args.data, webcall=webcall if args.cmd != 'webcap' else True, ver=self.ver)
+        self.logger_cache.set(args.mode, logger, 600)
         if not hasattr(common, 'logsv') and hasattr(args, 'logsv') and args.logsv:
             from cmdbox.app.commons import loghandler
             common.logsv = loghandler.LogRecordTCPServer("logsv", host="localhost", port=9020, debug=args.debug)

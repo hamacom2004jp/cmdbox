@@ -56,10 +56,13 @@ body::after {
     font-family:var(--font-header);
 }
 .page_title {
-    color: var(--bs-secondary-color);
+    color: var(--bs-body-color);
     font-family: var(--font-header);
     font-size: 1.25rem;
     font-weight: 500;
+}
+[data-bs-theme="darkheroine"] .page_title {
+    color: var(--bs-body-bg);
 }
 .copyright {
     position: fixed;
