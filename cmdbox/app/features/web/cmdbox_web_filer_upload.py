@@ -78,7 +78,7 @@ class FilerUpload(cmdbox_web_exec_cmd.ExecCmd):
                 if not upload_file.parent.exists():
                     upload_file.parent.mkdir(parents=True, exist_ok=True)
                 opt['svpath'] = str(Path(svpath) / rel_upload_path.parent).replace('\\','/')
-                opt['upload_file'] = str(upload_file).replace('"','').replace('\\','/')
+                opt['upload_file'] = str(upload_file).replace('\\','/')
                 if not web.signin.check_cmd(req, res, opt['mode'], opt['cmd'], opt):
                     return str(dict(warn=f'Execute command denyed. mode={opt["mode"]}, cmd={opt["cmd"]}, title=file_upload'))
                 with Path(opt['upload_file']).open('wb') as wfp:

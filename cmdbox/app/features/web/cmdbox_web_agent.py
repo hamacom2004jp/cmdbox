@@ -104,23 +104,26 @@ class Agent(cmdbox_web_exec_cmd.ExecCmd):
                     raise HTTPException(status_code=400, detail='User message not found.')
                 # チャットSSE処理
                 async def sse_event_generator(req:Request, res:Response, runner_name:str, session_id:str, user_message:Any):
+                    consumed = False
                     async def receive_text():
-                        if not user_message:
+                        nonlocal consumed
+                        if consumed or not user_message:
                             raise self.SSEDisconnect()
+                        consumed = True
                         return user_message
                     async for res in _chat(req.session, runner_name, session_id, req, res, receive_text, skip_startmsg=True):
                         yield res
                         yield '\n'
                         res = json.loads(res)
-                        if res.get('end', False) is True:
+                        if res.get('end', False):
                             break
                 return StreamingResponse(sse_event_generator(req, res, runner_name, session_id, user_message), media_type='text/event-stream')
             except HTTPException as e:
                 web.logger.warning(f"HTTPException: {e.detail}", exc_info=True)
-                return dict(warn=f'sse chat failed. {e.detail}')
+                return dict(warn='sse chat failed.')
             except:
                 web.logger.warning(f"Exception: {traceback.format_exc()}", exc_info=True)
-                return dict(warn=f'sse chat failed. {traceback.format_exc()}')
+                return dict(warn='sse chat failed.')
 
         async def _chat(session:Dict[str, Any], runner_name:str, session_id:str, sock, res:Response, receive_text=None, skip_startmsg=False):
             if web.logger.level == logging.DEBUG:
@@ -189,7 +192,7 @@ class Agent(cmdbox_web_exec_cmd.ExecCmd):
                     break
                 except Exception as e:
                     web.logger.warning(f'chat error.', exc_info=True)
-                    yield json.dumps(dict(message=f'<pre>{traceback.format_exc()}</pre>'), default=common.default_json_enc)
+                    yield json.dumps(dict(message='chat failed.'), default=common.default_json_enc)
                     break
 
     def get_startmsg(self, web:Web, user_name:str, groups:List[str], mcpserver_apikey:Union[str, None], a2asv_apikey:Union[str, None]) -> str:

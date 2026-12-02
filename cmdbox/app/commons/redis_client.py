@@ -225,7 +225,7 @@ class RedisClient(object):
                 if timeout <= 0:
                     raise ValueError(f"timeout must be greater than 0. timeout={timeout}")
                 if not self.check_server(find_svname=True, retry_count=retry_count, retry_interval=retry_interval, outstatus=outstatus):
-                    yield dict(error=f"Connected server failed or server not found. svname={self.svname.split('-')[1]}")
+                    yield dict(error=f"Connected server failed or server not found. svname={self.svname.split('-')[1]}", end=True)
                     return
                 reskey = common.random_string()
                 reskey = f"cl-{reskey}-{int(time.time())}"
@@ -251,11 +251,11 @@ class RedisClient(object):
                 raise KeyboardInterrupt(f"Stop command.")
             except KeyboardInterrupt as e:
                 self.logger.warning(f"Stop command. cmd={cmd}", exc_info=True)
-                yield dict(error=f"Stop command. cmd={cmd}")
+                yield dict(error=f"Stop command. cmd={cmd}", end=True)
                 return
             except Exception as e:
                 self.logger.warning(f"fail to execute command. cmd={cmd}, msg={e}", exc_info=True)
-                yield dict(error=f"fail to execute command. cmd={cmd}, msg={e}")
+                yield dict(error=f"fail to execute command. cmd={cmd}, msg={e}", end=True)
                 return
         if not nowait:
             for msg in send(nowait, timeout):

@@ -116,13 +116,27 @@ class DoSignin(cmdbox_web_signin.Signin):
 
                 totp_code = form.get('totp_code', None)
                 if not totp_code:
-                    st, msg, _ = self.totp_load.load_info(web.data, arg_user_uid=uid, arg_user_name=name, req=req, _web=web)
-                    totp_info = msg.get('success', {}).get('data', {}) if msg else {}
-                    if not st and totp_info and totp_info.get('verify', False):
-                        return RedirectResponse(url=f'/signin/{next}?warn=totp_required')
+                    # セッション情報を初期化
+                    for key in list(getattr(req, 'session', {}).keys()).copy():
+                        del req.session[key]
+                    # TOTP情報ファイルのパスを取得
+                    totp_path = web.data / ".totp" / f"{common.safe_fname(uid)}_{common.safe_fname(name)}.json"
+                    if totp_path.exists():
+                        st, msg, _ = self.totp_load.load_info(web.data, arg_user_uid=uid, arg_user_name=name, req=req, _web=web)
+                        totp_info = msg.get('success', {}).get('data', {}) if msg else {}
+                        if not st or not totp_info or totp_info.get('verify', False):
+                            # TOTP認証が必要であることを警告
+                            return RedirectResponse(url=f'/signin/{next}?warn=totp_required')
+                        else:
+                            # TOTP認証が有効になっていない場合は特に処理せず次に進む
+                            pass
                 else:
                     st, msg, _ = self.totp_valid.valid_info(web.data, arg_user_name=name, uid=uid, user_name=name, totp_code=totp_code)
                     if st:
+                        # TOTP認証失敗を、パスワード失敗として記録する
+                        web.user_data(None, uid, name, 'password', 'pass_miss_last', datetime.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'))
+                        web.user_data(None, uid, name, 'password', 'pass_miss_count', pass_miss_count+1)
+                        web.logger.warning(f'Failed to signin. totp fail. name={name}, pass_miss_count={pass_miss_count+1}')
                         web.options.audit_exec(req, res, web, body=dict(msg=f'Invalid TOTP code. {msg.get("warn", "")}'), audit_type='auth', user=name)
                         return RedirectResponse(url=f'/signin/{next}?warn=totp_invalid')
 

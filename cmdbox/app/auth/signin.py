@@ -155,7 +155,8 @@ class Signin(object):
         """
         data = self.signin_file_data
         if data is None:
-            return None
+            self.logger.error("Signin file data is None.", exc_info=True)
+            return RedirectResponse(url='/signin?error=usersnotfound')
         #if 'signin' in req.session:
         #    signin_file_data = Signin.load_signin_file(self.signin_file, signin_file_data, self=self) # サインインファイルの更新をチェック
         return self._check_signin(req, res, data, self.logger)

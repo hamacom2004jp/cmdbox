@@ -349,12 +349,12 @@ class Options:
             description_en="Disable validation of the processing result.",)
         self._options["capture_stdout"] = dict(
             type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False],
-            description_ja="GUIモードでのみ使用可能です。コマンド実行時の標準出力をキャプチャーし、実行結果画面に表示します。",
-            description_en="Available only in GUI mode. Captures standard output during command execution and displays it on the execution result screen.",)
+            description_ja="使用不可：GUIモードでのみ使用可能です。コマンド実行時の標準出力をキャプチャーし、実行結果画面に表示します。",
+            description_en="Unavailable: Available only in GUI mode. Captures standard output during command execution and displays it on the execution result screen.",)
         self._options["capture_maxsize"] = dict(
             type=Options.T_INT, default=feature.Feature.DEFAULT_CAPTURE_MAXSIZE, required=False, multi=False, hide=True, choice=None,
-            description_ja="GUIモードでのみ使用可能です。コマンド実行時の標準出力の最大キャプチャーサイズを指定します。",
-            description_en="Available only in GUI mode. Specifies the maximum capture size of standard output when executing commands.",)
+            description_ja="使用不可：GUIモードでのみ使用可能です。コマンド実行時の標準出力の最大キャプチャーサイズを指定します。",
+            description_en="Unavailable: Available only in GUI mode. Specifies the maximum capture size of standard output when executing commands.",)
         self._options["cache_clear"] = dict(
             type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False], web="mask",
             description_ja="キャッシュをクリアする場合は指定します。",
@@ -982,6 +982,8 @@ class Options:
                         schema = [schema for schema in opt_schema if type(schema) is dict and schema['opt'] == key]
                         if len(schema) == 0 or val == '' or val is None:
                             continue
+                        if 'web' in schema[0] and schema[0]['type'] == self.T_PASSWD:
+                            clmsg_body[key] = '********'
                         if 'web' in schema[0] and schema[0]['web'] == 'mask':
                             clmsg_body[key] = '********'
                         else:

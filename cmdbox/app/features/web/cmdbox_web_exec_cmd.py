@@ -133,7 +133,8 @@ class ExecCmd(cmdbox_web_load_cmd.LoadCmd):
             opt = _marge_opt(opt_def, req.query_params)
         if 'mode' not in opt or 'cmd' not in opt:
             raise HTTPException(status_code=404, detail='mode or cmd is not found.')
-        opt['capture_stdout'] = opt['capture_stdout'] if 'capture_stdout' in opt else False
+        # capture_stdoutは使用できなくする
+        opt['capture_stdout'] = False #opt['capture_stdout'] if 'capture_stdout' in opt else False
         return opt
 
     def chk_client_only(self, web:Web, opt):
@@ -300,7 +301,8 @@ class ExecCmd(cmdbox_web_load_cmd.LoadCmd):
                     if nothread: return output
                     self.callback_return_pipe_exec_func(web, title, output)
                     return output
-                should_capture_stdout = 'capture_stdout' in opt and opt['capture_stdout']
+                # capture_stdoutは使用不可のため、常にFalseに設定
+                should_capture_stdout = False # 'capture_stdout' in opt and opt['capture_stdout']
                 ret_main = {}
                 logsize = 1024
                 console = common.create_console(file=old_stdout)
@@ -320,7 +322,8 @@ class ExecCmd(cmdbox_web_load_cmd.LoadCmd):
                         # stdio差し替えとmain実行を同一スレッドで完結させる。
                         stdin_bkup = sys.stdin
                         stdout_bkup = sys.stdout
-                        captured = io.StringIO() if should_capture_stdout else None
+                        # capture_stdoutは使用不可のため、capturedは常にNoneに設定
+                        captured = None # io.StringIO() if should_capture_stdout else None
                         try:
                             if _stdin_body is not None:
                                 sys.stdin = io.BytesIO(_stdin_body)
@@ -349,6 +352,7 @@ class ExecCmd(cmdbox_web_load_cmd.LoadCmd):
                     elif isinstance(obj, Web):
                         cmdbox_app.web = obj
 
+                    # capture_stdoutは使用不可のため、captured_outputは常にNoneになる
                     if should_capture_stdout:
                         output = captured_output.getvalue().strip()
                         output_size = len(output)
