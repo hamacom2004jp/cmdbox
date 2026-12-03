@@ -82,7 +82,7 @@ class ClientHttp(feature.ResultEdgeFeature, validator.Validator, limiter.Limited
             ]
         )
 
-    @limiter.apprun_check_limit
+    @limiter.async_apprun_check_limit
     @validator.async_apprun_check
     async def apprun(self, logger:logging.Logger, args:argparse.Namespace, tm:float, pf:List[Dict[str, float]]=[]) -> Tuple[int, Dict[str, Any], Any]:
         """

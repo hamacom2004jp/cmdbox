@@ -7,6 +7,7 @@ import logging
 import json
 import sys
 import re
+import asyncio
 
 
 class AgentBase(feature.ResultEdgeFeature):
@@ -198,6 +199,13 @@ All incoming requests must be processed in the following order:
         Returns:
             BaseSessionService: セッションサービス
         """
+        # Windows での Psycopg 互換性のためのイベントループ設定（PostgreSQL 使用時）
+        if sys.platform == 'win32' and ds_conf.get('dbtype') == 'postgresql':
+            try:
+                asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+            except Exception:
+                pass
+        
         if ds_conf.get('dbtype') == 'sqlite':
             if sys.platform == 'win32':
                 uri = Path(ds_conf['db_fullpath']).as_uri()
@@ -206,7 +214,7 @@ All incoming requests must be processed in the following order:
                 db_path = Path(ds_conf['db_fullpath']).resolve().as_posix()
                 agent_session_dburl = f"sqlite+aiosqlite:////{db_path.lstrip('/')}"
         elif ds_conf.get('dbtype') == 'postgresql':
-            agent_session_dburl = f"postgresql+psycopg://{ds_conf['pguser']}:{ds_conf['pgpass']}@{ds_conf['pghost']}:{ds_conf['pgport']}/{ds_conf['pgdbname']}"
+            agent_session_dburl = f"postgresql+psycopg://{ds_conf['db_user']}:{ds_conf['db_password']}@{ds_conf['db_host']}:{ds_conf['db_port']}/{ds_conf['db_name']}"
         else:
             agent_session_dburl = None
         from google.adk.sessions import InMemorySessionService
@@ -232,6 +240,12 @@ All incoming requests must be processed in the following order:
         Returns:
             Any: セッション
         """
+        # Windows での Psycopg 互換性のためのイベントループ設定
+        if sys.platform == 'win32':
+            try:
+                asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+            except Exception:
+                pass
         if session_id is None:
             session_id = common.random_string(32)
         try:

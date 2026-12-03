@@ -25,6 +25,16 @@
                 "Python: cmdbox server2",
                 "Python: cmdbox web",
                 "Python: cmdbox mcpsv",
+                "Python: cmdbox a2asv"
+            ]
+        },
+        {
+            "name": "server + web + mcp + a2a + llmproxy",
+            "configurations": [
+                "Python: cmdbox server",
+                "Python: cmdbox server2",
+                "Python: cmdbox web",
+                "Python: cmdbox mcpsv",
                 "Python: cmdbox a2asv",
                 "Python: cmdbox llm_proxy_start"
             ]

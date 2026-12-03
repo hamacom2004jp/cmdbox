@@ -9,7 +9,7 @@ users.get_totp_status = async (user_name) => {
         });
         if (result) {
             if (result?.success?.data?.verify === true) {
-                return 'Enabled';
+                return 'enabled';
             } else if (result?.warn) {
                 return `${result.warn}`;
             }
@@ -18,7 +18,7 @@ users.get_totp_status = async (user_name) => {
         console.warn(e);
         return '-'
     }
-    return 'Disabled';
+    return 'disabled';
 };
 // ユーザー一覧
 users.users_list = async () => {
@@ -364,7 +364,6 @@ users.users_list = async () => {
         for (const row of users_data) {
             for (const key in row) cols.add(key);
         }
-        cols.add('two_factor_auth');
         $('<th class="th"/>').text('-').attr('scope', 'col').attr('width', '40').appendTo(user_thead_tr);
         for (const col of cols) {
             $('<th class="th"/>').text(col).attr('scope', 'col').appendTo(user_thead_tr);
@@ -382,15 +381,6 @@ users.users_list = async () => {
         edit_btn.append('<svg width="24" height="24" fill="currentColor" class="bi bi-plus-lg"><use href="#svg_edit_btn"></use></svg>');
         // 明細項目
         for (const col of cols) {
-            if (col == 'two_factor_auth') {
-                const td = $('<td>').text('Checking...').appendTo(user_tbody_tr);
-                users.get_totp_status(user_data['name']).then((status) => {
-                    td.text(status);
-                }).catch(() => {
-                    td.text('Disabled');
-                });
-                continue;
-            }
             const data = user_data[col];
             if (data && Array.isArray(data)) {
                 const div = $('<div>').addClass('p-0 m-0');

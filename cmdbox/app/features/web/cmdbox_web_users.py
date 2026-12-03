@@ -1,4 +1,5 @@
 from cmdbox.app import feature
+from cmdbox.app.features.cli import cmdbox_web_totp_list
 from cmdbox.app.web import Web
 from fastapi import FastAPI, Request, Response, HTTPException
 from fastapi.responses import HTMLResponse
@@ -7,6 +8,9 @@ import logging
 
 
 class Users(feature.WebFeature):
+    def __init__(self, appcls, ver, language:str=None):
+        super().__init__(appcls, ver, language)
+        self.totp_list = cmdbox_web_totp_list.WebTotpList(appcls, ver, language)
 
     def route(self, web:Web, app:FastAPI) -> None:
         """
@@ -123,7 +127,16 @@ class Users(feature.WebFeature):
         if web.signin.signin_file_data is None:
             return dict(error='signin_file_data is None.')
         web.options.audit_exec(req, res, web)
-        return web.user_list(None)
+        user_list = web.user_list(None)
+        st, msg, _ = self.totp_list.list_info(web.data, None, req, web)
+        if st != self.totp_list.RESP_SUCCESS:
+            return st, msg, None
+        totp_list = msg.get('success', {}).get('data', [])
+        for user in user_list:
+            for totp in totp_list:
+                if str(totp['uid']) == str(user['uid']):
+                    user['totp_exists'] = totp['exists']
+        return user_list
 
     async def users_add(self, web:Web, req:Request, res:Response):
         """
