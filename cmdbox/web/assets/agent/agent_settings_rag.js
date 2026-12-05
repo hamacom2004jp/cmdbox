@@ -43,7 +43,7 @@ agentView.list_rag = async () => {
                     res['data'].map(elm=>{$('[name="rag_datasource"]').append('<option value="'+elm["name"]+'">'+elm["name"]+'</option>');});
                 },$('[name="title"]').val(),'rag_datasource'),
                 // Extractリストをロード
-                cmdbox.callcmd('extract','list',{match_mode:'extract'},(res)=>{
+                cmdbox.callcmd('extract','list',{mode_match:'extract'},(res)=>{
                     $("[name='extract']").empty().append('<option></option>');
                     res['data'].map(elm=>{$("[name='extract']").append('<option value="'+elm["name"]+'">'+elm["name"]+'</option>');});
                 },$('[name="title"]').val(),'extract')
@@ -154,7 +154,7 @@ agentView.list_rag = async () => {
                         res['data'].map(elm=>{$('[name="rag_datasource"]').append('<option value="'+elm["name"]+'">'+elm["name"]+'</option>');});
                         form.find('[name="rag_datasource"]').val(config.rag_datasource);
                     },$('[name="title"]').val(),'rag_datasource');
-                    await cmdbox.callcmd('extract','list',{match_mode:'extract'},(res)=>{
+                    await cmdbox.callcmd('extract','list',{mode_match:'extract'},(res)=>{
                         $("[name='extract']").empty().append('<option></option>');
                         res['data'].map(elm=>{$("[name='extract']").append('<option value="'+elm["name"]+'">'+elm["name"]+'</option>');});
                         form.find('[name="extract"]').val(config.extract);

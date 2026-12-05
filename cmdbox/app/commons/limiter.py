@@ -1015,6 +1015,8 @@ return cjson.encode(c)
             scope (str): スコープ。'server' または 'client'（デフォルト: 'server'）
         """
         try:
+            configs = self.load_configs(data_dir, scope=scope)
+            counter = self.adding_counter(limiter_name, config, counter, configs, data_dir, scope=scope)
             counter = {k: counter[k] for k in sorted(counter.keys())}
             last_reset_str = counter.get('last_reset', '')
             try:
@@ -1098,6 +1100,66 @@ return cjson.encode(c)
                     if str(command_options.get(key, '')) != str(val):
                         return False
         return True
+
+    def _safe_int(self, val: Any) -> int:
+        try:
+            return int(val)
+        except (ValueError, TypeError):
+            return 0
+
+    def _safe_float(self, val: Any) -> float:
+        try:
+            return float(val)
+        except (ValueError, TypeError):
+            return 0.0
+
+    def adding_counter(self, limiter_name:str, config:Dict[str, Any], counter:Dict[str, Any], configs:List[Dict[str, Any]],
+                        data_dir: Path, scope: str) -> Dict[str, Any]:
+        """
+        加算対象のリミッターのカウンターを集計し返します。
+
+        Args:
+            limiter_name (str): 現在のリミッターの名前
+            config (Dict[str, Any]): 現在のリミッターの設定
+            counter (Dict[str, Any]): 現在のリミッターのカウンター
+            configs (List[Dict[str, Any]]): 全リミッターの設定リスト
+            data_dir (Path): データディレクトリのパス
+            scope (str): スコープ
+            redis_cli (redis_client.RedisClient): Redisクライアントインスタンス
+
+        Returns:
+            Dict[str, Any]: 集計後のカウンター
+        """
+        if type(config) is not dict: return counter
+        if type(counter) is not dict: return counter
+        if type(configs) is not list: return counter
+        aggregate_counter = counter.copy()
+        adding_limiters = config.get('adding_limiter')
+        if adding_limiters:
+            if not isinstance(adding_limiters, list):
+                adding_limiters = [adding_limiters]
+            configs_by_name = {c.get('limiter_name'): c for c in configs if c.get('limiter_name')}
+            for adding_name in adding_limiters:
+                if not adding_name or adding_name == limiter_name:
+                    continue
+                adding_counter = self.load_counter(data_dir, adding_name, scope=scope)
+                adding_config = configs_by_name.get(adding_name)
+                #if adding_config and self.needs_reset(adding_config, adding_counter):
+                #    adding_counter = self.reset_counter(adding_name)
+                for key in self.COUNTER_VALKEYS:
+                    if key == 'total_time':
+                        aggregate_counter[key] = self._safe_float(aggregate_counter.get(key, 0.0)) + self._safe_float(adding_counter.get(key, 0.0))
+                    else:
+                        aggregate_counter[key] = self._safe_int(aggregate_counter.get(key, 0)) + self._safe_int(adding_counter.get(key, 0))
+
+        aggregate_counter['total_registrations'] = self._safe_int(counter.get('total_registrations', 0))
+        if adding_limiters:
+            for adding_name in adding_limiters:
+                if not adding_name or adding_name == limiter_name:
+                    continue
+                adding_counter = self.load_counter(data_dir, adding_name, scope=scope)
+                aggregate_counter['total_registrations'] = self._safe_int(aggregate_counter['total_registrations']) + self._safe_int(adding_counter.get('total_registrations', 0))
+        return aggregate_counter
 
     # ------------------------------------------------------------------
     # チェック / 更新

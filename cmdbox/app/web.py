@@ -46,6 +46,14 @@ if platform.system() == "Windows":
     except Exception:
         # monkeypatchingに問題が発生した場合は、デフォルトの動作に戻す
         pass
+    
+    # Windows上でのAsyncIO非同期Redisクライアントの問題対応
+    # ProactorでUNIXソケットが使用できないため、SelectorEventLoopを強制
+    try:
+        import asyncio
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    except Exception:
+        pass
 
 
 class MergeRedisStore(RedisStore):
@@ -1483,7 +1491,15 @@ class Web:
             self.logger.debug(f"web start parameter: strict_transport_security={self.strict_transport_security}")
             self.logger.debug(f"web start parameter: cache_control_max_age={self.cache_control_max_age}")
 
-        session_redis = Redis(host=self.redis_host, port=self.redis_port, password=self.redis_password, protocol=2)
+        # Redis接続テスト（serverモードと同様に行う）
+        if not self.redis_cli.check_server(find_svname=False, retry_count=self.retry_count, retry_interval=self.retry_interval, outstatus=True):
+            raise Exception(f"Failed to connect to Redis server: {self.redis_host}:{self.redis_port}")
+
+        # 非同期Redisクライアント用の接続プール設定（タイムアウト明示化）
+        from redis.asyncio.connection import ConnectionPool
+        pool = ConnectionPool(host=self.redis_host, port=self.redis_port, password=self.redis_password, 
+                             protocol=2, socket_connect_timeout=self.timeout, socket_keepalive=True)
+        session_redis = Redis(connection_pool=pool)
         @asynccontextmanager
         async def _lifespan(_app: FastAPI):
             try:

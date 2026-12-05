@@ -208,10 +208,9 @@ class LimiterPlanLoad(feature.OneshotResultEdgeFeature, validator.Validator):
                         if reflesh_counter:
                             self.limiter_counter._reflesh_counter(lmt, data_dir, limiter_name, scope='server', logger=logger, args=argparse.Namespace())
                         limiter_cfgs = lmt.load_configs(data_dir, scope='server')
-                        counter_data = self.limiter_counter._load_limiter_counter(data_dir, limiter_name, redis_cli, logger,
-                                                                                  scope='server', load_history=include_history)
-                        counter_data = self.limiter_counter._adding_counter(limiter_name, limiter_cfg, counter_data, limiter_cfgs,
-                                                                            data_dir, scope='server', redis_cli=redis_cli)
+                        counter_data = lmt.load_counter(data_dir, limiter_name, scope='server', load_history=include_history)
+                        counter_data = lmt.adding_counter(limiter_name, limiter_cfg, counter_data, limiter_cfgs,
+                                                           data_dir, scope='server')
                         limiter_cfg['counter'] = counter_data
                         limiter_details.append(limiter_cfg)
                     except FileNotFoundError as e:

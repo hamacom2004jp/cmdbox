@@ -47,10 +47,10 @@ class CmdList(feature.OneshotResultEdgeFeature, validator.Validator, testable.Un
                 dict(opt="kwd", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
                      description_ja=f"検索したい名前を指定します。中間マッチで検索します。",
                      description_en=f"Specify the name you want to search for. Searches for partial matches."),
-                dict(opt="match_mode", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
+                dict(opt="mode_match", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
                      description_ja=f"検索したいコマンドのmode条件を指定します。中間マッチで検索します。",
                      description_en=f"Specify the mode condition of the command you want to search in. Searches for partial matches."),
-                dict(opt="match_cmd", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
+                dict(opt="cmd_match", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
                      description_ja=f"検索したいコマンドのcmd条件を指定します。中間マッチで検索します。",
                      description_en=f"Specify the cmd condition of the command you want to search in. Searches for partial matches."),
                 dict(opt="match_opt", type=Options.T_STR, default=None, required=False, multi=True, hide=False, choice=None,
@@ -92,11 +92,11 @@ class CmdList(feature.OneshotResultEdgeFeature, validator.Validator, testable.Un
         ret_list = []
         args.match_opt = [opt for opt in args.match_opt if opt] if args.match_opt is not None and isinstance(args.match_opt, list) else []
         for r in cmd_list:
-            if args.match_mode is not None and args.match_mode != '' and args.match_mode not in r['mode']:
+            if args.mode_match is not None and args.mode_match != '' and args.mode_match not in r['mode']:
                 continue
-            if args.match_cmd is not None and args.match_cmd != '' and args.match_cmd not in r['cmd']:
+            if args.cmd_match is not None and args.cmd_match != '' and args.cmd_match not in r['cmd']:
                 continue
-            if args.match_cmd is not None and args.match_cmd != '' and args.match_cmd not in r['cmd']:
+            if args.cmd_match is not None and args.cmd_match != '' and args.cmd_match not in r['cmd']:
                 continue
             if len([k for k in args.match_opt if k not in r]) > 0:
                 continue

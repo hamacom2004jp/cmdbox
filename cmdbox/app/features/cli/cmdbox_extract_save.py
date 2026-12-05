@@ -65,7 +65,7 @@ class ExtractSave(feature.OneshotResultEdgeFeature, validator.Validator, limiter
                      description_ja="抽出設定の名前を指定します。",
                      description_en="Specify the name of the extraction configuration."),
                 dict(opt="extract_cmd", type=Options.T_STR, default=None, required=True, multi=False, hide=False, choice=[],
-                     callcmd="async () => {await cmdbox.callcmd('cmd','list',{match_mode:'extract',match_opt:['scope','loadpath']},"
+                     callcmd="async () => {await cmdbox.callcmd('cmd','list',{mode_match:'extract',match_opt:['scope','loadpath']},"
                             + "(res)=>{const val = $(\"[name='extract_cmd']\").val();"
                             + "$(\"[name='extract_cmd']\").empty().append('<option></option>');"
                             + "res['data'].forEach(elm=>{$(\"[name='extract_cmd']\").append('<option value=\"'+elm[\"title\"]+'\">'+elm[\"title\"]+'</option>');});"

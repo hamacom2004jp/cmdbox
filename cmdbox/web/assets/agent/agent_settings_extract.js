@@ -153,7 +153,7 @@ agentView.save_extract = async () => {
     });
 
     try {
-        const res = await agentView.exec_cmd('extract', 'save', {...data, match_mode: 'extract'});
+        const res = await agentView.exec_cmd('extract', 'save', {...data, mode_match: 'extract'});
         if (res && res.success) {
             $('#extract_edit_modal').modal('hide');
             agentView.list_extract();

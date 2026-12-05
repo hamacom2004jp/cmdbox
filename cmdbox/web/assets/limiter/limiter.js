@@ -451,6 +451,16 @@ limiter_page.open_edit_modal = async (name, defaults) => {
             }
         }
     });
+    if (cfg['adding_limiter'] && Array.isArray(cfg['adding_limiter'])) {
+        cfg['adding_limiter'].forEach((limiter_name, i) => {
+            if (i > 0) {
+                const add_btn = form.find('[name="adding_limiter"]').last().parent().find('.add_buton');
+                if (add_btn.length > 0) add_btn.first().click();
+            }
+            const adding_limiter_inputs = form.find('[name="adding_limiter"]');
+            adding_limiter_inputs.eq(i).val(limiter_name);
+        });
+    }
     if (cfg['target_option'] && typeof cfg['target_option'] === 'object' && !Array.isArray(cfg['target_option'])) {
         const entries = Object.entries(cfg['target_option']);
         if (entries.length > 0) {

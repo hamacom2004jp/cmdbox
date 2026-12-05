@@ -298,9 +298,7 @@ class LimiterTargets(feature.OneshotResultEdgeFeature, validator.Validator):
         if reflesh_counter:
             self.limiter_counter._reflesh_counter(lmt, data_dir, limiter_name, scope='server', logger=logger, args=argparse.Namespace())
         limiter_cfgs = lmt.load_configs(data_dir, scope='server')
-        cfg['counter'] = self.limiter_counter._load_limiter_counter(data_dir, limiter_name, redis_cli, logger,
-                                                                    scope='server', load_history=include_history)
-        cfg['counter'] = self.limiter_counter._adding_counter(limiter_name, cfg, cfg['counter'], limiter_cfgs,
-                                                              data_dir, scope='server', redis_cli=redis_cli)
+        cfg['counter'] = lmt.load_counter(data_dir, limiter_name, scope='server', load_history=include_history)
+        cfg['counter'] = lmt.adding_counter(limiter_name, cfg, cfg['counter'], limiter_cfgs, data_dir, scope='server')
         cfg['evidences'] = self.limiter_evidences._load_evidences(data_dir, limiter_name, include_history=include_history)
         return cfg

@@ -276,7 +276,7 @@ class ExecCmd(cmdbox_web_load_cmd.LoadCmd):
                 if '_stdin_body' in opt:
                     _stdin_body = opt['_stdin_body']
                     del opt['_stdin_body']
-                web.logger.info(f"exec_cmd: title={title}, opt={opt}")
+                web.logger.info(f"exec_cmd: title={title}, opt="+str({k:v for k,v in opt.items() if k not in ['pass', 'key']}))
                 ret, output = self.chk_client_only(web, opt)
                 if ret:
                     self.put_queue(resqueue, output)
@@ -351,7 +351,7 @@ class ExecCmd(cmdbox_web_load_cmd.LoadCmd):
                         cmdbox_app.cl = obj
                     elif isinstance(obj, Web):
                         cmdbox_app.web = obj
-
+                    web.logger.info(f'EXEC CMD STATUS => {status}, RET_MAIN => {ret_main}'[:logsize])
                     # capture_stdoutは使用不可のため、captured_outputは常にNoneになる
                     if should_capture_stdout:
                         output = captured_output.getvalue().strip()
