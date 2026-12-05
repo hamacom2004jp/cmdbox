@@ -434,6 +434,15 @@ limiter_plan_page._render_limiter_item_in_plan = (parent, lm) => {
         const formatted_datetime = limiter_plan_page.fmt_datetime(counter.last_reset);
         limiter_plan_page.make_progress('Last reset', `${formatted_datetime} (${time_ago})`, null).appendTo(limits_area);
     }
+    // 判定時に加算するlimiter
+    if (lm.adding_limiter) {
+        item.append(`<div class="mb-1">
+            <div class="d-flex justify-content-between">
+                <small class="text-secondary i18n">Adding Limiters</small>
+                <small class="text-info">${lm?.adding_limiter?.join(', ') || '-'}</small>
+            </div>
+        </div>`);
+    }
 };
 
 /**

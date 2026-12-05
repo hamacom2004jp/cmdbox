@@ -60,6 +60,9 @@ class LimiterCounter(feature.OneshotResultEdgeFeature, validator.Validator):
                 dict(opt="reflesh_counter", type=Options.T_BOOL, default=False, required=False, multi=False, hide=False, choice=[True, False],
                      description_ja="カウンタを最新化するかどうかを指定します。Trueを指定すると、カウンタが最新化されます。",
                      description_en="Specifies whether to update the counter. If set to True, the counter is updated."),
+                dict(opt="adding_limiter_counter", type=Options.T_BOOL, default=False, required=False, multi=False, hide=False, choice=[True, False],
+                     description_ja="adding_limiter設定のカウンタも合算するかどうかを指定します。Trueを指定すると、カウンタが合算されます。",
+                     description_en="Specifies whether to include the counters of the adding_limiter settings. If set to True, the counters are included."),
             ]
         )
 
@@ -82,10 +85,21 @@ class LimiterCounter(feature.OneshotResultEdgeFeature, validator.Validator):
                 return self.RESP_WARN, result, None
             client_data = Path(client_data)
             redis_cli = redis_client.RedisClient(logger, host=args.host, port=args.port, password=args.password, svname=args.svname)
-            lmt = limiter.Limiter(redis_client=redis_cli)
+            lmt = limiter.Limiter.getInstance(redis_client=redis_cli)
+            configs = lmt.load_configs(client_data, scope=scope)
+            for config in configs:
+                if config.get('limiter_name') == args.limiter_name:
+                    break
+            else:
+                result = dict(warn=f"Limiter config '{args.limiter_name}' not found.")
+                logger.warning(f"Limiter config '{args.limiter_name}' not found.")
+                common.print_format(result, args.format, tm, pf=pf)
+                return self.RESP_WARN, result, None
             if args.reflesh_counter:
                 self._reflesh_counter(lmt, client_data, args.limiter_name, scope=scope, logger=logger, args=args)
             counter = lmt.load_counter(client_data, args.limiter_name, scope=scope)
+            counter = self._adding_counter(args.limiter_name, config, counter, configs,
+                                           client_data, scope, redis_cli)
             out = dict(success=dict(data=counter))
             common.print_format(out, args.format, tm, pf=pf)
             return self.RESP_SUCCESS, out, None
@@ -140,6 +154,64 @@ class LimiterCounter(feature.OneshotResultEdgeFeature, validator.Validator):
                     count=0, exec_time=0.0, input_bytes=0, process_bytes=0, output_bytes=0, credits=0,
                     registrations=registration, scope=scope)
 
+    def _safe_int(self, val: Any) -> int:
+        try:
+            return int(val)
+        except (ValueError, TypeError):
+            return 0
+
+    def _safe_float(self, val: Any) -> float:
+        try:
+            return float(val)
+        except (ValueError, TypeError):
+            return 0.0
+
+    def _adding_counter(self, limiter_name:str, config:Dict[str, Any], counter:Dict[str, Any], configs:List[Dict[str, Any]],
+                        data_dir: Path, scope: str, redis_cli:redis_client.RedisClient) -> Dict[str, Any]:
+        """
+        加算対象のリミッターのカウンターを集計し、aggregate_counterに反映します。
+
+        Args:
+            limiter_name (str): 現在のリミッターの名前
+            config (Dict[str, Any]): 現在のリミッターの設定
+            counter (Dict[str, Any]): 現在のリミッターのカウンター
+            configs (List[Dict[str, Any]]): 全リミッターの設定リスト
+            data_dir (Path): データディレクトリのパス
+            scope (str): スコープ
+            redis_cli (redis_client.RedisClient): Redisクライアントインスタンス
+
+        Returns:
+            Dict[str, Any]: 集計後のカウンター
+        """
+        lmt = limiter.Limiter.getInstance(redis_client=redis_cli)
+        aggregate_counter = dict(counter)
+        adding_limiters = config.get('adding_limiter')
+        if adding_limiters:
+            if not isinstance(adding_limiters, list):
+                adding_limiters = [adding_limiters]
+            configs_by_name = {c.get('limiter_name'): c for c in configs if c.get('limiter_name')}
+            for adding_name in adding_limiters:
+                if not adding_name or adding_name == limiter_name:
+                    continue
+                adding_counter = lmt.load_counter(data_dir, adding_name, scope=scope)
+                adding_config = configs_by_name.get(adding_name)
+                if adding_config and lmt.needs_reset(adding_config, adding_counter):
+                    adding_counter = lmt.reset_counter(adding_name)
+                for key in lmt.COUNTER_VALKEYS:
+                    if key == 'total_time':
+                        aggregate_counter[key] = self._safe_float(aggregate_counter.get(key, 0.0)) + self._safe_float(adding_counter.get(key, 0.0))
+                    else:
+                        aggregate_counter[key] = self._safe_int(aggregate_counter.get(key, 0)) + self._safe_int(adding_counter.get(key, 0))
+
+        aggregate_counter['total_registrations'] = self._safe_int(counter.get('total_registrations', 0))
+        if adding_limiters:
+            for adding_name in adding_limiters:
+                if not adding_name or adding_name == limiter_name:
+                    continue
+                adding_counter = lmt.load_counter(data_dir, adding_name, scope=scope)
+                aggregate_counter['total_registrations'] = self._safe_int(aggregate_counter['total_registrations']) + self._safe_int(adding_counter.get('total_registrations', 0))
+        return aggregate_counter
+
     def _load_limiter_counter(self, data_dir: Path, limiter_name: str, redis_cli: redis_client.RedisClient, logger: logging.Logger,
                               scope: str = 'server', load_history: bool = False) -> Dict[str, Any]:
         """Load limiter counter (internal helper method)"""
@@ -163,12 +235,22 @@ class LimiterCounter(feature.OneshotResultEdgeFeature, validator.Validator):
                 redis_cli.rpush(reskey, result)
                 return self.RESP_WARN
 
+            lmt = limiter.Limiter.getInstance(redis_client=redis_cli, flush_interval=60, reload_interval=60)
             if reflesh_counter:
-                lmt = limiter.Limiter.getInstance(redis_client=redis_cli, flush_interval=60, reload_interval=60)
                 self._reflesh_counter(lmt, data_dir, limiter_name, scope='server',
                                       logger=logger, args=argparse.Namespace())
 
+            configs = lmt.load_configs(data_dir, scope='server')
+            for config in configs:
+                if config.get('limiter_name') == limiter_name:
+                    break
+            else:
+                result = dict(warn=f"Limiter config '{limiter_name}' not found.")
+                redis_cli.rpush(reskey, result)
+                return self.RESP_WARN
             counter = self._load_limiter_counter(data_dir, limiter_name, redis_cli, logger, scope='server', load_history=load_history)
+            counter = self._adding_counter(limiter_name, config, counter, configs,
+                                           data_dir, scope='server', redis_cli=redis_cli)
             result = dict(success=dict(data=counter))
             redis_cli.rpush(reskey, result)
             return self.RESP_SUCCESS

@@ -80,9 +80,9 @@ class LlmProxyStart(feature.UnsupportEdgeFeature, validator.Validator):
                 dict(opt="proxy_listen_port", type=Options.T_INT, default=4000, required=False, multi=False, hide=False, choice=None,
                      description_ja="LiteLLM Proxy の待ち受けポートを指定します。省略時は `4000` です。",
                      description_en="Specify the listening port of LiteLLM Proxy. Default is `4000`."),
-                 dict(opt="proxy_workers", type=Options.T_INT, default=3, required=False, multi=False, hide=False, choice=None,
-                     description_ja="LiteLLM Proxy のワーカー数を指定します。省略時は `3` です。",
-                     description_en="Specify the number of workers for LiteLLM Proxy. Default is `3`."),
+                 dict(opt="proxy_workers", type=Options.T_INT, default=5, required=False, multi=False, hide=False, choice=None,
+                     description_ja="LiteLLM Proxy のワーカー数を指定します。省略時は `5` です。",
+                     description_en="Specify the number of workers for LiteLLM Proxy. Default is `5`."),
                 dict(opt="proxy_apikey", type=Options.T_STR, default=None, required=True, multi=False, hide=False, choice=None,
                      description_ja="LiteLLM Proxy の API キーを指定します。必ず「sk-」で始まる値を使用してください。",
                      description_en="Specify the API key for LiteLLM Proxy. It must start with 'sk-'."),
@@ -280,12 +280,18 @@ class LlmProxyStart(feature.UnsupportEdgeFeature, validator.Validator):
             require_auth_for_metrics_endpoint=True,
         )
         # 高負荷時のキャッシュ設定を追加する
-        if getattr(args, 'cache_responses', True):
-            litellm_settings['cache'] = {
+        # キャッシュはデフォルト無効だが、--cache_responses が指定された場合のみ設定を含める
+        # これにより、複数ワーカー間でレスポンスキャッシュを共有可能
+        cache_enabled = getattr(args, 'cache_responses', False)
+        litellm_settings['cache'] = cache_enabled
+        # cache_responses が True の場合のみ、cache_params を設定
+        if cache_enabled:
+            litellm_settings['cache_params'] = {
                 'type': 'redis',
                 'host': args.host,
                 'port': int(args.port),
                 'password': args.password if args.password and args.password.strip() else None,
+                'namespace': 'litellm.caching.caching',
             }
         # デバッグ設定
         if getattr(args, 'debug', False):
@@ -298,6 +304,7 @@ class LlmProxyStart(feature.UnsupportEdgeFeature, validator.Validator):
             litellm_settings=litellm_settings,
             general_settings=dict(
                 master_key=args.proxy_apikey,
+                trusted_proxy_ranges=[],
             ),
         )
 

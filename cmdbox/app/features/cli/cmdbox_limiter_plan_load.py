@@ -99,6 +99,8 @@ class LimiterPlanLoad(feature.OneshotResultEdgeFeature, validator.Validator):
             reset_period_unit: Union[str, None] = pydantic.Field(default=None, description="リセット単位（hour/day/month/year）")
             reset_period_qty: Union[int, None] = pydantic.Field(default=None, description="リセット間隔の数量")
             max_history_interval: Union[float, None] = pydantic.Field(default=None, description="履歴保存期間の最大間隔（秒）")
+            history_end: Union[str, None] = pydantic.Field(default=None, description="カウンター記録の最終日時")
+            adding_limiter: Union[List[str], str, None] = pydantic.Field(default=None, description="判定の計算に含めるリミッター設定名")
             counter: Union[Dict[str, Any], None] = pydantic.Field(default=None, description="現在のカウンター状態")
 
         class BillingData(resdata.Base):
@@ -202,11 +204,14 @@ class LimiterPlanLoad(feature.OneshotResultEdgeFeature, validator.Validator):
                         # self.limiter_load を使用して limiter 設定を取得
                         limiter_cfg = self.limiter_load._load_limiter_config(data_dir, limiter_name)
                         # self.limiter_counter を使用してカウンター情報を取得
+                        lmt = limiter.Limiter.getInstance(redis_client=redis_cli, flush_interval=60, reload_interval=60)
                         if reflesh_counter:
-                            lmt = limiter.Limiter.getInstance(redis_client=redis_cli, flush_interval=60, reload_interval=60)
                             self.limiter_counter._reflesh_counter(lmt, data_dir, limiter_name, scope='server', logger=logger, args=argparse.Namespace())
+                        limiter_cfgs = lmt.load_configs(data_dir, scope='server')
                         counter_data = self.limiter_counter._load_limiter_counter(data_dir, limiter_name, redis_cli, logger,
                                                                                   scope='server', load_history=include_history)
+                        counter_data = self.limiter_counter._adding_counter(limiter_name, limiter_cfg, counter_data, limiter_cfgs,
+                                                                            data_dir, scope='server', redis_cli=redis_cli)
                         limiter_cfg['counter'] = counter_data
                         limiter_details.append(limiter_cfg)
                     except FileNotFoundError as e:

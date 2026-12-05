@@ -11,7 +11,8 @@ limiter_page.get_limiter_form_def = async () => {
         'max_total_credits', 'service_credits',
         'limiter_start', 'limiter_end',
         'exec_period_start', 'exec_period_end',
-        'reset_datetime', 'reset_period_unit', 'reset_period_qty', 'max_history_interval', 'history_end'];
+        'reset_datetime', 'reset_period_unit', 'reset_period_qty', 'max_history_interval', 'history_end',
+        'adding_limiter'];
     const ret = opts.filter(o => vform_names.includes(o.opt));
     return ret;
 };
@@ -327,6 +328,15 @@ limiter_page._render_limiter_item = (parent, lm, show_counter, is_limiter_save) 
         const formatted_datetime = cmdbox.toDateStr(new Date(last_reset));
         limiter_page.make_progress('Last reset', `${formatted_datetime} (${time_ago})`, null).appendTo(progress_area);
     }
+    // 判定時に加算するlimiter
+    if (lm.adding_limiter) {
+        item.append(`<div class="mb-1">
+            <div class="d-flex justify-content-between">
+                <small class="text-secondary i18n">Adding Limiters</small>
+                <small class="text-info">${lm?.adding_limiter?.join(', ') || '-'}</small>
+            </div>
+        </div>`);
+    }
 
     // エビデンスデータ
     const evidences = lm.evidences || [];
@@ -480,11 +490,13 @@ limiter_page.save_limiter = async () => {
     const dict_buf = {};
 
     form.find('input, select, textarea').each((i, elem) => {
-        const data_name = $(elem).attr('name');
+        const $elem = $(elem);
+        const data_name = $elem.attr('name');
         if (!data_name || data_name === 'save_mode') return;
-        const data_type = $(elem).attr('param_data_type');
-        const data_index = parseInt($(elem).attr('param_data_index'));
-        const data_val = $(elem).val();
+        const data_type = $elem.attr('param_data_type');
+        const data_index = parseInt($elem.attr('param_data_index'));
+        const data_multi = $elem.attr('param_data_multi');
+        const data_val = $elem.val();
         if (data_type === 'dict') {
             if (!data[data_name]) {
                 data[data_name] = {};
@@ -496,6 +508,13 @@ limiter_page.save_limiter = async () => {
                 data[data_name][dict_buf[data_name].key] = data_val || '';
                 delete dict_buf[data_name].key;
             }
+            return;
+        }
+        if (data_multi && data_multi === 'true') {
+            if (!data[data_name]) {
+                data[data_name] = [];
+            }
+            data_val && data[data_name].push(data_val);
             return;
         }
         if (data_val) {

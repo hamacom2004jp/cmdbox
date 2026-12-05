@@ -95,13 +95,6 @@ class LimiterPlanSave(feature.OneshotResultEdgeFeature, validator.Validator):
                 # 従量課金用オプション
                 dict(opt="billing_limiter", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=[],
                      choice_fn=self.choice_limiters,
-                     #callcmd="async () => {await cmdbox.callcmd('limiter','list',{},(res)=>{"
-                     #        + "const val = $(\"[name='billing_limiter']\").val();"
-                     #        + "$(\"[name='billing_limiter']\").empty().append('<option></option>');"
-                     #        + "res['data'].map(elm=>{$(\"[name='billing_limiter']\").append('<option value=\"'+elm[\"name\"]+'\">'+elm[\"name\"]+'</option>');});"
-                     #        + "$(\"[name='billing_limiter']\").val(val);"
-                     #        + "},$(\"[name='title']\").val(),'billing_limiter');"
-                     #        + "}",
                      description_ja="請求対象のリミッター名を指定します（従量課金の場合）。このリミッターの指定した項目を基に請求されます。",
                      description_en="Specify the limiter name to be billed (for metered billing). Billing is based on the specified item of this limiter."),
                 dict(opt="billing_limiter_item", type=Options.T_STR, default="credits", required=False, multi=False, hide=False, choice=["registrations", "count", "time", "input", "process", "output", "credits"],

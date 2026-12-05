@@ -1146,6 +1146,12 @@ return cjson.encode(c)
             except (ValueError, TypeError):
                 return 0
 
+        def _safe_float(val: Any) -> float:
+            try:
+                return float(val)
+            except (ValueError, TypeError):
+                return 0.0
+
         for config in configs:
             if config.get('scope') != scope:
                 continue
@@ -1176,6 +1182,35 @@ return cjson.encode(c)
             counter = self.load_counter(data_dir, limiter_name, scope=scope)
             if self.needs_reset(config, counter):
                 counter = self.reset_counter(limiter_name)
+
+            # 参照リミッターのカウンターをこのリミッターの判定へ加算します。
+            aggregate_counter = dict(counter)
+            adding_limiters = config.get('adding_limiter')
+            if adding_limiters:
+                if not isinstance(adding_limiters, list):
+                    adding_limiters = [adding_limiters]
+                configs_by_name = {c.get('limiter_name'): c for c in configs if c.get('limiter_name')}
+                for adding_name in adding_limiters:
+                    if not adding_name or adding_name == limiter_name:
+                        continue
+                    adding_counter = self.load_counter(data_dir, adding_name, scope=scope)
+                    adding_config = configs_by_name.get(adding_name)
+                    if adding_config and self.needs_reset(adding_config, adding_counter):
+                        adding_counter = self.reset_counter(adding_name)
+                    for key in self.COUNTER_VALKEYS:
+                        if key == 'total_time':
+                            aggregate_counter[key] = _safe_float(aggregate_counter.get(key, 0.0)) + _safe_float(adding_counter.get(key, 0.0))
+                        else:
+                            aggregate_counter[key] = _safe_int(aggregate_counter.get(key, 0)) + _safe_int(adding_counter.get(key, 0))
+
+            aggregate_counter['total_registrations'] = _safe_int(current_registrations)
+            if adding_limiters:
+                for adding_name in adding_limiters:
+                    if not adding_name or adding_name == limiter_name:
+                        continue
+                    adding_counter = self.load_counter(data_dir, adding_name, scope=scope)
+                    aggregate_counter['total_registrations'] = _safe_int(aggregate_counter['total_registrations']) + _safe_int(adding_counter.get('total_registrations', 0))
+            counter = aggregate_counter
 
             config_violated = False
             deny_message = None

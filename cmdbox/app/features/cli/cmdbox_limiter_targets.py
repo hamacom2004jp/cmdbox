@@ -161,6 +161,7 @@ class LimiterTargets(feature.OneshotResultEdgeFeature, validator.Validator):
         cfg = {k: v for k, v in cfg.items() if v}
 
         # Counter を取得
+        load_args.adding_limiter = True
         st_c, res_c, _ = common.exec_sync(self.limiter_counter.apprun, logger, load_args, tm, pf)
         if st_c != self.RESP_SUCCESS:
             cfg['counter'] = {}
@@ -293,11 +294,13 @@ class LimiterTargets(feature.OneshotResultEdgeFeature, validator.Validator):
         except FileNotFoundError:
             cfg = {'limiter_name': limiter_name}
         cfg = {k: v for k, v in cfg.items() if v}
+        lmt = limiter.Limiter.getInstance(redis_client=redis_cli, flush_interval=60, reload_interval=60)
         if reflesh_counter:
-            lmt = limiter.Limiter.getInstance(redis_client=redis_cli, flush_interval=60, reload_interval=60)
             self.limiter_counter._reflesh_counter(lmt, data_dir, limiter_name, scope='server', logger=logger, args=argparse.Namespace())
-
+        limiter_cfgs = lmt.load_configs(data_dir, scope='server')
         cfg['counter'] = self.limiter_counter._load_limiter_counter(data_dir, limiter_name, redis_cli, logger,
                                                                     scope='server', load_history=include_history)
+        cfg['counter'] = self.limiter_counter._adding_counter(limiter_name, cfg, cfg['counter'], limiter_cfgs,
+                                                              data_dir, scope='server', redis_cli=redis_cli)
         cfg['evidences'] = self.limiter_evidences._load_evidences(data_dir, limiter_name, include_history=include_history)
         return cfg

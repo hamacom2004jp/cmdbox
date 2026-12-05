@@ -1,7 +1,7 @@
 from cmdbox.app import common, client, feature
 from cmdbox.app.commons import convert, redis_client, resdata, validator
 from cmdbox.app.options import Options
-from cmdbox.app.features.cli import cmdbox_limiter_plan_load
+from cmdbox.app.features.cli import cmdbox_limiter_plan_load, cmdbox_limiter_list
 from pathlib import Path
 from typing import Dict, Any, Tuple, List, Union
 import argparse
@@ -13,6 +13,7 @@ import pydantic
 class LimiterSave(feature.OneshotResultEdgeFeature, validator.Validator):
     def __init__(self, appcls, ver, language=None):
         super().__init__(appcls, ver, language)
+        self.limiter_list = cmdbox_limiter_list.LimiterList(appcls, ver, language)
         self.limiter_plan_load = cmdbox_limiter_plan_load.LimiterPlanLoad(appcls, ver, language)
 
     def get_mode(self) -> Union[str, List[str]]:
@@ -128,8 +129,32 @@ class LimiterSave(feature.OneshotResultEdgeFeature, validator.Validator):
                 dict(opt="history_end", type=Options.T_DATETIME, default=None, required=False, multi=False, hide=False, choice=None,
                      description_ja="カウンターの記録を行う最終日時を指定します（例: 2024-12-31T23:59:59）。指定した日時以降はカウンターの更新を行いません。省略時は制限しません。",
                      description_en="Specify the final datetime to record the counter (e.g. 2024-12-31T23:59:59). After this datetime, the counter will not be updated. If omitted, no limit is applied."),
+                dict(opt="adding_limiter", type=Options.T_STR, default=None, required=False, multi=True, hide=False, choice=[],
+                     choice_fn=self.choice_limiters,
+                     description_ja="判定の計算に含めるリミッター設定名を指定します。",
+                     description_en="Specify the names of the limiter settings to include in the evaluation calculation."),
             ]
         )
+
+    def choice_limiters(self, o:Dict[str, Any], webmode:bool, opt:Dict[str, Any]) -> Any:
+        """
+        オプションのchoiceを動的に生成する関数
+
+        Args:
+            o (Dict[str, Any]): choice_fn関数が呼ばれたコマンドオプションのchoice定義
+            webmode (bool): Webモードかどうか
+            opt (Dict[str, Any]): このコマンドのすべてのコマンドオプションのchoice定義
+
+        Returns:
+            Any: choice情報
+        """
+        logger = common.default_logger(False, ver=self.ver, webcall=webmode)
+        args = argparse.Namespace(**opt)
+        st, res, _ = common.exec_sync(self.limiter_list.apprun, logger, args, 0.0, [])
+        if st != self.RESP_SUCCESS:
+            return []
+        ret = [k.get('name') for k in res.get('success', {}).get('data', [])]
+        return [''] + ret
 
     @validator.async_apprun_check
     async def apprun(self, logger: logging.Logger, args: argparse.Namespace, tm: float, pf: List[Dict[str, float]] = []) -> Tuple[int, Dict[str, Any], Any]:
@@ -138,6 +163,13 @@ class LimiterSave(feature.OneshotResultEdgeFeature, validator.Validator):
             logger.warning("Limiters are supported only in the “client” and “server” scopes.")
             common.print_format(result, args.format, tm, pf=pf)
             return self.RESP_WARN, result, None
+        if args.adding_limiter:
+            args.adding_limiter = args.adding_limiter if type(args.adding_limiter) is list else [args.adding_limiter]
+            if args.limiter_name in args.adding_limiter:
+                result = dict(warn=f"Limiter '{args.limiter_name}' cannot reference itself in adding_limiter.")
+                logger.warning(result['warn'])
+                common.print_format(result, args.format, tm, pf=pf)
+                return self.RESP_WARN, result, None
         if args.max_history_interval and args.max_history_interval <= 120:
             result = dict(warn="max_history_interval should be greater than 120 seconds.")
             logger.warning("max_history_interval should be greater than 120 seconds.")
@@ -208,6 +240,7 @@ class LimiterSave(feature.OneshotResultEdgeFeature, validator.Validator):
             reset_period_qty=args.reset_period_qty if hasattr(args, 'reset_period_qty') else None,
             max_history_interval=args.max_history_interval if hasattr(args, 'max_history_interval') else None,
             history_end=str(args.history_end) if hasattr(args, 'history_end') and args.history_end is not None else None,
+            adding_limiter=args.adding_limiter if hasattr(args, 'adding_limiter') and args.adding_limiter else None,
             save_mode=args.save_mode if hasattr(args, 'save_mode') else None,
         )
 
@@ -262,6 +295,14 @@ class LimiterSave(feature.OneshotResultEdgeFeature, validator.Validator):
                 redis_cli.rpush(reskey, out)
                 return self.RESP_WARN
 
+            # Validate adding_limiter: check for self-reference
+            adding_limiter = configure.get('adding_limiter')
+            if adding_limiter:
+                if isinstance(adding_limiter, list) and limiter_name in adding_limiter:
+                    out = dict(warn=f"Limiter '{limiter_name}' cannot reference itself in adding_limiter.")
+                    redis_cli.rpush(reskey, out)
+                    return self.RESP_WARN
+
             # Validate reset_datetime and exec_period_start
             reset_datetime = configure.get('reset_datetime')
             exec_period_start = configure.get('exec_period_start')
@@ -288,6 +329,18 @@ class LimiterSave(feature.OneshotResultEdgeFeature, validator.Validator):
                     out = dict(warn=f"limiter_start ({limiter_start}) must be earlier than limiter_end ({limiter_end}).")
                     redis_cli.rpush(reskey, out)
                     return self.RESP_WARN
+
+            # Validate adding_limiter references exist
+            adding_limiter = configure.get('adding_limiter')
+            if adding_limiter:
+                limiter_dir = data_dir / ".limiter"
+                if isinstance(adding_limiter, list):
+                    for ref_limiter_name in adding_limiter:
+                        ref_limiter_path = limiter_dir / f"limiter-{ref_limiter_name}.json"
+                        if not ref_limiter_path.exists():
+                            out = dict(warn=f"Referenced limiter '{ref_limiter_name}' does not exist.")
+                            redis_cli.rpush(reskey, out)
+                            return self.RESP_WARN
 
             configure_path = data_dir / ".limiter" / f"limiter-{limiter_name}.json"
             configure_path.parent.mkdir(parents=True, exist_ok=True)
@@ -317,6 +370,7 @@ class LimiterSave(feature.OneshotResultEdgeFeature, validator.Validator):
                 enable_plan_check = _pc(org_configure, configure, 'reset_period_qty', enable_plan_check)
                 #enable_plan_check = _pc(org_configure, configure, 'max_history_interval', enable_plan_check)
                 enable_plan_check = _pc(org_configure, configure, 'history_end', enable_plan_check)
+                enable_plan_check = _pc(org_configure, configure, 'adding_limiter', enable_plan_check)
 
             # プラン設定でこのリミッターが使用されていないか確認
             limiter_dir = data_dir / ".limiter"

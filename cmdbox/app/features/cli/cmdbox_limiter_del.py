@@ -94,6 +94,17 @@ class LimiterDel(feature.OneshotResultEdgeFeature, validator.Validator):
                 logger.warning(f"Limiter configuration '{args.limiter_name}' not found at '{configure_path}'.")
                 common.print_format(result, args.format, tm, pf=pf)
                 return self.RESP_WARN, result, None
+            configure = common.load_file(configure_path, lambda f: json.load(f), mode='r', encoding='utf-8', nolock=True)
+            adding_limiters = configure.get('adding_limiter')
+            if adding_limiters:
+                if not isinstance(adding_limiters, list):
+                    adding_limiters = [adding_limiters]
+                if args.limiter_name in adding_limiters:
+                    msg = dict(warn=f"Limiter configuration '{args.limiter_name}' is referenced by limiter '{configure.get('limiter_name')}' and cannot be deleted.")
+                    logger.warning(msg['warn'])
+                    common.print_format(msg, args.format, tm, pf=pf)
+                    return self.RESP_WARN, msg, None
+
             configure_path.unlink()
             out = dict(success=f"Limiter configuration '{args.limiter_name}' deleted from '{configure_path}'.")
             common.print_format(out, args.format, tm, pf=pf)
@@ -136,6 +147,15 @@ class LimiterDel(feature.OneshotResultEdgeFeature, validator.Validator):
                 result = dict(warn=f"Limiter configuration '{limiter_name}' not found at '{configure_path}'.")
                 redis_cli.rpush(reskey, result)
                 return self.RESP_WARN
+            configure = common.load_file(configure_path, lambda f: json.load(f), mode='r', encoding='utf-8', nolock=True)
+            adding_limiters = configure.get('adding_limiter')
+            if adding_limiters:
+                if not isinstance(adding_limiters, list):
+                    adding_limiters = [adding_limiters]
+                if limiter_name in adding_limiters:
+                    result = dict(warn=f"Limiter configuration '{limiter_name}' is referenced by limiter '{configure.get('limiter_name')}' and cannot be deleted.")
+                    redis_cli.rpush(reskey, result)
+                    return self.RESP_WARN
 
             configure_path.unlink()
             result = dict(success=dict(data=f"Limiter configuration '{limiter_name}' deleted from '{configure_path}'.")) 

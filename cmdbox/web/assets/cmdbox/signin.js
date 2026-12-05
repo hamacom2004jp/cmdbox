@@ -41,9 +41,11 @@ $(() => {
         }
         localStorage.setItem(storage_totp_name_key, $(selecter_name).val());
         localStorage.setItem(storage_totp_pass_key, $(selecter_password).val());
+        cmdbox.show_loading();
     });
     const form_totp = $('.form-totp');
     form_totp.attr('action', location.pathname.replace('/signin', '/dosignin').replace('/dosignin/dosignin', '/dosignin'));
+    form_totp.off('submit').on('submit', (event) => cmdbox.show_loading());
     const name = localStorage.getItem(storage_name_key);
     const password = localStorage.getItem(storage_password_key);
     const remember = localStorage.getItem(storage_remember_key);

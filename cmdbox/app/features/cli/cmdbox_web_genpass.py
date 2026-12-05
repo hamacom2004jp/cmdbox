@@ -99,7 +99,7 @@ class WebGenpass(feature.OneshotResultEdgeFeature, validator.Validator):
             if args.use_symbol == 'use':
                 chars += '!#$%&()=-~^|@;+:*{}[]<>/_,.'
             if args.similar == 'exclude':
-                chars = re.sub('[\{\}\[\]Il1\|Oo0\.\,:;]', '', chars)
+                chars = re.sub(r'[\{\}\[\]Il1\|Oo0\.\,:;]', '', chars)
 
             passwords = []
             for i in range(args.pass_count):
