@@ -76,13 +76,11 @@ class A2asvStop(feature.UnsupportEdgeFeature, validator.Validator):
             common.load_file(pid_path, _r, nolock=True)
             pid_path.unlink(missing_ok=True)
             msg = dict(success="a2a complate.")
-            common.print_format(msg, args.format, tm, pf=pf)
             return self.RESP_SUCCESS, msg, None
         except Exception:
             traceback.print_exc()
             logger.error("Exit a2a.")
             msg = dict(warn="a2a stop error.")
-            common.print_format(msg, args.format, tm, pf=pf)
             return self.RESP_WARN, msg, None
 
     def output_schema(self) -> type:

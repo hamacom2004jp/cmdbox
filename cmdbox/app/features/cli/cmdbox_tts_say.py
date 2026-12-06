@@ -214,7 +214,6 @@ class TtsSay(feature.ResultEdgeFeature, validator.Validator, limiter.LimitedFeat
         if args.tts_engine == 'voicevox':
             if args.voicevox_model is None:
                 msg = dict(warn=f"Please specify the --voicevox_model option.")
-                common.print_format(msg, False, tm, pf=pf)
                 return self.RESP_WARN, msg, None
 
         tts_engine_b64 = convert.str2b64str(args.tts_engine)
@@ -228,7 +227,6 @@ class TtsSay(feature.ResultEdgeFeature, validator.Validator, limiter.LimitedFeat
         if args.tts_output and args.client_data:
             v, msg = validator.Validator.validate_safe_path(Path(args.client_data), args.tts_output)
             if not v:
-                common.print_format(msg, False, tm, None, False, pf=pf)
                 return self.RESP_WARN, dict(warn=msg), cl
             if 'success' in ret and 'data' in ret['success']:
                 wav_b64 = ret['success']['data']
@@ -239,9 +237,7 @@ class TtsSay(feature.ResultEdgeFeature, validator.Validator, limiter.LimitedFeat
                 del ret['success']['data'] # 音声データは削除
             else:
                 msg = dict(warn="Failed to generate TTS output.")
-                common.print_format(msg, False, tm, None, False, pf=pf)
                 return self.RESP_WARN, msg, cl
-        common.print_format(ret, False, tm, None, False, pf=pf)
         if 'success' not in ret:
                 return self.RESP_WARN, ret, cl
         return self.RESP_SUCCESS, ret, cl

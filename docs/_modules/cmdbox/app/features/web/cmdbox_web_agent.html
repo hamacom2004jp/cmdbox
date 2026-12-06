@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cmdbox.app.features.web.cmdbox_web_agent &mdash; cmdbox 2026/11/29 documentation</title>
+  <title>cmdbox.app.features.web.cmdbox_web_agent &mdash; cmdbox 2026/12/06 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/custom.css?v=3fafac33" />
@@ -13,7 +13,7 @@
   
       <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../../_static/documentation_options.js?v=856b0ad5"></script>
+      <script src="../../../../../_static/documentation_options.js?v=93a44db1"></script>
       <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../../_static/js/theme.js"></script>
@@ -190,23 +190,26 @@
                     <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s1">'User message not found.'</span><span class="p">)</span>
                 <span class="c1"># チャットSSE処理</span>
                 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">sse_event_generator</span><span class="p">(</span><span class="n">req</span><span class="p">:</span><span class="n">Request</span><span class="p">,</span> <span class="n">res</span><span class="p">:</span><span class="n">Response</span><span class="p">,</span> <span class="n">runner_name</span><span class="p">:</span><span class="nb">str</span><span class="p">,</span> <span class="n">session_id</span><span class="p">:</span><span class="nb">str</span><span class="p">,</span> <span class="n">user_message</span><span class="p">:</span><span class="n">Any</span><span class="p">):</span>
+                    <span class="n">consumed</span> <span class="o">=</span> <span class="kc">False</span>
                     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">receive_text</span><span class="p">():</span>
-                        <span class="k">if</span> <span class="ow">not</span> <span class="n">user_message</span><span class="p">:</span>
+                        <span class="k">nonlocal</span> <span class="n">consumed</span>
+                        <span class="k">if</span> <span class="n">consumed</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">user_message</span><span class="p">:</span>
                             <span class="k">raise</span> <span class="bp">self</span><span class="o">.</span><span class="n">SSEDisconnect</span><span class="p">()</span>
+                        <span class="n">consumed</span> <span class="o">=</span> <span class="kc">True</span>
                         <span class="k">return</span> <span class="n">user_message</span>
                     <span class="k">async</span> <span class="k">for</span> <span class="n">res</span> <span class="ow">in</span> <span class="n">_chat</span><span class="p">(</span><span class="n">req</span><span class="o">.</span><span class="n">session</span><span class="p">,</span> <span class="n">runner_name</span><span class="p">,</span> <span class="n">session_id</span><span class="p">,</span> <span class="n">req</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="n">receive_text</span><span class="p">,</span> <span class="n">skip_startmsg</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
                         <span class="k">yield</span> <span class="n">res</span>
                         <span class="k">yield</span> <span class="s1">'</span><span class="se">\n</span><span class="s1">'</span>
                         <span class="n">res</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">res</span><span class="p">)</span>
-                        <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'end'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'end'</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
                             <span class="k">break</span>
                 <span class="k">return</span> <span class="n">StreamingResponse</span><span class="p">(</span><span class="n">sse_event_generator</span><span class="p">(</span><span class="n">req</span><span class="p">,</span> <span class="n">res</span><span class="p">,</span> <span class="n">runner_name</span><span class="p">,</span> <span class="n">session_id</span><span class="p">,</span> <span class="n">user_message</span><span class="p">),</span> <span class="n">media_type</span><span class="o">=</span><span class="s1">'text/event-stream'</span><span class="p">)</span>
             <span class="k">except</span> <span class="n">HTTPException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                 <span class="n">web</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"HTTPException: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">detail</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-                <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">warn</span><span class="o">=</span><span class="sa">f</span><span class="s1">'sse chat failed. </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">detail</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+                <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">warn</span><span class="o">=</span><span class="s1">'sse chat failed.'</span><span class="p">)</span>
             <span class="k">except</span><span class="p">:</span>
                 <span class="n">web</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Exception: </span><span class="si">{</span><span class="n">traceback</span><span class="o">.</span><span class="n">format_exc</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-                <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">warn</span><span class="o">=</span><span class="sa">f</span><span class="s1">'sse chat failed. </span><span class="si">{</span><span class="n">traceback</span><span class="o">.</span><span class="n">format_exc</span><span class="p">()</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+                <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">warn</span><span class="o">=</span><span class="s1">'sse chat failed.'</span><span class="p">)</span>
 
         <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_chat</span><span class="p">(</span><span class="n">session</span><span class="p">:</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">runner_name</span><span class="p">:</span><span class="nb">str</span><span class="p">,</span> <span class="n">session_id</span><span class="p">:</span><span class="nb">str</span><span class="p">,</span> <span class="n">sock</span><span class="p">,</span> <span class="n">res</span><span class="p">:</span><span class="n">Response</span><span class="p">,</span> <span class="n">receive_text</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">skip_startmsg</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
             <span class="k">if</span> <span class="n">web</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">level</span> <span class="o">==</span> <span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">:</span>
@@ -275,7 +278,7 @@
                     <span class="k">break</span>
                 <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                     <span class="n">web</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s1">'chat error.'</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-                    <span class="k">yield</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">message</span><span class="o">=</span><span class="sa">f</span><span class="s1">'&lt;pre&gt;</span><span class="si">{</span><span class="n">traceback</span><span class="o">.</span><span class="n">format_exc</span><span class="p">()</span><span class="si">}</span><span class="s1">&lt;/pre&gt;'</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="n">common</span><span class="o">.</span><span class="n">default_json_enc</span><span class="p">)</span>
+                    <span class="k">yield</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="nb">dict</span><span class="p">(</span><span class="n">message</span><span class="o">=</span><span class="s1">'chat failed.'</span><span class="p">),</span> <span class="n">default</span><span class="o">=</span><span class="n">common</span><span class="o">.</span><span class="n">default_json_enc</span><span class="p">)</span>
                     <span class="k">break</span></div>
 
 

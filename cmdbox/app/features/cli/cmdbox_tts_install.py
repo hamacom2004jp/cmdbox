@@ -147,32 +147,25 @@ class TtsInstall(feature.UnsupportEdgeFeature, validator.Validator):
         """
         if args.data is None and not args.client_only:
             msg = dict(warn=f"Please specify the --data option.")
-            common.print_format(msg, False, tm, pf=pf)
             return self.RESP_WARN, msg, None
         if args.tts_engine == 'voicevox':
             if args.voicevox_ver is None:
                 msg = dict(warn=f"Please specify the --voicevox_ver option.")
-                common.print_format(msg, False, tm, pf=pf)
                 return self.RESP_WARN, msg, None
             if args.voicevox_whl is None:
                 msg = dict(warn=f"Please specify the --voicevox_whl option.")
-                common.print_format(msg, False, tm, pf=pf)
                 return self.RESP_WARN, msg, None
             if args.openjtalk_ver is None:
                 msg = dict(warn=f"Please specify the --openjtalk_ver option.")
-                common.print_format(msg, False, tm, pf=pf)
                 return self.RESP_WARN, msg, None
             if args.openjtalk_dic is None:
                 msg = dict(warn=f"Please specify the --openjtalk_dic option.")
-                common.print_format(msg, False, tm, pf=pf)
                 return self.RESP_WARN, msg, None
             if args.onnxruntime_ver is None:
                 msg = dict(warn=f"Please specify the --onnxruntime_ver option.")
-                common.print_format(msg, False, tm, pf=pf)
                 return self.RESP_WARN, msg, None
             if args.onnxruntime_lib is None:
                 msg = dict(warn=f"Please specify the --onnxruntime_lib option.")
-                common.print_format(msg, False, tm, pf=pf)
                 return self.RESP_WARN, msg, None
 
         data = Path(args.data) if args.data is not None else None
@@ -203,7 +196,6 @@ class TtsInstall(feature.UnsupportEdgeFeature, validator.Validator):
             ret = await cl.redis_cli.asend_cmd(self.get_svcmd(),
                                         [tts_engine_b64, voicevox_ver_b64, voicevox_whl_b64, openjtalk_ver_b64, openjtalk_dic_b64, onnxruntime_ver_b64, onnxruntime_lib_b64, force_install_b64],
                                         retry_count=args.retry_count, retry_interval=args.retry_interval, timeout=args.timeout, nowait=False)
-        common.print_format(ret, False, tm, None, False, pf=pf)
         if 'success' not in ret:
                 return self.RESP_WARN, ret, None
         return self.RESP_SUCCESS, ret, None

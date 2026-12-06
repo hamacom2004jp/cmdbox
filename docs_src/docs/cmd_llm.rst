@@ -487,7 +487,7 @@ llm ( proxy_start ) : ``cmdbox -m llm -c proxy_start <Option>``
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
     "--proxy_allow_host <proxy_allow_host>","str","","","0.0.0.0","","Specify the bind host name. Default is `0.0.0.0`."
     "--proxy_listen_port <proxy_listen_port>","int","","","4000","","Specify the listening port of LiteLLM Proxy. Default is `4000`."
-    "--proxy_workers <proxy_workers>","int","","","3","","Specify the number of workers for LiteLLM Proxy. Default is `3`."
+    "--proxy_workers <proxy_workers>","int","","","5","","Specify the number of workers for LiteLLM Proxy. Default is `5`."
     "--proxy_apikey <proxy_apikey>","str","","required","","","Specify the API key for LiteLLM Proxy. It must start with 'sk-'."
     "--llm_config <llm_config>","file","","","","","Directly specify the LiteLLM Proxy config file (config.yml). When specified, --llm options are ignored."
     "--llm <llm>","str","multi","","","","Specify multiple LLM configuration names to register to the proxy. The specified order is used as failover priority."

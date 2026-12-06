@@ -61,8 +61,7 @@ class EdgeStart(feature.UnsupportEdgeFeature, validator.Validator):
         app = edge.Edge(logger, args.data, self.appcls, self.ver)
         msg = app.start()
 
-        msg = dict(success="edge complate.")
-        common.print_format(msg, True, tm, None, False, pf=pf)
+        msg = dict(success=dict(data="edge complate."))
         return self.RESP_SUCCESS, msg, None
 
     def load_cmds(self, logger:logging.Logger, args:argparse.Namespace) -> Tuple[int, List[Dict[str, Any]]]:

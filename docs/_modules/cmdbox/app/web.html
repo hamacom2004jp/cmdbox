@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cmdbox.app.web &mdash; cmdbox 2026/11/29 documentation</title>
+  <title>cmdbox.app.web &mdash; cmdbox 2026/12/06 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=3fafac33" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=856b0ad5"></script>
+      <script src="../../../_static/documentation_options.js?v=93a44db1"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -127,6 +127,14 @@
         <span class="n">proactor_events</span><span class="o">.</span><span class="n">_ProactorBasePipeTransport</span><span class="o">.</span><span class="n">_call_connection_lost</span> <span class="o">=</span> <span class="n">_call_connection_lost_safe</span>
     <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
         <span class="c1"># monkeypatchingに問題が発生した場合は、デフォルトの動作に戻す</span>
+        <span class="k">pass</span>
+    
+    <span class="c1"># Windows上でのAsyncIO非同期Redisクライアントの問題対応</span>
+    <span class="c1"># ProactorでUNIXソケットが使用できないため、SelectorEventLoopを強制</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+        <span class="n">asyncio</span><span class="o">.</span><span class="n">set_event_loop_policy</span><span class="p">(</span><span class="n">asyncio</span><span class="o">.</span><span class="n">WindowsSelectorEventLoopPolicy</span><span class="p">())</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
         <span class="k">pass</span>
 
 
@@ -1656,7 +1664,15 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"web start parameter: strict_transport_security=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">strict_transport_security</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"web start parameter: cache_control_max_age=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">cache_control_max_age</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-        <span class="n">session_redis</span> <span class="o">=</span> <span class="n">Redis</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">redis_host</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">redis_port</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">redis_password</span><span class="p">,</span> <span class="n">protocol</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+        <span class="c1"># Redis接続テスト（serverモードと同様に行う）</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">redis_cli</span><span class="o">.</span><span class="n">check_server</span><span class="p">(</span><span class="n">find_svname</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">retry_count</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">retry_count</span><span class="p">,</span> <span class="n">retry_interval</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">retry_interval</span><span class="p">,</span> <span class="n">outstatus</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to connect to Redis server: </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">redis_host</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">redis_port</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="c1"># 非同期Redisクライアント用の接続プール設定（タイムアウト明示化）</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">redis.asyncio.connection</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConnectionPool</span>
+        <span class="n">pool</span> <span class="o">=</span> <span class="n">ConnectionPool</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">redis_host</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">redis_port</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">redis_password</span><span class="p">,</span> 
+                             <span class="n">protocol</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">socket_connect_timeout</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">timeout</span><span class="p">,</span> <span class="n">socket_keepalive</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">session_redis</span> <span class="o">=</span> <span class="n">Redis</span><span class="p">(</span><span class="n">connection_pool</span><span class="o">=</span><span class="n">pool</span><span class="p">)</span>
         <span class="nd">@asynccontextmanager</span>
         <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_lifespan</span><span class="p">(</span><span class="n">_app</span><span class="p">:</span> <span class="n">FastAPI</span><span class="p">):</span>
             <span class="k">try</span><span class="p">:</span>

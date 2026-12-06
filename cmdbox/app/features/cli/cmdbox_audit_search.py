@@ -181,7 +181,6 @@ class AuditSearch(audit_base.AuditBase, validator.Validator):
                                     retry_count=args.retry_count, retry_interval=args.retry_interval, timeout=args.timeout)
 
         if 'success' not in ret:
-            common.print_format(ret, getattr(args, 'format', False), tm, None, False, pf=pf)
             return self.RESP_WARN, ret, cl
 
         if 'data' in ret['success']:
@@ -210,8 +209,6 @@ class AuditSearch(audit_base.AuditBase, validator.Validator):
                     w.writerow(row)
                 ret = buf.getvalue()
                 ret = ret.replace('\r\n', '\n') if ret is not None else ''
-
-        common.print_format(ret, args.format, tm, pf=pf)
         return self.RESP_SUCCESS, ret, cl
 
     def output_schema(self) -> type:

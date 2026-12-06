@@ -192,6 +192,7 @@ limiter ( counter ) : ``cmdbox -m limiter -c counter <Option>``
     "--scope <scope>","str","","required","server","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
     "--load_history <load_history>","bool","","","False","True | False","Specify whether to retrieve the history as well. If you set this to True, the history will also be retrieved."
     "--reflesh_counter <reflesh_counter>","bool","","","False","True | False","Specifies whether to update the counter. If set to True, the counter is updated."
+    "--adding_limiter_counter <adding_limiter_counter>","bool","","","False","True | False","Specifies whether to include the counters of the adding_limiter settings. If set to True, the counters are included."
 
 **Output Schema**
 
@@ -440,7 +441,10 @@ This command implements ``output_schema()`` returning ``Result`` model.
             ],
             "limiter_start": "string",
             "limiter_end": "string",
-            "history_end": "string"
+            "history_end": "string",
+            "adding_limiter": [
+              "string"
+            ]
           }
         ]
       },
@@ -467,6 +471,7 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.data.limiter_start","str | null","no","null","制限設定の開始日時"
     "success.data.limiter_end","str | null","no","null","制限設定の終了日時"
     "success.data.history_end","str | null","no","null","カウンター記録の最終日時"
+    "success.data.adding_limiter","list[str] | str | null","no","null","判定の計算に含めるリミッター設定名"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
     "warn.save_mode","str | null","no","null","保存モード"
     "warn.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
@@ -537,7 +542,10 @@ This command implements ``output_schema()`` returning ``Result`` model.
           "reset_period_unit": "string",
           "reset_period_qty": 0,
           "max_history_interval": 0.0,
-          "history_end": "string"
+          "history_end": "string",
+          "adding_limiter": [
+            "string"
+          ]
         }
       },
       "warn": {},
@@ -578,6 +586,7 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.data.reset_period_qty","int | null","no","null","リセット間隔の数量"
     "success.data.max_history_interval","float | null","no","null","履歴保存期間の最大間隔（秒）"
     "success.data.history_end","str | null","no","null","カウンター記録の最終日時"
+    "success.data.adding_limiter","list[str] | str | null","no","null","判定の計算に含めるリミッター設定名"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
     "warn.save_mode","str | null","no","null","保存モード"
     "warn.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
@@ -793,6 +802,10 @@ This command implements ``output_schema()`` returning ``Result`` model.
               "reset_period_unit": "string",
               "reset_period_qty": 0,
               "max_history_interval": 0.0,
+              "history_end": "string",
+              "adding_limiter": [
+                "string"
+              ],
               "counter": {}
             }
           ],
@@ -996,6 +1009,7 @@ limiter ( save ) : ``cmdbox -m limiter -c save <Option>``
     "--reset_period_qty <reset_period_qty>","int","","","","","Specify the reset interval quantity. The counter is reset at intervals of this quantity in reset_period_unit units, starting from reset_datetime."
     "--max_history_interval <max_history_interval>","int","","required","2678400","3600 | 86400 | 2678400 | 31622400","Specify the maximum duration (in seconds) for which counter history will be retained. History older than the specified number of seconds will be deleted."
     "--history_end <history_end>","datetime","","","","","Specify the final datetime to record the counter (e.g. 2024-12-31T23:59:59). After this datetime, the counter will not be updated. If omitted, no limit is applied."
+    "--adding_limiter <adding_limiter>","str","multi","","","","Specify the names of the limiter settings to include in the evaluation calculation."
 
 **Output Schema**
 

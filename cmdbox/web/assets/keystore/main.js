@@ -227,7 +227,11 @@ keystore_page.load_list = async () => {
     cmdbox.show_loading();
     let res;
     try {
-        res = await cmdbox.sv_exec_cmd({ mode: 'keystore', cmd: 'list', kwd: kwd || null });
+        res = await cmdbox.sv_exec_cmd({
+            mode: 'keystore',
+            cmd: 'list',
+            kwd: kwd || null,
+            cache_clear: true });
     } catch (e) {
         cmdbox.hide_loading();
         cmdbox.message({ error: e.toString() }, false);

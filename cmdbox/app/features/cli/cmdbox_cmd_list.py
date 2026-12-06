@@ -113,7 +113,6 @@ class CmdList(feature.OneshotResultEdgeFeature, validator.Validator, testable.Un
                        tag=r.get('tag',[]))
             ret_list.append(row)
         ret = dict(success=dict(data=ret_list))
-        common.print_format(ret, args.format, tm, pf=pf)
         if 'success' not in ret:
             return self.RESP_WARN, ret, None
         return self.RESP_SUCCESS, ret, None

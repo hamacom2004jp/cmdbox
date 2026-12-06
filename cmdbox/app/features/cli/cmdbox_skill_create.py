@@ -68,7 +68,6 @@ class SkillCreate(feature.OneshotResultEdgeFeature, validator.Validator):
             output_file=getattr(args, 'output_file', None),
             overwrite=bool(getattr(args, 'overwrite', False)),
         )
-        common.print_format(ret, args.format, tm, pf=pf)
         if 'success' not in ret:
             return self.RESP_WARN, ret, None
         return self.RESP_SUCCESS, ret, None

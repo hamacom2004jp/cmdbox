@@ -59,7 +59,6 @@ class CmdboxDown(cmdbox_base.CmdboxBase, validator.Validator):
             Tuple[int, Dict[str, Any], Any]: 終了コード, 結果, オブジェクト
         """
         ret = self.down(logger, args.container)
-        common.print_format(ret, args.format, tm, pf=pf)
 
         if 'success' not in ret:
             return self.RESP_WARN, ret, None

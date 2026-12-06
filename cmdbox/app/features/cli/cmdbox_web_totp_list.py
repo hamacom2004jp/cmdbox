@@ -107,11 +107,9 @@ class WebTotpList(feature.UnsupportEdgeFeature, validator.Validator):
             st, msg, _ = self.list_info(client_data, args.user_name, req, _web)
             if st != self.RESP_SUCCESS:
                 return st, msg, None
-            common.print_format(msg, args.format, tm, pf=pf)
             return self.RESP_SUCCESS, msg, None
         except Exception as e:
             msg = dict(warn=f"{e}")
-            common.print_format(msg, args.format, tm, pf=pf)
             return self.RESP_WARN, msg, None
 
     def output_schema(self) -> type:

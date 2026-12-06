@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cmdbox.app.features.cli.cmdbox_limiter_plan_save &mdash; cmdbox 2026/11/15 documentation</title>
+  <title>cmdbox.app.features.cli.cmdbox_limiter_plan_save &mdash; cmdbox 2026/12/06 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/custom.css?v=3fafac33" />
@@ -13,7 +13,7 @@
   
       <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../../_static/documentation_options.js?v=f7d953b1"></script>
+      <script src="../../../../../_static/documentation_options.js?v=93a44db1"></script>
       <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../../_static/js/theme.js"></script>
@@ -187,13 +187,6 @@
                 <span class="c1"># 従量課金用オプション</span>
                 <span class="nb">dict</span><span class="p">(</span><span class="n">opt</span><span class="o">=</span><span class="s2">"billing_limiter"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Options</span><span class="o">.</span><span class="n">T_STR</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">multi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">hide</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">choice</span><span class="o">=</span><span class="p">[],</span>
                      <span class="n">choice_fn</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">choice_limiters</span><span class="p">,</span>
-                     <span class="c1">#callcmd="async () =&gt; {await cmdbox.callcmd('limiter','list',{},(res)=&gt;{"</span>
-                     <span class="c1">#        + "const val = $(\"[name='billing_limiter']\").val();"</span>
-                     <span class="c1">#        + "$(\"[name='billing_limiter']\").empty().append('&lt;option&gt;&lt;/option&gt;');"</span>
-                     <span class="c1">#        + "res['data'].map(elm=&gt;{$(\"[name='billing_limiter']\").append('&lt;option value=\"'+elm[\"name\"]+'\"&gt;'+elm[\"name\"]+'&lt;/option&gt;');});"</span>
-                     <span class="c1">#        + "$(\"[name='billing_limiter']\").val(val);"</span>
-                     <span class="c1">#        + "},$(\"[name='title']\").val(),'billing_limiter');"</span>
-                     <span class="c1">#        + "}",</span>
                      <span class="n">description_ja</span><span class="o">=</span><span class="s2">"請求対象のリミッター名を指定します（従量課金の場合）。このリミッターの指定した項目を基に請求されます。"</span><span class="p">,</span>
                      <span class="n">description_en</span><span class="o">=</span><span class="s2">"Specify the limiter name to be billed (for metered billing). Billing is based on the specified item of this limiter."</span><span class="p">),</span>
                 <span class="nb">dict</span><span class="p">(</span><span class="n">opt</span><span class="o">=</span><span class="s2">"billing_limiter_item"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Options</span><span class="o">.</span><span class="n">T_STR</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"credits"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">multi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">hide</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">choice</span><span class="o">=</span><span class="p">[</span><span class="s2">"registrations"</span><span class="p">,</span> <span class="s2">"count"</span><span class="p">,</span> <span class="s2">"time"</span><span class="p">,</span> <span class="s2">"input"</span><span class="p">,</span> <span class="s2">"process"</span><span class="p">,</span> <span class="s2">"output"</span><span class="p">,</span> <span class="s2">"credits"</span><span class="p">],</span>

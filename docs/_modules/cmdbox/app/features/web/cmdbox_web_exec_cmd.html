@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cmdbox.app.features.web.cmdbox_web_exec_cmd &mdash; cmdbox 2026/11/15 documentation</title>
+  <title>cmdbox.app.features.web.cmdbox_web_exec_cmd &mdash; cmdbox 2026/12/06 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/custom.css?v=3fafac33" />
@@ -13,7 +13,7 @@
   
       <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../../_static/documentation_options.js?v=f7d953b1"></script>
+      <script src="../../../../../_static/documentation_options.js?v=93a44db1"></script>
       <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../../_static/js/theme.js"></script>
@@ -98,7 +98,9 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">queue</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 
@@ -220,7 +222,8 @@
             <span class="n">opt</span> <span class="o">=</span> <span class="n">_marge_opt</span><span class="p">(</span><span class="n">opt_def</span><span class="p">,</span> <span class="n">req</span><span class="o">.</span><span class="n">query_params</span><span class="p">)</span>
         <span class="k">if</span> <span class="s1">'mode'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">opt</span> <span class="ow">or</span> <span class="s1">'cmd'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">opt</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">HTTPException</span><span class="p">(</span><span class="n">status_code</span><span class="o">=</span><span class="mi">404</span><span class="p">,</span> <span class="n">detail</span><span class="o">=</span><span class="s1">'mode or cmd is not found.'</span><span class="p">)</span>
-        <span class="n">opt</span><span class="p">[</span><span class="s1">'capture_stdout'</span><span class="p">]</span> <span class="o">=</span> <span class="n">opt</span><span class="p">[</span><span class="s1">'capture_stdout'</span><span class="p">]</span> <span class="k">if</span> <span class="s1">'capture_stdout'</span> <span class="ow">in</span> <span class="n">opt</span> <span class="k">else</span> <span class="kc">False</span>
+        <span class="c1"># capture_stdoutは使用できなくする</span>
+        <span class="n">opt</span><span class="p">[</span><span class="s1">'capture_stdout'</span><span class="p">]</span> <span class="o">=</span> <span class="kc">False</span> <span class="c1">#opt['capture_stdout'] if 'capture_stdout' in opt else False</span>
         <span class="k">return</span> <span class="n">opt</span>
 
 <div class="viewcode-block" id="ExecCmd.chk_client_only">
@@ -367,7 +370,10 @@
                 <span class="k">if</span> <span class="s1">'_stdin_body'</span> <span class="ow">in</span> <span class="n">opt</span><span class="p">:</span>
                     <span class="n">_stdin_body</span> <span class="o">=</span> <span class="n">opt</span><span class="p">[</span><span class="s1">'_stdin_body'</span><span class="p">]</span>
                     <span class="k">del</span> <span class="n">opt</span><span class="p">[</span><span class="s1">'_stdin_body'</span><span class="p">]</span>
-                <span class="n">web</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"exec_cmd: title=</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">, opt=</span><span class="si">{</span><span class="n">opt</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">logsize</span> <span class="o">=</span> <span class="mi">1024</span>
+                <span class="n">pt</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s1">'(pass|key)'</span><span class="p">)</span>
+                <span class="n">web</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"exec_cmd: </span><span class="si">{</span><span class="n">opt</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'mode'</span><span class="p">,</span><span class="w"> </span><span class="kc">None</span><span class="p">)</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">opt</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'cmd'</span><span class="p">,</span><span class="w"> </span><span class="kc">None</span><span class="p">)</span><span class="si">}</span><span class="s2">, opt="</span> \
+                                <span class="o">+</span> <span class="nb">str</span><span class="p">({</span><span class="n">k</span><span class="p">:</span><span class="n">v</span> <span class="k">if</span> <span class="n">pt</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="s1">'***'</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span><span class="n">v</span> <span class="ow">in</span> <span class="n">opt</span><span class="o">.</span><span class="n">items</span><span class="p">()})[:</span><span class="n">logsize</span><span class="p">])</span>
                 <span class="n">ret</span><span class="p">,</span> <span class="n">output</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">chk_client_only</span><span class="p">(</span><span class="n">web</span><span class="p">,</span> <span class="n">opt</span><span class="p">)</span>
                 <span class="k">if</span> <span class="n">ret</span><span class="p">:</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">put_queue</span><span class="p">(</span><span class="n">resqueue</span><span class="p">,</span> <span class="n">output</span><span class="p">)</span>
@@ -392,9 +398,9 @@
                     <span class="k">if</span> <span class="n">nothread</span><span class="p">:</span> <span class="k">return</span> <span class="n">output</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">callback_return_pipe_exec_func</span><span class="p">(</span><span class="n">web</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">output</span><span class="p">)</span>
                     <span class="k">return</span> <span class="n">output</span>
-                <span class="n">should_capture_stdout</span> <span class="o">=</span> <span class="s1">'capture_stdout'</span> <span class="ow">in</span> <span class="n">opt</span> <span class="ow">and</span> <span class="n">opt</span><span class="p">[</span><span class="s1">'capture_stdout'</span><span class="p">]</span>
+                <span class="c1"># capture_stdoutは使用不可のため、常にFalseに設定</span>
+                <span class="n">should_capture_stdout</span> <span class="o">=</span> <span class="kc">False</span> <span class="c1"># 'capture_stdout' in opt and opt['capture_stdout']</span>
                 <span class="n">ret_main</span> <span class="o">=</span> <span class="p">{}</span>
-                <span class="n">logsize</span> <span class="o">=</span> <span class="mi">1024</span>
                 <span class="n">console</span> <span class="o">=</span> <span class="n">common</span><span class="o">.</span><span class="n">create_console</span><span class="p">(</span><span class="n">file</span><span class="o">=</span><span class="n">old_stdout</span><span class="p">)</span>
 
                 <span class="k">try</span><span class="p">:</span>
@@ -412,7 +418,8 @@
                         <span class="c1"># stdio差し替えとmain実行を同一スレッドで完結させる。</span>
                         <span class="n">stdin_bkup</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdin</span>
                         <span class="n">stdout_bkup</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span>
-                        <span class="n">captured</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">StringIO</span><span class="p">()</span> <span class="k">if</span> <span class="n">should_capture_stdout</span> <span class="k">else</span> <span class="kc">None</span>
+                        <span class="c1"># capture_stdoutは使用不可のため、capturedは常にNoneに設定</span>
+                        <span class="n">captured</span> <span class="o">=</span> <span class="kc">None</span> <span class="c1"># io.StringIO() if should_capture_stdout else None</span>
                         <span class="k">try</span><span class="p">:</span>
                             <span class="k">if</span> <span class="n">_stdin_body</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                                 <span class="n">sys</span><span class="o">.</span><span class="n">stdin</span> <span class="o">=</span> <span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">_stdin_body</span><span class="p">)</span>
@@ -431,6 +438,7 @@
                             <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span> <span class="o">=</span> <span class="n">stdout_bkup</span>
 
                     <span class="n">loop</span> <span class="o">=</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">get_running_loop</span><span class="p">()</span>
+                    <span class="n">stime</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span>
                     <span class="n">status</span><span class="p">,</span> <span class="n">ret_main</span><span class="p">,</span> <span class="n">obj</span><span class="p">,</span> <span class="n">captured_output</span> <span class="o">=</span> <span class="k">await</span> <span class="n">loop</span><span class="o">.</span><span class="n">run_in_executor</span><span class="p">(</span><span class="n">_CMD_EXECUTOR</span><span class="p">,</span> <span class="n">run_main_serialized</span><span class="p">,</span>
                                                                                         <span class="n">signin</span><span class="o">.</span><span class="n">get_request_scope</span><span class="p">())</span>
                     <span class="n">web</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">disabled</span> <span class="o">=</span> <span class="kc">False</span> <span class="c1"># ログ出力を有効にする</span>
@@ -440,7 +448,8 @@
                         <span class="n">cmdbox_app</span><span class="o">.</span><span class="n">cl</span> <span class="o">=</span> <span class="n">obj</span>
                     <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Web</span><span class="p">):</span>
                         <span class="n">cmdbox_app</span><span class="o">.</span><span class="n">web</span> <span class="o">=</span> <span class="n">obj</span>
-
+                    <span class="n">web</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s1">'exec_cmd (</span><span class="si">{</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span><span class="o">-</span><span class="n">stime</span><span class="p">)</span><span class="si">:</span><span class="s1">.3f</span><span class="si">}</span><span class="s1">s): </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s1">, </span><span class="si">{</span><span class="n">ret_main</span><span class="si">}</span><span class="s1">'</span><span class="p">[:</span><span class="n">logsize</span><span class="p">])</span>
+                    <span class="c1"># capture_stdoutは使用不可のため、captured_outputは常にNoneになる</span>
                     <span class="k">if</span> <span class="n">should_capture_stdout</span><span class="p">:</span>
                         <span class="n">output</span> <span class="o">=</span> <span class="n">captured_output</span><span class="o">.</span><span class="n">getvalue</span><span class="p">()</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
                         <span class="n">output_size</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">output</span><span class="p">)</span>

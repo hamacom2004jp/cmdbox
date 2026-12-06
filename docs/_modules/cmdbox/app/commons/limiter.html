@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cmdbox.app.commons.limiter &mdash; cmdbox 2026/10/17 documentation</title>
+  <title>cmdbox.app.commons.limiter &mdash; cmdbox 2026/12/06 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../_static/custom.css?v=3fafac33" />
@@ -13,7 +13,7 @@
   
       <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../_static/documentation_options.js?v=769f61d8"></script>
+      <script src="../../../../_static/documentation_options.js?v=93a44db1"></script>
       <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/js/theme.js"></script>
@@ -51,6 +51,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../../docs/tts.html">Text-to-Speech (TTS)</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../docs/developer.html">Developer Information</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../docs/errors.html">Common Errors</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../resources/index.html">API Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../../docs/license.html">License</a></li>
 </ul>
 
@@ -1167,6 +1168,8 @@
 <span class="sd">            scope (str): スコープ。'server' または 'client'（デフォルト: 'server'）</span>
 <span class="sd">        """</span>
         <span class="k">try</span><span class="p">:</span>
+            <span class="n">configs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_configs</span><span class="p">(</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="n">scope</span><span class="p">)</span>
+            <span class="n">counter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">adding_counter</span><span class="p">(</span><span class="n">limiter_name</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">counter</span><span class="p">,</span> <span class="n">configs</span><span class="p">,</span> <span class="n">data_dir</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="n">scope</span><span class="p">)</span>
             <span class="n">counter</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">counter</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">counter</span><span class="o">.</span><span class="n">keys</span><span class="p">())}</span>
             <span class="n">last_reset_str</span> <span class="o">=</span> <span class="n">counter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'last_reset'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
             <span class="k">try</span><span class="p">:</span>
@@ -1257,6 +1260,69 @@
         <span class="k">return</span> <span class="kc">True</span></div>
 
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">_safe_int</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">val</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+            <span class="k">return</span> <span class="mi">0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_safe_float</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">val</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+            <span class="k">return</span> <span class="mf">0.0</span>
+
+<div class="viewcode-block" id="Limiter.adding_counter">
+<a class="viewcode-back" href="../../../../resources/cmdbox.app.commons.html#cmdbox.app.commons.limiter.Limiter.adding_counter">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">adding_counter</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">limiter_name</span><span class="p">:</span><span class="nb">str</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">counter</span><span class="p">:</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">configs</span><span class="p">:</span><span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]],</span>
+                        <span class="n">data_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">scope</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        加算対象のリミッターのカウンターを集計し返します。</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            limiter_name (str): 現在のリミッターの名前</span>
+<span class="sd">            config (Dict[str, Any]): 現在のリミッターの設定</span>
+<span class="sd">            counter (Dict[str, Any]): 現在のリミッターのカウンター</span>
+<span class="sd">            configs (List[Dict[str, Any]]): 全リミッターの設定リスト</span>
+<span class="sd">            data_dir (Path): データディレクトリのパス</span>
+<span class="sd">            scope (str): スコープ</span>
+<span class="sd">            redis_cli (redis_client.RedisClient): Redisクライアントインスタンス</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            Dict[str, Any]: 集計後のカウンター</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">config</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">dict</span><span class="p">:</span> <span class="k">return</span> <span class="n">counter</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">counter</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">dict</span><span class="p">:</span> <span class="k">return</span> <span class="n">counter</span>
+        <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">configs</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">list</span><span class="p">:</span> <span class="k">return</span> <span class="n">counter</span>
+        <span class="n">aggregate_counter</span> <span class="o">=</span> <span class="n">counter</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">adding_limiters</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'adding_limiter'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">adding_limiters</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">adding_limiters</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+                <span class="n">adding_limiters</span> <span class="o">=</span> <span class="p">[</span><span class="n">adding_limiters</span><span class="p">]</span>
+            <span class="n">configs_by_name</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'limiter_name'</span><span class="p">):</span> <span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">configs</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'limiter_name'</span><span class="p">)}</span>
+            <span class="k">for</span> <span class="n">adding_name</span> <span class="ow">in</span> <span class="n">adding_limiters</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">adding_name</span> <span class="ow">or</span> <span class="n">adding_name</span> <span class="o">==</span> <span class="n">limiter_name</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">adding_counter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_counter</span><span class="p">(</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">adding_name</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="n">scope</span><span class="p">)</span>
+                <span class="n">adding_config</span> <span class="o">=</span> <span class="n">configs_by_name</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">adding_name</span><span class="p">)</span>
+                <span class="c1">#if adding_config and self.needs_reset(adding_config, adding_counter):</span>
+                <span class="c1">#    adding_counter = self.reset_counter(adding_name)</span>
+                <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">COUNTER_VALKEYS</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s1">'total_time'</span><span class="p">:</span>
+                        <span class="n">aggregate_counter</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_safe_float</span><span class="p">(</span><span class="n">aggregate_counter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_safe_float</span><span class="p">(</span><span class="n">adding_counter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+                    <span class="k">else</span><span class="p">:</span>
+                        <span class="n">aggregate_counter</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_safe_int</span><span class="p">(</span><span class="n">aggregate_counter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_safe_int</span><span class="p">(</span><span class="n">adding_counter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+        <span class="n">aggregate_counter</span><span class="p">[</span><span class="s1">'total_registrations'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_safe_int</span><span class="p">(</span><span class="n">counter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'total_registrations'</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">adding_limiters</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">adding_name</span> <span class="ow">in</span> <span class="n">adding_limiters</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">adding_name</span> <span class="ow">or</span> <span class="n">adding_name</span> <span class="o">==</span> <span class="n">limiter_name</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">adding_counter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_counter</span><span class="p">(</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">adding_name</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="n">scope</span><span class="p">)</span>
+                <span class="n">aggregate_counter</span><span class="p">[</span><span class="s1">'total_registrations'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_safe_int</span><span class="p">(</span><span class="n">aggregate_counter</span><span class="p">[</span><span class="s1">'total_registrations'</span><span class="p">])</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">_safe_int</span><span class="p">(</span><span class="n">adding_counter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'total_registrations'</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">aggregate_counter</span></div>
+
+
     <span class="c1"># ------------------------------------------------------------------</span>
     <span class="c1"># チェック / 更新</span>
     <span class="c1"># ------------------------------------------------------------------</span>
@@ -1306,6 +1372,12 @@
             <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
                 <span class="k">return</span> <span class="mi">0</span>
 
+        <span class="k">def</span><span class="w"> </span><span class="nf">_safe_float</span><span class="p">(</span><span class="n">val</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>
+            <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+                <span class="k">return</span> <span class="mf">0.0</span>
+
         <span class="k">for</span> <span class="n">config</span> <span class="ow">in</span> <span class="n">configs</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'scope'</span><span class="p">)</span> <span class="o">!=</span> <span class="n">scope</span><span class="p">:</span>
                 <span class="k">continue</span>
@@ -1336,6 +1408,35 @@
             <span class="n">counter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_counter</span><span class="p">(</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">limiter_name</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="n">scope</span><span class="p">)</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">needs_reset</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">counter</span><span class="p">):</span>
                 <span class="n">counter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reset_counter</span><span class="p">(</span><span class="n">limiter_name</span><span class="p">)</span>
+
+            <span class="c1"># 参照リミッターのカウンターをこのリミッターの判定へ加算します。</span>
+            <span class="n">aggregate_counter</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">counter</span><span class="p">)</span>
+            <span class="n">adding_limiters</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'adding_limiter'</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">adding_limiters</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">adding_limiters</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+                    <span class="n">adding_limiters</span> <span class="o">=</span> <span class="p">[</span><span class="n">adding_limiters</span><span class="p">]</span>
+                <span class="n">configs_by_name</span> <span class="o">=</span> <span class="p">{</span><span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'limiter_name'</span><span class="p">):</span> <span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">configs</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'limiter_name'</span><span class="p">)}</span>
+                <span class="k">for</span> <span class="n">adding_name</span> <span class="ow">in</span> <span class="n">adding_limiters</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">adding_name</span> <span class="ow">or</span> <span class="n">adding_name</span> <span class="o">==</span> <span class="n">limiter_name</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">adding_counter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_counter</span><span class="p">(</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">adding_name</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="n">scope</span><span class="p">)</span>
+                    <span class="n">adding_config</span> <span class="o">=</span> <span class="n">configs_by_name</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">adding_name</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">adding_config</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">needs_reset</span><span class="p">(</span><span class="n">adding_config</span><span class="p">,</span> <span class="n">adding_counter</span><span class="p">):</span>
+                        <span class="n">adding_counter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">reset_counter</span><span class="p">(</span><span class="n">adding_name</span><span class="p">)</span>
+                    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">COUNTER_VALKEYS</span><span class="p">:</span>
+                        <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="s1">'total_time'</span><span class="p">:</span>
+                            <span class="n">aggregate_counter</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_safe_float</span><span class="p">(</span><span class="n">aggregate_counter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span> <span class="o">+</span> <span class="n">_safe_float</span><span class="p">(</span><span class="n">adding_counter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">))</span>
+                        <span class="k">else</span><span class="p">:</span>
+                            <span class="n">aggregate_counter</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_safe_int</span><span class="p">(</span><span class="n">aggregate_counter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span> <span class="o">+</span> <span class="n">_safe_int</span><span class="p">(</span><span class="n">adding_counter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+            <span class="n">aggregate_counter</span><span class="p">[</span><span class="s1">'total_registrations'</span><span class="p">]</span> <span class="o">=</span> <span class="n">_safe_int</span><span class="p">(</span><span class="n">current_registrations</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">adding_limiters</span><span class="p">:</span>
+                <span class="k">for</span> <span class="n">adding_name</span> <span class="ow">in</span> <span class="n">adding_limiters</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="n">adding_name</span> <span class="ow">or</span> <span class="n">adding_name</span> <span class="o">==</span> <span class="n">limiter_name</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">adding_counter</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">load_counter</span><span class="p">(</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">adding_name</span><span class="p">,</span> <span class="n">scope</span><span class="o">=</span><span class="n">scope</span><span class="p">)</span>
+                    <span class="n">aggregate_counter</span><span class="p">[</span><span class="s1">'total_registrations'</span><span class="p">]</span> <span class="o">=</span> <span class="n">_safe_int</span><span class="p">(</span><span class="n">aggregate_counter</span><span class="p">[</span><span class="s1">'total_registrations'</span><span class="p">])</span> <span class="o">+</span> <span class="n">_safe_int</span><span class="p">(</span><span class="n">adding_counter</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'total_registrations'</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+            <span class="n">counter</span> <span class="o">=</span> <span class="n">aggregate_counter</span>
 
             <span class="n">config_violated</span> <span class="o">=</span> <span class="kc">False</span>
             <span class="n">deny_message</span> <span class="o">=</span> <span class="kc">None</span>

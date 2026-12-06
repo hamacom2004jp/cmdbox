@@ -88,7 +88,7 @@ return new_value
         svlist = [sv for sv in svlist if sv.get('svname', '').startswith(f"{self.org_svname}-")]
         if len(svlist) <= 0:
             return dict(warn="No server is running.")
-        return dict(success=svlist)
+        return dict(success=dict(data=svlist))
 
     def _clean_server(self):
         """

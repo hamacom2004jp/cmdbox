@@ -103,11 +103,9 @@ class WebUserDel(feature.UnsupportEdgeFeature, validator.Validator):
             else:
                 w.user_del(args.user_id)
             msg = dict(success=f"User ID {args.user_id} has been deleted.")
-            common.print_format(msg, args.format, tm, pf=pf)
             return self.RESP_SUCCESS, msg, w
         except Exception as e:
             msg = dict(warn=f"{e}")
-            common.print_format(msg, args.format, tm, pf=pf)
             return self.RESP_WARN, msg, w
 
     def output_schema(self) -> type:

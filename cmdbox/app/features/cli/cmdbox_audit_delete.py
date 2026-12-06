@@ -125,8 +125,6 @@ class AuditDelete(audit_base.AuditBase, validator.Validator):
                                      delete_clmsg_tag_b64, delete_svmsg_id_b64, delete_svmsg_sdate_b64, delete_svmsg_edate_b64,
                                      pg_enabled, pg_host_b64, pg_port, pg_user_b64, pg_password_b64, pg_dbname_b64],
                                     retry_count=args.retry_count, retry_interval=args.retry_interval, timeout=args.timeout)
-        common.print_format(ret, args.format, tm, None, False, pf=pf)
-
         if 'success' not in ret:
             return self.RESP_WARN, ret, cl
 

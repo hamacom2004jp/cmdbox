@@ -91,7 +91,6 @@ class TtsUninstall(feature.UnsupportEdgeFeature, validator.Validator):
         """
         if args.data is None and not args.client_only:
             msg = dict(warn=f"Please specify the --data option.")
-            common.print_format(msg, False, tm, pf=pf)
             return self.RESP_WARN, msg, None
 
         data = Path(args.data) if args.data is not None else None
@@ -106,7 +105,6 @@ class TtsUninstall(feature.UnsupportEdgeFeature, validator.Validator):
             ret = await cl.redis_cli.asend_cmd(self.get_svcmd(),
                                                [tts_engine_b64],
                                                retry_count=args.retry_count, retry_interval=args.retry_interval, timeout=args.timeout, nowait=False)
-        common.print_format(ret, False, tm, None, False, pf=pf)
         if 'success' not in ret:
                 return self.RESP_WARN, ret, None
         return self.RESP_SUCCESS, ret, None

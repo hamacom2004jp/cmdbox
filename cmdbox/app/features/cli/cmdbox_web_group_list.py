@@ -106,12 +106,10 @@ class WebGroupList(feature.UnsupportEdgeFeature, validator.Validator):
                 groups = w.group_list(args.group_name, ret_hidden=(buildin_user or buildin_group))
             else:
                 groups = w.group_list(args.group_name, ret_hidden=args.ret_hidden)
-            msg = dict(success=groups)
-            common.print_format(msg, args.format, tm, pf=pf)
+            msg = dict(success=dict(data=groups))
             return self.RESP_SUCCESS, msg, w
         except Exception as e:
             msg = dict(warn=f"{e}")
-            common.print_format(msg, args.format, tm, pf=pf)
             return self.RESP_WARN, msg, w
 
     def output_schema(self) -> type:

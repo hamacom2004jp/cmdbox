@@ -266,6 +266,8 @@ class CmdBoxApp:
                 self.options.audit_exec(args, logger, feat, audit_type=options.Options.AT_EVENT)
                 args._resqueue = resqueue # コマンド実行結果を格納するキューを引数に追加
                 status, ret, obj = common.exec_sync(feat.apprun, logger, args, smaintime, pf, webcall)
+                if not webcall:
+                    common.print_format(ret, args.format, smaintime, pf=pf)
                 return status, ret, obj
             else:
                 msg = dict(warn=f"Unkown mode or cmd. mode={args.mode}, cmd={args.cmd}")

@@ -108,7 +108,6 @@ class AuditCreatedb(feature.UnsupportEdgeFeature, validator.Validator):
         ret = await cl.redis_cli.asend_cmd(self.get_svcmd(),
                                            [pg_host_b64, pg_port, pg_user_b64, pg_password_b64, pg_dbname_b64, new_pg_dbname_b64],
                                            retry_count=args.retry_count, retry_interval=args.retry_interval, timeout=args.timeout)
-        common.print_format(ret, False, tm, None, False, pf=pf)
         if 'success' not in ret:
             return self.RESP_WARN, ret, cl
         return self.RESP_SUCCESS, ret, cl

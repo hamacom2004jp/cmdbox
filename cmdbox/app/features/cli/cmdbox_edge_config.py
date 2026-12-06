@@ -124,7 +124,6 @@ class EdgeConfig(feature.UnsupportEdgeFeature, validator.Validator):
         """
         app = edge.Edge(logger, args.data, self.appcls, self.ver)
         msg = app.configure(self.get_mode(), self.get_cmd(), args, tm, pf)
-        common.print_format(msg, True, tm, None, False, pf=pf)
         return self.RESP_SUCCESS, msg, None
 
     def output_schema(self) -> type:

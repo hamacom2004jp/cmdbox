@@ -77,7 +77,6 @@ class RagDel(feature.OneshotResultEdgeFeature, validator.Validator):
         cl = client.Client(logger, redis_host=args.host, redis_port=args.port, redis_password=args.password, svname=args.svname)
         ret = await cl.redis_cli.asend_cmd(self.get_svcmd(), [payload_b64],
                                     retry_count=args.retry_count, retry_interval=args.retry_interval, timeout=args.timeout, nowait=False)
-        common.print_format(ret, args.format, tm, pf=pf)
         if 'success' not in ret:
             return self.RESP_WARN, ret, cl
         return self.RESP_SUCCESS, ret, cl
@@ -106,7 +105,7 @@ class RagDel(feature.OneshotResultEdgeFeature, validator.Validator):
                 return self.RESP_WARN
 
             configure_path.unlink()
-            msg = dict(success=f"RAG configuration '{rag_name}' deleted from '{str(configure_path)}'.")
+            msg = dict(success=dict(data=f"RAG configuration '{rag_name}' deleted from '{str(configure_path)}'."))
             redis_cli.rpush(reskey, msg)
             return self.RESP_SUCCESS
 

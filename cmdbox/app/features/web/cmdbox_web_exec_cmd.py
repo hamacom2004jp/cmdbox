@@ -279,7 +279,7 @@ class ExecCmd(cmdbox_web_load_cmd.LoadCmd):
                     _stdin_body = opt['_stdin_body']
                     del opt['_stdin_body']
                 logsize = 1024
-                pt = re.compile(r'(pass|key)')
+                pt = re.compile(r'(pass|key|signin_file|data|host|port)')
                 web.logger.info(f"exec_cmd: {opt.get('mode', None)}_{opt.get('cmd', None)}, opt=" \
                                 + str({k:v if pt.search(k) is None else '***' for k,v in opt.items()})[:logsize])
                 ret, output = self.chk_client_only(web, opt)

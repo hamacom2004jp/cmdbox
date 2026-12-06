@@ -113,7 +113,6 @@ class RagRegist(rag_base.RAGBase, validator.Validator, limiter.LimitedFeature):
             extract_names = rag_config.get('extract', [])
             if not isinstance(extract_names, list) or len(extract_names) == 0:
                 msg = dict(warn=f"RAG configuration '{args.rag_name}' does not contain valid extract names.")
-                common.print_format(msg, args.format, tm, pf=pf)
                 return self.RESP_WARN, msg, cl
 
             # RagStoreの作成
@@ -237,8 +236,7 @@ class RagRegist(rag_base.RAGBase, validator.Validator, limiter.LimitedFeature):
                                                     vec_data=vev_list)
                                 conn.commit()
 
-            ret = dict(success="RAG registration completed successfully.")
-            common.print_format(ret, args.format, tm, pf=pf)
+            ret = dict(success=dict(data="RAG registration completed successfully."))
             self.put_resqueue(args, ret)
             if 'success' not in ret:
                 return self.RESP_WARN, ret, cl
@@ -247,7 +245,6 @@ class RagRegist(rag_base.RAGBase, validator.Validator, limiter.LimitedFeature):
             msg = dict(warn=f"{self.get_mode()}_{self.get_cmd()}: {e}")
             logger.warning(f"{self.get_mode()}_{self.get_cmd()}: {e}", exc_info=True)
             self.put_resqueue(args, msg)
-            common.print_format(msg, args.format, tm, pf=pf)
             return self.RESP_WARN, msg, cl
 
     def output_schema(self) -> type:

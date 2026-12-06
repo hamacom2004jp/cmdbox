@@ -105,7 +105,6 @@ class LLMTranslation(cmdbox_llm_chat.LLMChat):
         cl = client.Client(logger, redis_host=args.host, redis_port=args.port, redis_password=args.password, svname=args.svname)
         ret = await cl.redis_cli.asend_cmd(self.get_svcmd(), [payload_b64],
                                            retry_count=args.retry_count, retry_interval=args.retry_interval, timeout=args.timeout, nowait=False)
-        common.print_format(ret, args.format, tm, pf=pf)
         if 'success' not in ret:
             return self.RESP_WARN, ret, cl
         if not args.nosave:
@@ -118,7 +117,7 @@ class LLMTranslation(cmdbox_llm_chat.LLMChat):
 
     def output_schema(self) -> type:
         class Data(resdata.Data):
-            data: Union[Dict[str, str], None] = pydantic.Field(default=None, description="翻訳結果。{元の単語: 翻訳後の文字列} の辞書形式。")
+            data: Union[Dict[str, Union[str, Any, None]], None] = pydantic.Field(default=None, description="翻訳結果。{元の単語: 翻訳後の文字列} の辞書形式。")
             token_usage: Union[Dict[str, Any], None] = pydantic.Field(default=None, description="トークン使用量")
         class Result(resdata.Result):
             success: Union[Data, str, None] = pydantic.Field(default=None, description="成功した場合の結果")

@@ -142,11 +142,9 @@ class WebTotpSave(feature.UnsupportEdgeFeature, validator.Validator):
                              encoding='utf-8', nolock=False)
             msg = dict(success=dict(data=dict(msg=f"User TOTP saved. user_name={args.user_name}",
                                               qr=f"data:image/png;base64,{img_b64}")))
-            common.print_format(msg, args.format, tm, pf=pf)
             return self.RESP_SUCCESS, msg, None
         except Exception as e:
             msg = dict(warn=f"{e}")
-            common.print_format(msg, args.format, tm, pf=pf)
             return self.RESP_WARN, msg, None
 
     def output_schema(self) -> type:

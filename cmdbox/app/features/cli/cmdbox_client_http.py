@@ -104,7 +104,6 @@ class ClientHttp(feature.ResultEdgeFeature, validator.Validator, limiter.Limited
             scope = signin.get_request_scope()
             if scope is None:
                 msg = dict(warn=f"Request scope is not set. Please set the request scope.")
-                common.print_format(msg, args.format, tm, None, False, pf=pf)
                 return self.RESP_WARN, msg, None
             req:Request = scope['req']
             args.send_method = req.method
@@ -126,7 +125,6 @@ class ClientHttp(feature.ResultEdgeFeature, validator.Validator, limiter.Limited
                                    data=args.send_data, params=args.send_param)
         if res.status_code != 200:
             msg = dict(error=f"Request failed with status code {res.status_code}.")
-            common.print_format(msg, False, tm, None, False, pf=pf)
             return self.RESP_WARN, msg, None
         content_type = res.headers.get('Content-Type', '')
         if content_type.startswith('application/json'):
@@ -134,17 +132,11 @@ class ClientHttp(feature.ResultEdgeFeature, validator.Validator, limiter.Limited
                 msg = res.json()
             except ValueError as e:
                 msg = res.text
-            common.print_format(msg, False, tm, None, False, pf=pf)
             return self.RESP_SUCCESS, msg, None
         elif content_type.startswith('text/'):
             msg = res.text
-            common.print_format(msg, False, tm, None, False, pf=pf)
             return self.RESP_SUCCESS, msg, None
-        common.print_format(res.content, False, tm, None, False, pf=pf)
-
         return self.RESP_SUCCESS, res.content, None
 
     def output_schema(self) -> type:
-        class Result(resdata.Result):
-            success: Union[Any, None] = pydantic.Field(default=None, description="成功した場合の結果")
-        return Result
+        return str

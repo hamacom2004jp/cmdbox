@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Index &mdash; cmdbox 2026/11/29 documentation</title>
+  <title>Index &mdash; cmdbox 2026/12/06 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/custom.css?v=3fafac33" />
@@ -13,7 +13,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=856b0ad5"></script>
+      <script src="_static/documentation_options.js?v=93a44db1"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -118,6 +118,8 @@
       <li><a href="resources/cmdbox.app.features.cli.html#cmdbox.app.features.cli.cmdbox_a2asv_stop.A2asvStop">A2asvStop (class in cmdbox.app.features.cli.cmdbox_a2asv_stop)</a>
 </li>
       <li><a href="resources/cmdbox.app.html#cmdbox.app.feature.WebFeature.aboutmenu">aboutmenu() (cmdbox.app.feature.WebFeature method)</a>
+</li>
+      <li><a href="resources/cmdbox.app.commons.html#cmdbox.app.commons.limiter.Limiter.adding_counter">adding_counter() (cmdbox.app.commons.limiter.Limiter method)</a>
 </li>
       <li><a href="resources/cmdbox.app.features.cli.html#cmdbox.app.features.cli.cmdbox_agent_chat.AgentChat.after_chat_run">after_chat_run() (cmdbox.app.features.cli.cmdbox_agent_chat.AgentChat method)</a>
 </li>
@@ -730,7 +732,11 @@
       <li><a href="resources/cmdbox.app.html#cmdbox.app.feature.Feature.choice_fn">choice_fn() (cmdbox.app.feature.Feature method)</a>
 </li>
       <li><a href="resources/cmdbox.app.features.cli.html#cmdbox.app.features.cli.cmdbox_limiter_plan_save.LimiterPlanSave.choice_limiters">choice_limiters() (cmdbox.app.features.cli.cmdbox_limiter_plan_save.LimiterPlanSave method)</a>
+
+      <ul>
+        <li><a href="resources/cmdbox.app.features.cli.html#cmdbox.app.features.cli.cmdbox_limiter_save.LimiterSave.choice_limiters">(cmdbox.app.features.cli.cmdbox_limiter_save.LimiterSave method)</a>
 </li>
+      </ul></li>
       <li><a href="resources/cmdbox.app.features.cli.html#cmdbox.app.features.cli.cmdbox_agent_agent_save.AgentAgentSave.choice_llms">choice_llms() (cmdbox.app.features.cli.cmdbox_agent_agent_save.AgentAgentSave method)</a>
 </li>
       <li><a href="resources/cmdbox.app.features.cli.html#cmdbox.app.features.cli.cmdbox_agent_agent_save.AgentAgentSave.choice_mcvpservers">choice_mcvpservers() (cmdbox.app.features.cli.cmdbox_agent_agent_save.AgentAgentSave method)</a>
@@ -2575,6 +2581,8 @@
 </li>
       <li><a href="resources/cmdbox.app.features.cli.html#cmdbox.app.features.cli.cmdbox_cmd_load.CmdLoad">CmdLoad (class in cmdbox.app.features.cli.cmdbox_cmd_load)</a>
 </li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.cmdrules_list">cmdrules_list() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
+</li>
       <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_exec_cmd.ExecCmd.coercion_param">coercion_param() (cmdbox.app.features.web.cmdbox_web_exec_cmd.ExecCmd method)</a>
 </li>
       <li><a href="resources/cmdbox.app.features.cli.test.html#cmdbox.app.features.cli.test.gen_cli_spec.collect_helper_methods">collect_helper_methods() (in module cmdbox.app.features.cli.test.gen_cli_spec)</a>
@@ -4185,6 +4193,14 @@
 </li>
       <li><a href="resources/cmdbox.app.auth.html#cmdbox.app.auth.signin.Signin.group_startpage">group_startpage() (cmdbox.app.auth.signin.Signin class method)</a>
 </li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.groups_add">groups_add() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
+</li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.groups_del">groups_del() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
+</li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.groups_edit">groups_edit() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
+</li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.groups_list">groups_list() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
+</li>
       <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_gui.Gui">Gui (class in cmdbox.app.features.web.cmdbox_web_gui)</a>
 </li>
       <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_gui_callback.GuiCallback">GuiCallback (class in cmdbox.app.features.web.cmdbox_web_gui_callback)</a>
@@ -5732,7 +5748,13 @@
 </li>
       <li><a href="resources/cmdbox.app.commons.html#cmdbox.app.commons.validator.Validator.parse_output">parse_output() (cmdbox.app.commons.validator.Validator method)</a>
 </li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.passsetting_list">passsetting_list() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
+</li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.password_change">password_change() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
+</li>
       <li><a href="resources/cmdbox.app.commons.html#cmdbox.app.commons.resdata.NamePath.path">path (cmdbox.app.commons.resdata.NamePath attribute)</a>
+</li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.pathrules_list">pathrules_list() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
 </li>
       <li><a href="resources/cmdbox.app.features.cli.agent.html#cmdbox.app.features.cli.agent.dangerous_sequence.DangerousSequencePlugin.PATTERNS">PATTERNS (cmdbox.app.features.cli.agent.dangerous_sequence.DangerousSequencePlugin attribute)</a>
 
@@ -5904,14 +5926,14 @@
         <li><a href="resources/cmdbox.app.html#cmdbox.app.filer.Filer.RESP_WARN">(cmdbox.app.filer.Filer attribute)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="resources/cmdbox.app.commons.html#cmdbox.app.commons.resdata.Result">Result (class in cmdbox.app.commons.resdata)</a>
 
       <ul>
         <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_result.Result">(class in cmdbox.app.features.web.cmdbox_web_result)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="resources/cmdbox.app.html#cmdbox.app.common.result_format">result_format() (in module cmdbox.app.common)</a>
 </li>
       <li><a href="resources/cmdbox.app.features.cli.html#cmdbox.app.features.cli.cmdbox_agent_chat.AgentOutput.result_json">result_json (cmdbox.app.features.cli.cmdbox_agent_chat.AgentOutput attribute)</a>
@@ -5925,6 +5947,8 @@
       <li><a href="resources/cmdbox.app.commons.html#cmdbox.app.commons.loghandler.Colors.Reverse">Reverse (cmdbox.app.commons.loghandler.Colors attribute)</a>
 </li>
       <li><a href="resources/cmdbox.app.html#cmdbox.app.common.rmdirs">rmdirs() (in module cmdbox.app.common)</a>
+</li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.roles_list">roles_list() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
 </li>
       <li><a href="resources/cmdbox.app.html#cmdbox.app.feature.WebFeature.route">route() (cmdbox.app.feature.WebFeature method)</a>
 
@@ -6590,8 +6614,6 @@
 </li>
       <li><a href="resources/cmdbox.app.features.cli.html#cmdbox.app.features.cli.cmdbox_url_load.UrlLoad">UrlLoad (class in cmdbox.app.features.cli.cmdbox_url_load)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="resources/cmdbox.app.html#cmdbox.app.feature.Feature.USE_REDIS_FALSE">USE_REDIS_FALSE (cmdbox.app.feature.Feature attribute)</a>
 
       <ul>
@@ -6604,6 +6626,8 @@
         <li><a href="resources/cmdbox.app.html#cmdbox.app.feature.WebFeature.USE_REDIS_MEIGHT">(cmdbox.app.feature.WebFeature attribute)</a>
 </li>
       </ul></li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="resources/cmdbox.app.html#cmdbox.app.feature.Feature.USE_REDIS_TRUE">USE_REDIS_TRUE (cmdbox.app.feature.Feature attribute)</a>
 
       <ul>
@@ -6625,6 +6649,18 @@
       <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_user_data.UserData">UserData (class in cmdbox.app.features.web.cmdbox_web_user_data)</a>
 </li>
       <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users">Users (class in cmdbox.app.features.web.cmdbox_web_users)</a>
+</li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.users_add">users_add() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
+</li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.users_apikey_add">users_apikey_add() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
+</li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.users_apikey_del">users_apikey_del() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
+</li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.users_del">users_del() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
+</li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.users_edit">users_edit() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
+</li>
+      <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_users.Users.users_list">users_list() (cmdbox.app.features.web.cmdbox_web_users.Users method)</a>
 </li>
       <li><a href="resources/cmdbox.app.features.web.html#cmdbox.app.features.web.cmdbox_web_usesignout.Usesignout">Usesignout (class in cmdbox.app.features.web.cmdbox_web_usesignout)</a>
 </li>

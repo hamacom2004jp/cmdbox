@@ -110,7 +110,7 @@ class Edge(object):
             conf[opt] = value
         # 設定ファイルに保存
         common.saveopt(conf, conf_file)
-        msg = dict(success="configure complate.")
+        msg = dict(success=dict(data="configure complate."))
         return msg
 
     def start(self, resignin:bool=False) -> Dict[str, str]:
