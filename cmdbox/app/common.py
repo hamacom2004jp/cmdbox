@@ -409,9 +409,10 @@ def set_debug(logger:logging.Logger, debug:bool=False) -> None:
             handler.setLevel(logging.DEBUG)
         logger.info("Use debug mode logging.")
     else:
-        logger.setLevel(logging.INFO)
-        for handler in logger.handlers:
-            handler.setLevel(logging.INFO)
+        pass
+    #    logger.setLevel(logging.INFO)
+    #    for handler in logger.handlers:
+    #        handler.setLevel(logging.INFO)
 
 def safe_fname(fname:str) -> str:
     """
@@ -655,10 +656,10 @@ def load_config(mode:str, debug:bool=False, data=HOME_DIR, webcall:bool=False, v
             hc = module.class_for_name(h['class'])
             if issubclass(hc, logging.StreamHandler) and not issubclass(hc, logging.FileHandler):
                 std_key = k
-    if webcall and std_key is not None:
-        for k, l in log_config['loggers'].items():
-            if 'handlers' in l and std_key in l['handlers']:
-                l['handlers'].remove(std_key)
+    #if webcall and std_key is not None:
+    #    for k, l in log_config['loggers'].items():
+    #        if 'handlers' in l and std_key in l['handlers']:
+    #            l['handlers'].remove(std_key)
     if 'loggers' not in log_config:
         raise BaseException(f"Loggers not found at log_conf_path={log_conf_path}")
     if log_name not in log_config['loggers']:

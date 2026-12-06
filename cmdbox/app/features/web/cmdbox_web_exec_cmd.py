@@ -16,7 +16,9 @@ import io
 import json
 import logging
 import queue
+import re
 import threading
+import time
 import traceback
 import sys
 
@@ -276,7 +278,10 @@ class ExecCmd(cmdbox_web_load_cmd.LoadCmd):
                 if '_stdin_body' in opt:
                     _stdin_body = opt['_stdin_body']
                     del opt['_stdin_body']
-                web.logger.info(f"exec_cmd: title={title}, opt="+str({k:v for k,v in opt.items() if k not in ['pass', 'key']}))
+                logsize = 1024
+                pt = re.compile(r'(pass|key)')
+                web.logger.info(f"exec_cmd: {opt.get('mode', None)}_{opt.get('cmd', None)}, opt=" \
+                                + str({k:v if pt.search(k) is None else '***' for k,v in opt.items()})[:logsize])
                 ret, output = self.chk_client_only(web, opt)
                 if ret:
                     self.put_queue(resqueue, output)
@@ -304,7 +309,6 @@ class ExecCmd(cmdbox_web_load_cmd.LoadCmd):
                 # capture_stdoutは使用不可のため、常にFalseに設定
                 should_capture_stdout = False # 'capture_stdout' in opt and opt['capture_stdout']
                 ret_main = {}
-                logsize = 1024
                 console = common.create_console(file=old_stdout)
 
                 try:
@@ -342,6 +346,7 @@ class ExecCmd(cmdbox_web_load_cmd.LoadCmd):
                             sys.stdout = stdout_bkup
 
                     loop = asyncio.get_running_loop()
+                    stime = time.monotonic()
                     status, ret_main, obj, captured_output = await loop.run_in_executor(_CMD_EXECUTOR, run_main_serialized,
                                                                                         signin.get_request_scope())
                     web.logger.disabled = False # ログ出力を有効にする
@@ -351,7 +356,7 @@ class ExecCmd(cmdbox_web_load_cmd.LoadCmd):
                         cmdbox_app.cl = obj
                     elif isinstance(obj, Web):
                         cmdbox_app.web = obj
-                    web.logger.info(f'EXEC CMD STATUS => {status}, RET_MAIN => {ret_main}'[:logsize])
+                    web.logger.info(f'exec_cmd ({(time.monotonic()-stime):.3f}s): {status}, {ret_main}'[:logsize])
                     # capture_stdoutは使用不可のため、captured_outputは常にNoneになる
                     if should_capture_stdout:
                         output = captured_output.getvalue().strip()
