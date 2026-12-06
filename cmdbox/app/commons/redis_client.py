@@ -358,7 +358,8 @@ class RedisClient(object):
                     if res is None or len(res) <= 0:
                         await asyncio.sleep(0.001)
                         continue
-
+                    if self.logger.level == logging.DEBUG:
+                        self.logger.debug(f"redis_cli ({(time.monotonic()-stime):.3f}s): {reskey}, {self.svname}, {cmd}")
                     stime = time.monotonic()
                     if sse:
                         msg = await asyncio.to_thread(self._res_cmd, reskey, res, True)

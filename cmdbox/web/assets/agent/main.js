@@ -67,6 +67,7 @@ $(() => {
                     agentView.navSidebar.removeClass('expanded');
                 }
             });
+            agentView.btnToggleSidebar.click();
 
             const initConsoleExpandButton = () => {
                 const splitPane = $('.layout-grid > .split-pane.fixed-left').first();

@@ -181,14 +181,15 @@ return new_value
                         return
                     if msg[0] == 'server_stop':
                         self.is_running = False
-                    if logger.level == logging.DEBUG:
-                        logger.debug(f"svname:{svname}, msg: {msg}"[:300])
+                    stime = time.perf_counter()
                     try:
                         st = common.exec_svrun_sync(svcmd_feature.svrun, data_dir, logger, redis_cli, msg, sessions)
                     except Exception as e:
                         redis_cli.rpush(msg[1], dict(warn=f"Unknown error occurred. {e}: {msg}."))
                         logger.error(f"Unknown error occurred. {e}: {msg}.", exc_info=True)
                         st = self.RESP_ERROR
+                    if logger.level == logging.DEBUG:
+                        logger.debug(f"exec_svrun ({(time.perf_counter()-stime):.3f}s): {msg[1]}, {svname}, {msg[0]}")
                 else:
                     logger.warning(f"Unknown command {msg}")
                     st = self.RESP_WARN

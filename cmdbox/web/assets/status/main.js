@@ -31,4 +31,5 @@ $(() => {
         });
         setTimeout(() => { cmdbox.process_i18n(); }, 100);
     });
+    $('#btn_toggle_sidebar').click();
 });
