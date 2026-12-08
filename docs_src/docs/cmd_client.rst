@@ -755,36 +755,6 @@ client ( http ) : ``cmdbox -m client -c http <Option>``
     "--send_verify <send_verify>","bool","","","False","False | True","Specifies the timeout before a response is received."
     "--send_timeout <send_timeout>","int","","","30","","Specifies the timeout before a response is received."
 
-**Output Schema**
-
-This command implements ``output_schema()`` returning ``Result`` model.
-
-.. code-block:: json
-
-    {
-      "success": null,
-      "warn": {},
-      "error": {},
-      "output_schema": {},
-      "end": false
-    }
-
-.. csv-table::
-    :widths: 25, 10, 10, 15, 40
-    :header-rows: 1
-
-    "Field","Type","Required","Default","Description"
-    "success","any | null","no","null","成功した場合の結果"
-    "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
-    "warn.save_mode","str | null","no","null","保存モード"
-    "warn.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
-    "error","dict[str, any] | list[any] | Data | str | bool | null","no","null","エラーがある場合の結果"
-    "error.save_mode","str | null","no","null","保存モード"
-    "error.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
-    "output_schema","dict[str, any] | null","no","null","スキーマ情報"
-    "end","bool | null","no","null","終了フラグ"
-
-
 client ( server_info ) : ``cmdbox -m client -c server_info <Option>``
 =====================================================================
 

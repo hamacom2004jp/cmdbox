@@ -119,9 +119,10 @@ agentView.render_mcpapps_widgets = (success, container) => {
     return widgets.length;
 };
 
+agentView.chat_reconnect_count = 0;
 agentView.chat = (session_id) => {
-    const ping_interval = 5000; // pingの間隔
-    const max_reconnect_count = 60000/ping_interval*1; // 最大再接続回数
+    const ping_interval = 10000; // pingの間隔
+    const max_reconnect_count = 30000/ping_interval*1; // 最大再接続回数
     cmdbox.show_loading();
     agentView.before_chat(session_id);
     // ws再接続のためのインターバル初期化
@@ -135,7 +136,6 @@ agentView.chat = (session_id) => {
     agentView.chatMessages.attr('data-session_id', session_id);
     agentView.message_id = null;
     agentView.mcpapps_last_tool_result = null;
-    agentView.chat_reconnect_count = 0;
     //agentView.btn_user_msg.prop('disabled', true); // 初期状態で送信ボタンを無効化
     // 送信ボタンのクリックイベント
     agentView.btn_user_msg.off('click.cmdbox').on('click.cmdbox', async () => {

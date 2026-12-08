@@ -1131,6 +1131,8 @@ return cjson.encode(c)
             Dict[str, Any]: 集計後のカウンター
         """
         if type(config) is not dict: return counter
+        if type(counter) is list and len(counter) > 0:
+            counter = counter[-1]
         if type(counter) is not dict: return counter
         if type(configs) is not list: return counter
         aggregate_counter = counter.copy()

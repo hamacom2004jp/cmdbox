@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Command Reference ( llm mode ) &mdash; cmdbox 2026/12/06 documentation</title>
+  <title>Command Reference ( llm mode ) &mdash; cmdbox 2026/12/08 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fafac33" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=93a44db1"></script>
+      <script src="../_static/documentation_options.js?v=dfc66a6a"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -1887,7 +1887,31 @@
 <td></td>
 <td><p>Specify the path to LiteLLM.</p></td>
 </tr>
-<tr class="row-odd"><td><p>--num_retries &lt;num_retries&gt;</p></td>
+<tr class="row-odd"><td><p>--litellm_debug &lt;litellm_debug&gt;</p></td>
+<td><p>bool</p></td>
+<td></td>
+<td></td>
+<td><p>False</p></td>
+<td><p>False | True</p></td>
+<td><p>Specify whether to enable debug for LiteLLM.</p></td>
+</tr>
+<tr class="row-even"><td><p>--litellm_detailed_debug &lt;litellm_detailed_debug&gt;</p></td>
+<td><p>bool</p></td>
+<td></td>
+<td></td>
+<td><p>False</p></td>
+<td><p>False | True</p></td>
+<td><p>Specify whether to enable detailed debug for LiteLLM.</p></td>
+</tr>
+<tr class="row-odd"><td><p>--litellm_loglevel &lt;litellm_loglevel&gt;</p></td>
+<td><p>str</p></td>
+<td></td>
+<td></td>
+<td><p>INFO</p></td>
+<td></td>
+<td><p>Specify the log level for LiteLLM.</p></td>
+</tr>
+<tr class="row-even"><td><p>--num_retries &lt;num_retries&gt;</p></td>
 <td><p>int</p></td>
 <td></td>
 <td></td>
@@ -1895,7 +1919,7 @@
 <td></td>
 <td><p>Specify retry count for LiteLLM Router.</p></td>
 </tr>
-<tr class="row-even"><td><p>--request_timeout &lt;request_timeout&gt;</p></td>
+<tr class="row-odd"><td><p>--request_timeout &lt;request_timeout&gt;</p></td>
 <td><p>int</p></td>
 <td></td>
 <td></td>
@@ -1903,7 +1927,7 @@
 <td></td>
 <td><p>Specify request timeout seconds for LiteLLM Proxy. 90 seconds recommended for production.</p></td>
 </tr>
-<tr class="row-odd"><td><p>--allowed_fails &lt;allowed_fails&gt;</p></td>
+<tr class="row-even"><td><p>--allowed_fails &lt;allowed_fails&gt;</p></td>
 <td><p>int</p></td>
 <td></td>
 <td></td>
@@ -1911,7 +1935,7 @@
 <td></td>
 <td><p>Specify failure threshold for cooldown.</p></td>
 </tr>
-<tr class="row-even"><td><p>--cooldown_time &lt;cooldown_time&gt;</p></td>
+<tr class="row-odd"><td><p>--cooldown_time &lt;cooldown_time&gt;</p></td>
 <td><p>int</p></td>
 <td></td>
 <td></td>
@@ -1919,7 +1943,7 @@
 <td></td>
 <td><p>Specify cooldown duration in seconds. 60 seconds recommended for production.</p></td>
 </tr>
-<tr class="row-odd"><td><p>--connection_timeout &lt;connection_timeout&gt;</p></td>
+<tr class="row-even"><td><p>--connection_timeout &lt;connection_timeout&gt;</p></td>
 <td><p>int</p></td>
 <td></td>
 <td></td>
@@ -1927,7 +1951,7 @@
 <td></td>
 <td><p>Specify connection timeout seconds to LLM. Improves stability under high load.</p></td>
 </tr>
-<tr class="row-even"><td><p>--cache_responses &lt;cache_responses&gt;</p></td>
+<tr class="row-odd"><td><p>--cache_responses &lt;cache_responses&gt;</p></td>
 <td><p>bool</p></td>
 <td></td>
 <td></td>
@@ -1935,7 +1959,7 @@
 <td></td>
 <td><p>Enable response caching. Improves performance and reduces load.</p></td>
 </tr>
-<tr class="row-odd"><td><p>--max_retries_per_call &lt;max_retries_per_call&gt;</p></td>
+<tr class="row-even"><td><p>--max_retries_per_call &lt;max_retries_per_call&gt;</p></td>
 <td><p>int</p></td>
 <td></td>
 <td></td>
@@ -1943,7 +1967,7 @@
 <td></td>
 <td><p>Specify max retries per LLM call.</p></td>
 </tr>
-<tr class="row-even"><td><p>--enable_polling_logs &lt;enable_polling_logs&gt;</p></td>
+<tr class="row-odd"><td><p>--enable_polling_logs &lt;enable_polling_logs&gt;</p></td>
 <td><p>bool</p></td>
 <td></td>
 <td></td>
@@ -2797,7 +2821,7 @@
 <td><p>パフォーマンス情報のリスト</p></td>
 </tr>
 <tr class="row-odd"><td><p>success.data</p></td>
-<td><p>dict[str, str] | null</p></td>
+<td><p>dict[str, str | any | null] | null</p></td>
 <td><p>no</p></td>
 <td><p>null</p></td>
 <td><p>翻訳結果。{元の単語: 翻訳後の文字列} の辞書形式。</p></td>

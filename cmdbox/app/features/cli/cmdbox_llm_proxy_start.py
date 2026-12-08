@@ -102,6 +102,15 @@ class LlmProxyStart(feature.UnsupportEdgeFeature, validator.Validator):
                 dict(opt="litellm_path", type=Options.T_STR, default=f".venv/bin{os.pathsep}.venv/Scripts", required=False, multi=False, hide=False, choice=None,
                      description_ja="LiteLLM のパスを指定します。",
                      description_en="Specify the path to LiteLLM."),
+                dict(opt="litellm_debug", type=Options.T_BOOL, default=False, required=False, multi=False, hide=False, choice=[False, True],
+                     description_ja="LiteLLM のデバッグを有効にするかどうかを指定します。",
+                     description_en="Specify whether to enable debug for LiteLLM."),
+                dict(opt="litellm_detailed_debug", type=Options.T_BOOL, default=False, required=False, multi=False, hide=False, choice=[False, True],
+                     description_ja="LiteLLM の詳細デバッグを有効にするかどうかを指定します。",
+                     description_en="Specify whether to enable detailed debug for LiteLLM."),
+                dict(opt="litellm_loglevel", type=Options.T_STR, default="INFO", required=False, multi=False, hide=False, choice=None,
+                     description_ja="LiteLLM のログレベルを指定します。",
+                     description_en="Specify the log level for LiteLLM."),
                 dict(opt="num_retries", type=Options.T_INT, default=2, required=False, multi=False, hide=False, choice=None,
                      description_ja="LiteLLM Router の再試行回数を指定します。",
                      description_en="Specify retry count for LiteLLM Router."),
@@ -215,11 +224,18 @@ class LlmProxyStart(feature.UnsupportEdgeFeature, validator.Validator):
                 litellm_exe,
                 "--config", str(config_path),
                 "--host", str(args.proxy_allow_host),
-                "--port", str(args.proxy_listen_port),
+                "--port", str(args.proxy_listen_port)
             ]
+            if hasattr(args, 'litellm_debug') and args.litellm_debug:
+                cmd.append("--debug")
+            if hasattr(args, 'litellm_detailed_debug') and args.litellm_detailed_debug:
+                cmd.append("--detailed_debug")
+            litellm_env = os.environ.copy()
+            if hasattr(args, 'litellm_loglevel') and args.litellm_loglevel:
+                litellm_env["LITELLM_LOG"] = str(args.litellm_loglevel)
             if platform.system() != "Windows":
                 cmd.extend(["--num_workers", str(args.proxy_workers)])
-            proc = subprocess.Popen(cmd)
+            proc = subprocess.Popen(cmd, env=litellm_env)
             common.save_file(pid_path, lambda f: f.write(str(proc.pid)), encoding='utf-8', nolock=False)
             msg = dict(success=dict(
                 message="LiteLLM Proxy started. Press Ctrl+C to stop.",

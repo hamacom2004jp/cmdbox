@@ -48,7 +48,7 @@ class ExecCmd(cmdbox_web_load_cmd.LoadCmd):
                     return dict(warn=f'Command "{title}" failed. This command is not available in web mode.')
                 return await self.exec_cmd(req, res, web, title, opt, True)
             except HTTPException as e:
-                web.logger.warning(f"{e}: {e.detail}", exc_info=True)
+                web.logger.warning(f"{e}: {e.detail}")
                 if not title:
                     return dict(warn=f'Command execution failed. {e.detail}')
                 return dict(warn=f'Command "{title}" failed. {e.detail}')
