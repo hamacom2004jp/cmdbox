@@ -39,8 +39,8 @@ keystore ( add ) : ``cmdbox -m keystore -c add <Option>``
     "--ca_cert <ca_cert>","file","","","","","CA certificate file."
     "--key_period_start <key_period_start>","datetime","","","","","Datetime when the key becomes valid. If omitted, effective immediately."
     "--key_period_end <key_period_end>","datetime","","","","","Datetime when the key expires. If omitted, no expiration."
-    "--groups <groups>","str","multi","","","","Groups that can use this key. Multiple values allowed."
-    "--owner <owner>","str","multi","","","","Owner user names of this key. Multiple values allowed."
+    "--key_groups <key_groups>","mlist","","","","","Groups that can use this key. Multiple values allowed."
+    "--key_owner <key_owner>","str","multi","","","","Owner user names of this key. Multiple values allowed."
     "--claims <claims>","dict","multi","","","","Claim requirements for this key."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
 
@@ -199,7 +199,10 @@ This command implements ``output_schema()`` returning ``Result`` model.
             "allow_groups": [
               "string"
             ],
-            "owner": [
+            "key_groups": [
+              "string"
+            ],
+            "key_owner": [
               "string"
             ],
             "description": "string",
@@ -229,7 +232,8 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.data.key_period_start","str | null","no","null","使用開始日時"
     "success.data.key_period_end","str | null","no","null","使用終了日時"
     "success.data.allow_groups","list[str]","no","(必須)","所属グループ"
-    "success.data.owner","list[str]","no","(必須)","所有者"
+    "success.data.key_groups","list[str] | null","no","null","利用可能グループ"
+    "success.data.key_owner","list[str]","no","(必須)","所有者"
     "success.data.description","str | null","no","null","説明"
     "success.data.created_at","str | null","no","null","作成日時"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
@@ -294,10 +298,10 @@ This command implements ``output_schema()`` returning ``Result`` model.
             "ca_cert": "string",
             "key_period_start": "string",
             "key_period_end": "string",
-            "groups": [
+            "key_groups": [
               "string"
             ],
-            "owner": [
+            "key_owner": [
               "string"
             ],
             "claims": {},
@@ -333,8 +337,8 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.data.ca_cert","str | null","no","null","CA証明書ファイル"
     "success.data.key_period_start","str | null","no","null","使用開始日時"
     "success.data.key_period_end","str | null","no","null","使用終了日時"
-    "success.data.groups","list[str] | null","no","null","利用可能グループ"
-    "success.data.owner","list[str] | null","no","null","所有者"
+    "success.data.key_groups","list[str] | null","no","null","利用可能グループ"
+    "success.data.key_owner","list[str] | null","no","null","所有者"
     "success.data.claims","dict[str, any] | null","no","null","要求クレーム"
     "success.data.description","str | null","no","null","説明"
     "success.data.created_at","str | null","no","null","作成日時"

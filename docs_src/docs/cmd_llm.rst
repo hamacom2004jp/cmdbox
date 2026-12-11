@@ -495,7 +495,7 @@ llm ( proxy_start ) : ``cmdbox -m llm -c proxy_start <Option>``
     "--litellm_debug <litellm_debug>","bool","","","False","False | True","Specify whether to enable debug for LiteLLM."
     "--litellm_detailed_debug <litellm_detailed_debug>","bool","","","False","False | True","Specify whether to enable detailed debug for LiteLLM."
     "--litellm_loglevel <litellm_loglevel>","str","","","INFO","","Specify the log level for LiteLLM."
-    "--num_retries <num_retries>","int","","","2","","Specify retry count for LiteLLM Router."
+    "--num_retries <num_retries>","int","","","1","","Specify retry count for LiteLLM Router."
     "--request_timeout <request_timeout>","int","","","90","","Specify request timeout seconds for LiteLLM Proxy. 90 seconds recommended for production."
     "--allowed_fails <allowed_fails>","int","","","3","","Specify failure threshold for cooldown."
     "--cooldown_time <cooldown_time>","int","","","60","","Specify cooldown duration in seconds. 60 seconds recommended for production."
@@ -720,6 +720,7 @@ llm ( translation ) : ``cmdbox -m llm -c translation <Option>``
     "--target_lang <target_lang>","str","","required","en_US","","Specify the target language."
     "--nosave <nosave>","bool","","","False","True | False","Specify if the translation result should not be saved."
     "--groups <groups>","str","multi","","","","Specify user groups used to authorize translation operations."
+    "--loadcache <loadcache>","bool","","","False","True | False","Specify if all caches should be loaded when there is no cache."
 
 **Output Schema**
 

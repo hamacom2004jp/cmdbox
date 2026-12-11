@@ -656,6 +656,7 @@ web ( start ) : ``cmdbox -m web -c start <Option>``
     "--filer_html <filer_html>","file","","","","","Specify `filer.html`. If omitted, the cmdbox built-in HTML file is used."
     "--result_html <result_html>","file","","","","","Specify `result.html`. If omitted, the cmdbox built-in HTML file is used."
     "--users_html <users_html>","file","","","","","Specify `users.html`. If omitted, the cmdbox built-in HTML file is used."
+    "--notice_html <notice_html>","file","","","","","Specify `notice.html`. If omitted, the cmdbox built-in HTML file is used."
     "--agent_html <agent_html>","file","","","","","Specify `agent.html`. If omitted, the cmdbox built-in HTML file is used."
     "--audit_html <audit_html>","file","","","","","Specify `audit.html`. If omitted, the cmdbox built-in HTML file is used."
     "--assets <assets>","file","multi","","","","Specify the asset file required when using html files."

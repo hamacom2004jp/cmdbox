@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cmdbox.app.features.cli.cmdbox_llm_translation &mdash; cmdbox 2026/12/08 documentation</title>
+  <title>cmdbox.app.features.cli.cmdbox_llm_translation &mdash; cmdbox 2026/12/12 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/custom.css?v=3fafac33" />
@@ -13,7 +13,7 @@
   
       <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../../_static/documentation_options.js?v=dfc66a6a"></script>
+      <script src="../../../../../_static/documentation_options.js?v=0b1a8752"></script>
       <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../../_static/js/theme.js"></script>
@@ -166,6 +166,9 @@
                 <span class="nb">dict</span><span class="p">(</span><span class="n">opt</span><span class="o">=</span><span class="s2">"groups"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Options</span><span class="o">.</span><span class="n">T_STR</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">multi</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">hide</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">choice</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">web</span><span class="o">=</span><span class="s2">"mask"</span><span class="p">,</span>
                      <span class="n">description_ja</span><span class="o">=</span><span class="s2">"このユーザーグループで翻訳を行うように指定します。"</span><span class="p">,</span>
                      <span class="n">description_en</span><span class="o">=</span><span class="s2">"Specify user groups used to authorize translation operations."</span><span class="p">),</span>
+                <span class="nb">dict</span><span class="p">(</span><span class="n">opt</span><span class="o">=</span><span class="s2">"loadcache"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Options</span><span class="o">.</span><span class="n">T_BOOL</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">multi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">hide</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">choice</span><span class="o">=</span><span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">],</span>
+                    <span class="n">description_ja</span><span class="o">=</span><span class="s2">"キャッシュが無かった場合にすべてのキャッシュを読み込むかどうかを指定します。"</span><span class="p">,</span>
+                    <span class="n">description_en</span><span class="o">=</span><span class="s2">"Specify if all caches should be loaded when there is no cache."</span><span class="p">),</span>
             <span class="p">]</span>
         <span class="p">)</span></div>
 
@@ -188,11 +191,16 @@
             <span class="n">msg</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">success</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">result</span><span class="p">))</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">RESP_SUCCESS</span><span class="p">,</span> <span class="n">msg</span><span class="p">,</span> <span class="kc">None</span>
 
+        <span class="c1"># キャッシュが存在しない場合は、すべてのキャッシュを読み込む</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">lang_cache</span><span class="p">:</span>
+            <span class="n">args</span><span class="o">.</span><span class="n">loadcache</span> <span class="o">=</span> <span class="kc">True</span>
+
         <span class="n">payload</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
             <span class="n">llmname</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">llmname</span><span class="p">,</span>
             <span class="n">words</span><span class="o">=</span><span class="n">words</span><span class="p">,</span>
             <span class="n">target_lang</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">target_lang</span><span class="p">,</span>
             <span class="n">nosave</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">nosave</span><span class="p">,</span>
+            <span class="n">loadcache</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">loadcache</span><span class="p">,</span>
             <span class="n">groups</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">groups</span> <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="s1">'groups'</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="n">payload_b64</span> <span class="o">=</span> <span class="n">convert</span><span class="o">.</span><span class="n">str2b64str</span><span class="p">(</span><span class="n">common</span><span class="o">.</span><span class="n">to_str</span><span class="p">(</span><span class="n">payload</span><span class="p">))</span>
@@ -238,6 +246,7 @@
             <span class="n">words</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'words'</span><span class="p">,</span> <span class="p">[])</span>
             <span class="n">target_lang</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'target_lang'</span><span class="p">,</span> <span class="s1">'en_US'</span><span class="p">)</span>
             <span class="n">nosave</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'nosave'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+            <span class="n">loadcache</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'loadcache'</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
             <span class="n">groups</span> <span class="o">=</span> <span class="n">payload</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'groups'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">llmname</span><span class="p">:</span>
                 <span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="nb">dict</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">llmname</span><span class="p">,</span> <span class="n">priority</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="s1">'chat'</span><span class="p">)]</span>
@@ -251,7 +260,7 @@
                 <span class="k">if</span> <span class="n">llm</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'type'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="o">!=</span> <span class="s1">'chat'</span><span class="p">:</span> <span class="k">continue</span>
                 <span class="n">name</span> <span class="o">=</span> <span class="n">llm</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'name'</span><span class="p">)</span>
                 <span class="k">try</span><span class="p">:</span>
-                    <span class="n">st</span><span class="p">,</span> <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">logger</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">words</span><span class="p">,</span> <span class="n">target_lang</span><span class="p">,</span> <span class="n">nosave</span><span class="o">=</span><span class="n">nosave</span><span class="p">)</span>
+                    <span class="n">st</span><span class="p">,</span> <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">translate</span><span class="p">(</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">logger</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">words</span><span class="p">,</span> <span class="n">target_lang</span><span class="p">,</span> <span class="n">nosave</span><span class="o">=</span><span class="n">nosave</span><span class="p">,</span> <span class="n">loadcache</span><span class="o">=</span><span class="n">loadcache</span><span class="p">)</span>
                     <span class="k">if</span> <span class="n">st</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">RESP_SUCCESS</span><span class="p">:</span>
                         <span class="n">redis_cli</span><span class="o">.</span><span class="n">rpush</span><span class="p">(</span><span class="n">reskey</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
                         <span class="k">return</span> <span class="n">st</span>
@@ -313,7 +322,7 @@
 <div class="viewcode-block" id="LLMTranslation.translate">
 <a class="viewcode-back" href="../../../../../resources/cmdbox.app.features.cli.html#cmdbox.app.features.cli.cmdbox_llm_translation.LLMTranslation.translate">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">translate</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">logger</span><span class="p">:</span> <span class="n">logging</span><span class="o">.</span><span class="n">Logger</span><span class="p">,</span> <span class="n">llmname</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-                  <span class="n">words</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">target_lang</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">nosave</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+                  <span class="n">words</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">target_lang</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">nosave</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">loadcache</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        単語リストを翻訳します。キャッシュに存在する単語はLLMを呼ばずに返します。</span>
 
@@ -324,6 +333,7 @@
 <span class="sd">            words (List[str]): 翻訳する単語のリスト</span>
 <span class="sd">            target_lang (str): 翻訳先の言語コード</span>
 <span class="sd">            nosave (bool): 翻訳結果を保存しない場合はTrue</span>
+<span class="sd">            loadcache (bool): すべてのキャッシュを含んで返す場合はTrue</span>
 <span class="sd">        Returns:</span>
 <span class="sd">            Tuple[int, Dict[str, Any]]: (ステータスコード, {success: {単語: 翻訳}} の辞書)</span>
 <span class="sd">        """</span>
@@ -379,7 +389,11 @@
                 <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to parse LLM translation response: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">content</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">exc_info</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
                 <span class="c1"># キャッシュ保存は失敗しても既キャッシュ分は返す</span>
 
-        <span class="n">result</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">lang_cache</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span><span class="p">}</span>
+        <span class="k">if</span> <span class="n">loadcache</span><span class="p">:</span>
+            <span class="c1"># すべてのキャッシュを含めて返す</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">lang_cache</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="p">{</span><span class="n">w</span><span class="p">:</span> <span class="n">lang_cache</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">w</span><span class="p">,</span> <span class="n">w</span><span class="p">)</span> <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="n">words</span><span class="p">}</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">RESP_SUCCESS</span><span class="p">,</span> <span class="nb">dict</span><span class="p">(</span><span class="n">success</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">result</span><span class="p">,</span> <span class="n">token_usage</span><span class="o">=</span><span class="n">token_usage</span><span class="p">))</span></div>
 
 

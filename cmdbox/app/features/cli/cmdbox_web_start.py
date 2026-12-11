@@ -128,6 +128,9 @@ class WebStart(feature.UnsupportEdgeFeature, validator.Validator):
                 dict(opt="users_html", type=Options.T_FILE, default=None, required=False, multi=False, hide=False, choice=None, fileio="in",
                      description_ja="`users.html` を指定します。省略時はcmdbox内蔵のHTMLファイルを使用します。",
                      description_en="Specify `users.html`. If omitted, the cmdbox built-in HTML file is used."),
+                dict(opt="notice_html", type=Options.T_FILE, default=None, required=False, multi=False, hide=False, choice=None, fileio="in",
+                     description_ja="`notice.html` を指定します。省略時はcmdbox内蔵のHTMLファイルを使用します。",
+                     description_en="Specify `notice.html`. If omitted, the cmdbox built-in HTML file is used."),
                 dict(opt="agent_html", type=Options.T_FILE, default=None, required=False, multi=False, hide=False, choice=None, fileio="in",
                      description_ja="`agent.html` を指定します。省略時はcmdbox内蔵のHTMLファイルを使用します。",
                      description_en="Specify `agent.html`. If omitted, the cmdbox built-in HTML file is used."),
@@ -209,7 +212,7 @@ class WebStart(feature.UnsupportEdgeFeature, validator.Validator):
                     redis_host=args.host, redis_port=args.port, redis_password=args.password, svname=args.svname,
                     retry_count=args.retry_count, retry_interval=args.retry_interval, timeout=args.timeout,
                     client_only=args.client_only, doc_root=args.doc_root, gui_html=args.gui_html, filer_html=args.filer_html,
-                    result_html=args.result_html, users_html=args.users_html, agent_html=args.agent_html, audit_html=args.audit_html,
+                    result_html=args.result_html, users_html=args.users_html, notice_html=args.notice_html, agent_html=args.agent_html, audit_html=args.audit_html,
                     assets=args.assets, limiter_html=args.limiter_html, status_html=args.status_html, signin_html=args.signin_html, signin_file=args.signin_file, gui_mode=args.gui_mode,
                     cache_clear=args.cache_clear, cache_timeout=args.cache_timeout,)
         return w

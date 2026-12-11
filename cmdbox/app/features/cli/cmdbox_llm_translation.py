@@ -74,6 +74,9 @@ class LLMTranslation(cmdbox_llm_chat.LLMChat):
                 dict(opt="groups", type=Options.T_STR, default=None, required=False, multi=True, hide=True, choice=None, web="mask",
                      description_ja="このユーザーグループで翻訳を行うように指定します。",
                      description_en="Specify user groups used to authorize translation operations."),
+                dict(opt="loadcache", type=Options.T_BOOL, default=False, required=False, multi=False, hide=False, choice=[True, False],
+                    description_ja="キャッシュが無かった場合にすべてのキャッシュを読み込むかどうかを指定します。",
+                    description_en="Specify if all caches should be loaded when there is no cache."),
             ]
         )
 
@@ -93,11 +96,16 @@ class LLMTranslation(cmdbox_llm_chat.LLMChat):
             msg = dict(success=dict(data=result))
             return self.RESP_SUCCESS, msg, None
 
+        # キャッシュが存在しない場合は、すべてのキャッシュを読み込む
+        if not lang_cache:
+            args.loadcache = True
+
         payload = dict(
             llmname=args.llmname,
             words=words,
             target_lang=args.target_lang,
             nosave=args.nosave,
+            loadcache=args.loadcache,
             groups=args.groups if hasattr(args, 'groups') else None,
         )
         payload_b64 = convert.str2b64str(common.to_str(payload))
@@ -136,6 +144,7 @@ class LLMTranslation(cmdbox_llm_chat.LLMChat):
             words = payload.get('words', [])
             target_lang = payload.get('target_lang', 'en_US')
             nosave = payload.get('nosave', False)
+            loadcache = payload.get('loadcache', False)
             groups = payload.get('groups', None)
             if llmname:
                 data = [dict(name=llmname, priority=0, type='chat')]
@@ -149,7 +158,7 @@ class LLMTranslation(cmdbox_llm_chat.LLMChat):
                 if llm.get('type', None) != 'chat': continue
                 name = llm.get('name')
                 try:
-                    st, result = self.translate(data_dir, logger, name, words, target_lang, nosave=nosave)
+                    st, result = self.translate(data_dir, logger, name, words, target_lang, nosave=nosave, loadcache=loadcache)
                     if st == self.RESP_SUCCESS:
                         redis_cli.rpush(reskey, result)
                         return st
@@ -209,7 +218,7 @@ class LLMTranslation(cmdbox_llm_chat.LLMChat):
             pass
 
     def translate(self, data_dir: Path, logger: logging.Logger, llmname: str,
-                  words: List[str], target_lang: str, nosave: bool = False) -> Tuple[int, Dict[str, Any]]:
+                  words: List[str], target_lang: str, nosave: bool = False, loadcache: bool = False) -> Tuple[int, Dict[str, Any]]:
         """
         単語リストを翻訳します。キャッシュに存在する単語はLLMを呼ばずに返します。
 
@@ -220,6 +229,7 @@ class LLMTranslation(cmdbox_llm_chat.LLMChat):
             words (List[str]): 翻訳する単語のリスト
             target_lang (str): 翻訳先の言語コード
             nosave (bool): 翻訳結果を保存しない場合はTrue
+            loadcache (bool): すべてのキャッシュを含んで返す場合はTrue
         Returns:
             Tuple[int, Dict[str, Any]]: (ステータスコード, {success: {単語: 翻訳}} の辞書)
         """
@@ -275,7 +285,11 @@ class LLMTranslation(cmdbox_llm_chat.LLMChat):
                 logger.warning(f"Failed to parse LLM translation response: {e}: {content}", exc_info=True)
                 # キャッシュ保存は失敗しても既キャッシュ分は返す
 
-        result = {w: lang_cache.get(w, w) for w in words}
+        if loadcache:
+            # すべてのキャッシュを含めて返す
+            result = lang_cache
+        else:
+            result = {w: lang_cache.get(w, w) for w in words}
         return self.RESP_SUCCESS, dict(success=dict(data=result, token_usage=token_usage))
 
     def svrun_credit(self, data_dir, logger, opt, msg):

@@ -17,6 +17,10 @@ import time
 import traceback
 
 class Agent(cmdbox_web_exec_cmd.ExecCmd):
+    def __init__(self, appcls, ver, language:str):
+        super().__init__(appcls=appcls, ver=ver, language=language)
+        self.llm_translation = options.Options.getInstance(appcls, ver).get_cmd_feature("llm", "translation") 
+    
     def route(self, web:Web, app:FastAPI) -> None:
         """
         webモードのルーティングを設定します
@@ -128,13 +132,12 @@ class Agent(cmdbox_web_exec_cmd.ExecCmd):
         async def _chat(session:Dict[str, Any], runner_name:str, session_id:str, sock, res:Response, receive_text=None, skip_startmsg=False):
             if web.logger.level == logging.DEBUG:
                 web.logger.debug(f"agent_chat: connected")
-            llm_translation = cmdbox_llm_translation.LLMTranslation(self.appcls, self.ver)
             # ユーザー情報を取得する
             user_name, groups, mcpserver_apikey, a2asv_apikey, language = self.get_user_info(web, session)
             if not skip_startmsg:
                 startmsg = self.get_startmsg(web, user_name, groups, mcpserver_apikey, a2asv_apikey)
                 if startmsg:
-                    st, ret, _ = await llm_translation.apprun(web.logger, argparse.Namespace(
+                    st, ret, _ = await self.llm_translation.apprun(web.logger, argparse.Namespace(
                         host=web.redis_host, port=web.redis_port, password=web.redis_password, svname=web.svname,
                         target_lang=language, words=[startmsg], cache_clear=False), 0, [])
                     startmsg = ret.get('success', {}).get('data', {}).get(startmsg, startmsg)

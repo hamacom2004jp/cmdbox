@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cmdbox.app.features.cli.cmdbox_llm_proxy_start &mdash; cmdbox 2026/12/08 documentation</title>
+  <title>cmdbox.app.features.cli.cmdbox_llm_proxy_start &mdash; cmdbox 2026/12/12 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../../../_static/custom.css?v=3fafac33" />
@@ -13,7 +13,7 @@
   
       <script src="../../../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../../../_static/documentation_options.js?v=dfc66a6a"></script>
+      <script src="../../../../../_static/documentation_options.js?v=0b1a8752"></script>
       <script src="../../../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../../_static/js/theme.js"></script>
@@ -203,7 +203,7 @@
                 <span class="nb">dict</span><span class="p">(</span><span class="n">opt</span><span class="o">=</span><span class="s2">"litellm_loglevel"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Options</span><span class="o">.</span><span class="n">T_STR</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">"INFO"</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">multi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">hide</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">choice</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                      <span class="n">description_ja</span><span class="o">=</span><span class="s2">"LiteLLM のログレベルを指定します。"</span><span class="p">,</span>
                      <span class="n">description_en</span><span class="o">=</span><span class="s2">"Specify the log level for LiteLLM."</span><span class="p">),</span>
-                <span class="nb">dict</span><span class="p">(</span><span class="n">opt</span><span class="o">=</span><span class="s2">"num_retries"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Options</span><span class="o">.</span><span class="n">T_INT</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">multi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">hide</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">choice</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+                <span class="nb">dict</span><span class="p">(</span><span class="n">opt</span><span class="o">=</span><span class="s2">"num_retries"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Options</span><span class="o">.</span><span class="n">T_INT</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">multi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">hide</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">choice</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                      <span class="n">description_ja</span><span class="o">=</span><span class="s2">"LiteLLM Router の再試行回数を指定します。"</span><span class="p">,</span>
                      <span class="n">description_en</span><span class="o">=</span><span class="s2">"Specify retry count for LiteLLM Router."</span><span class="p">),</span>
                 <span class="nb">dict</span><span class="p">(</span><span class="n">opt</span><span class="o">=</span><span class="s2">"request_timeout"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Options</span><span class="o">.</span><span class="n">T_INT</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">90</span><span class="p">,</span> <span class="n">required</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">multi</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">hide</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">choice</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -459,6 +459,7 @@
             <span class="k">if</span> <span class="n">llmapikey</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"llmapikey is required for openai. llm=</span><span class="si">{</span><span class="n">llm_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'api_key'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmapikey</span>
+            <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'max_retries'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
             <span class="k">if</span> <span class="n">llmendpoint</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'api_base'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmendpoint</span>
         <span class="k">elif</span> <span class="n">llmprov</span> <span class="o">==</span> <span class="s1">'azureopenai'</span><span class="p">:</span>
@@ -476,6 +477,7 @@
             <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'api_key'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmapikey</span>
             <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'api_base'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmendpoint</span>
             <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'api_version'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmapiversion</span>
+            <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'max_retries'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
             <span class="n">model_info</span><span class="p">[</span><span class="s1">'base_model'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmmodel</span>
         <span class="k">elif</span> <span class="n">llmprov</span> <span class="o">==</span> <span class="s1">'ollama'</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">llmendpoint</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -484,6 +486,7 @@
                 <span class="n">llmmodel</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"ollama/</span><span class="si">{</span><span class="n">llmmodel</span><span class="si">}</span><span class="s2">"</span>
             <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'model'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmmodel</span>
             <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'api_base'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmendpoint</span>
+            <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'max_retries'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
             <span class="k">if</span> <span class="n">llmtemperature</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'temperature'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmtemperature</span>
         <span class="k">elif</span> <span class="n">llmprov</span> <span class="o">==</span> <span class="s1">'vertexai'</span><span class="p">:</span>
@@ -492,6 +495,7 @@
             <span class="k">if</span> <span class="n">llmsvaccountfile_data</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"llmsvaccountfile_data is required for vertexai. llm=</span><span class="si">{</span><span class="n">llm_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'vertex_location'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmlocation</span>
+            <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'max_retries'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
             <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'vertex_credentials'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmsvaccountfile_data</span>
             <span class="k">if</span> <span class="n">llmseed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'seed'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmseed</span>
@@ -508,6 +512,7 @@
                 <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'temperature'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmtemperature</span>
             <span class="k">if</span> <span class="n">llmseed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'seed'</span><span class="p">]</span> <span class="o">=</span> <span class="n">llmseed</span>
+            <span class="n">litellm_params</span><span class="p">[</span><span class="s1">'max_retries'</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported llm provider: </span><span class="si">{</span><span class="n">llmprov</span><span class="si">}</span><span class="s2">. llm=</span><span class="si">{</span><span class="n">llm_name</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">model_name</span><span class="o">=</span><span class="n">llm_name</span><span class="p">,</span> <span class="n">litellm_params</span><span class="o">=</span><span class="n">litellm_params</span><span class="p">,</span> <span class="n">model_info</span><span class="o">=</span><span class="n">model_info</span><span class="p">)</span>

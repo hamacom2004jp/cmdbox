@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Command Reference ( gui mode ) &mdash; cmdbox 2026/12/08 documentation</title>
+  <title>Command Reference ( gui mode ) &mdash; cmdbox 2026/12/12 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3fafac33" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=dfc66a6a"></script>
+      <script src="../_static/documentation_options.js?v=0b1a8752"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -65,6 +65,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="cmd_limiter.html">Limiter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cmd_llm.html">LLM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cmd_notice.html">Notice</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cmd_keystore.html">Keystore</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cmd_mcpsv.html">MCPServer</a></li>
 <li class="toctree-l2"><a class="reference internal" href="cmd_rag.html">RAG</a></li>
@@ -373,7 +374,15 @@
 <td></td>
 <td><p>Specify <cite>users.html</cite>. If omitted, the cmdbox built-in HTML file is used.</p></td>
 </tr>
-<tr class="row-odd"><td><p>--agent_html &lt;agent_html&gt;</p></td>
+<tr class="row-odd"><td><p>--notice_html &lt;notice_html&gt;</p></td>
+<td><p>file</p></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><p>Specify <cite>notice.html</cite>. If omitted, the cmdbox built-in HTML file is used.</p></td>
+</tr>
+<tr class="row-even"><td><p>--agent_html &lt;agent_html&gt;</p></td>
 <td><p>file</p></td>
 <td></td>
 <td></td>
@@ -381,7 +390,7 @@
 <td></td>
 <td><p>Specify <cite>agent.html</cite>. If omitted, the cmdbox built-in HTML file is used.</p></td>
 </tr>
-<tr class="row-even"><td><p>--audit_html &lt;audit_html&gt;</p></td>
+<tr class="row-odd"><td><p>--audit_html &lt;audit_html&gt;</p></td>
 <td><p>file</p></td>
 <td></td>
 <td></td>
@@ -389,7 +398,7 @@
 <td></td>
 <td><p>Specify <cite>audit.html</cite>. If omitted, the cmdbox built-in HTML file is used.</p></td>
 </tr>
-<tr class="row-odd"><td><p>--assets &lt;assets&gt;</p></td>
+<tr class="row-even"><td><p>--assets &lt;assets&gt;</p></td>
 <td><p>file</p></td>
 <td><p>multi</p></td>
 <td></td>
@@ -397,7 +406,7 @@
 <td></td>
 <td><p>Specify the asset file required when using html files.</p></td>
 </tr>
-<tr class="row-even"><td><p>--limiter_html &lt;limiter_html&gt;</p></td>
+<tr class="row-odd"><td><p>--limiter_html &lt;limiter_html&gt;</p></td>
 <td><p>file</p></td>
 <td></td>
 <td></td>
@@ -405,7 +414,7 @@
 <td></td>
 <td><p>Specify <cite>limiter.html</cite>. If omitted, the cmdbox built-in HTML file is used.</p></td>
 </tr>
-<tr class="row-odd"><td><p>--status_html &lt;status_html&gt;</p></td>
+<tr class="row-even"><td><p>--status_html &lt;status_html&gt;</p></td>
 <td><p>file</p></td>
 <td></td>
 <td></td>
@@ -413,7 +422,7 @@
 <td></td>
 <td><p>Specify <cite>status.html</cite>. If omitted, the cmdbox built-in HTML file is used.</p></td>
 </tr>
-<tr class="row-even"><td><p>--signin_html &lt;signin_html&gt;</p></td>
+<tr class="row-odd"><td><p>--signin_html &lt;signin_html&gt;</p></td>
 <td><p>file</p></td>
 <td></td>
 <td></td>
@@ -421,7 +430,7 @@
 <td></td>
 <td><p>Specify <cite>signin.html</cite>. If omitted, the cmdbox built-in HTML file is used.</p></td>
 </tr>
-<tr class="row-odd"><td><p>--x_content_type_options &lt;x_content_type_options&gt;</p></td>
+<tr class="row-even"><td><p>--x_content_type_options &lt;x_content_type_options&gt;</p></td>
 <td><p>bool</p></td>
 <td></td>
 <td></td>
@@ -429,7 +438,7 @@
 <td></td>
 <td><p>Specifies whether to enable the X-Content-Type-Options header. If enabled, the browser will prevent execution using content types other than those included in the response.</p></td>
 </tr>
-<tr class="row-even"><td><p>--x_frame_options &lt;x_frame_options&gt;</p></td>
+<tr class="row-odd"><td><p>--x_frame_options &lt;x_frame_options&gt;</p></td>
 <td><p>bool</p></td>
 <td></td>
 <td></td>
@@ -437,7 +446,7 @@
 <td></td>
 <td><p>Specifies whether to enable the X-Frame-Options header. If enabled, the browser will restrict the display of this page within frames to the same domain.</p></td>
 </tr>
-<tr class="row-odd"><td><p>--strict_transport_security &lt;strict_transport_security&gt;</p></td>
+<tr class="row-even"><td><p>--strict_transport_security &lt;strict_transport_security&gt;</p></td>
 <td><p>bool</p></td>
 <td></td>
 <td></td>
@@ -445,7 +454,7 @@
 <td></td>
 <td><p>Specifies whether to enable the Strict-Transport-Security header. If enabled, it instructs browsers to always use HTTPS when communicating with this site.</p></td>
 </tr>
-<tr class="row-even"><td><p>--cache_control_max_age &lt;cache_control_max_age&gt;</p></td>
+<tr class="row-odd"><td><p>--cache_control_max_age &lt;cache_control_max_age&gt;</p></td>
 <td><p>int</p></td>
 <td></td>
 <td></td>

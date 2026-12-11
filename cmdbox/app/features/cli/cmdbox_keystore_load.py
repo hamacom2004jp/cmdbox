@@ -89,8 +89,8 @@ class KeystoreLoad(feature.OneshotResultEdgeFeature, validator.Validator):
             ca_cert: Union[str, None] = pydantic.Field(default=None, description="CA証明書ファイル")
             key_period_start: Union[str, None] = pydantic.Field(default=None, description="使用開始日時")
             key_period_end: Union[str, None] = pydantic.Field(default=None, description="使用終了日時")
-            groups: Union[List[str], None] = pydantic.Field(default=None, description="利用可能グループ")
-            owner: Union[List[str], None] = pydantic.Field(default=None, description="所有者")
+            key_groups: Union[List[str], None] = pydantic.Field(default=None, description="利用可能グループ")
+            key_owner: Union[List[str], None] = pydantic.Field(default=None, description="所有者")
             claims: Union[Dict[str, Any], None] = pydantic.Field(default=None, description="要求クレーム")
             description: Union[str, None] = pydantic.Field(default=None, description="説明")
             created_at: Union[str, None] = pydantic.Field(default=None, description="作成日時")
@@ -140,7 +140,7 @@ def check_key(cfg: Dict[str, Any], key_name:str, key_provider:str,
         raise ValueError(f"Key name mismatch. expected='{key_name}'")
     if cfg.get('key_provider') != key_provider:
         raise ValueError(f"Key provider mismatch. expected='{key_provider}'")
-    if signin_user not in cfg.get('owner') and not any(group in cfg.get('groups', []) for group in signin_groups):
+    if signin_user not in cfg.get('key_owner') and not any(group in cfg.get('key_groups', []) for group in signin_groups):
         raise ValueError(f"Signin groups mismatch. expected='{signin_groups}'")
     if val_type not in cfg:
         raise ValueError(f"val_type {val_type} not found in key configuration.")

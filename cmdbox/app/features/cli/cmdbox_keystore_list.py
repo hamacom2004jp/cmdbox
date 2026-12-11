@@ -73,7 +73,8 @@ class KeystoreList(feature.OneshotResultEdgeFeature, validator.Validator):
             key_period_start: Union[str, None] = pydantic.Field(default=None, description="使用開始日時")
             key_period_end: Union[str, None] = pydantic.Field(default=None, description="使用終了日時")
             allow_groups: List[str] = pydantic.Field(default_factory=list, description="所属グループ")
-            owner: List[str] = pydantic.Field(default_factory=list, description="所有者")
+            key_groups: Union[List[str], None] = pydantic.Field(default=None, description="利用可能グループ")
+            key_owner: List[str] = pydantic.Field(default_factory=list, description="所有者")
             description: Union[str, None] = pydantic.Field(default=None, description="説明")
             created_at: Union[str, None] = pydantic.Field(default=None, description="作成日時")
         class Data(resdata.Data):
@@ -105,8 +106,8 @@ class KeystoreList(feature.OneshotResultEdgeFeature, validator.Validator):
                             key_usage=cfg.get('key_usage') if isinstance(cfg.get('key_usage'), list) else [],
                             key_period_start=cfg.get('key_period_start'),
                             key_period_end=cfg.get('key_period_end'),
-                            allow_groups=cfg.get('allow_groups') if isinstance(cfg.get('allow_groups'), list) else [],
-                            owner=cfg.get('owner') if isinstance(cfg.get('owner'), list) else [],
+                            key_groups=cfg.get('key_groups') if isinstance(cfg.get('key_groups'), list) else [],
+                            key_owner=cfg.get('key_owner') if isinstance(cfg.get('key_owner'), list) else [],
                             description=cfg.get('description'),
                             created_at=cfg.get('created_at')
                         ))

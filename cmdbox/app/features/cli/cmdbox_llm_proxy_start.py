@@ -111,7 +111,7 @@ class LlmProxyStart(feature.UnsupportEdgeFeature, validator.Validator):
                 dict(opt="litellm_loglevel", type=Options.T_STR, default="INFO", required=False, multi=False, hide=False, choice=None,
                      description_ja="LiteLLM のログレベルを指定します。",
                      description_en="Specify the log level for LiteLLM."),
-                dict(opt="num_retries", type=Options.T_INT, default=2, required=False, multi=False, hide=False, choice=None,
+                dict(opt="num_retries", type=Options.T_INT, default=1, required=False, multi=False, hide=False, choice=None,
                      description_ja="LiteLLM Router の再試行回数を指定します。",
                      description_en="Specify retry count for LiteLLM Router."),
                 dict(opt="request_timeout", type=Options.T_INT, default=90, required=False, multi=False, hide=False, choice=None,
@@ -363,6 +363,7 @@ class LlmProxyStart(feature.UnsupportEdgeFeature, validator.Validator):
             if llmapikey is None:
                 raise ValueError(f"llmapikey is required for openai. llm={llm_name}")
             litellm_params['api_key'] = llmapikey
+            litellm_params['max_retries'] = 0
             if llmendpoint is not None:
                 litellm_params['api_base'] = llmendpoint
         elif llmprov == 'azureopenai':
@@ -380,6 +381,7 @@ class LlmProxyStart(feature.UnsupportEdgeFeature, validator.Validator):
             litellm_params['api_key'] = llmapikey
             litellm_params['api_base'] = llmendpoint
             litellm_params['api_version'] = llmapiversion
+            litellm_params['max_retries'] = 0
             model_info['base_model'] = llmmodel
         elif llmprov == 'ollama':
             if llmendpoint is None:
@@ -388,6 +390,7 @@ class LlmProxyStart(feature.UnsupportEdgeFeature, validator.Validator):
                 llmmodel = f"ollama/{llmmodel}"
             litellm_params['model'] = llmmodel
             litellm_params['api_base'] = llmendpoint
+            litellm_params['max_retries'] = 0
             if llmtemperature is not None:
                 litellm_params['temperature'] = llmtemperature
         elif llmprov == 'vertexai':
@@ -396,6 +399,7 @@ class LlmProxyStart(feature.UnsupportEdgeFeature, validator.Validator):
             if llmsvaccountfile_data is None:
                 raise ValueError(f"llmsvaccountfile_data is required for vertexai. llm={llm_name}")
             litellm_params['vertex_location'] = llmlocation
+            litellm_params['max_retries'] = 0
             litellm_params['vertex_credentials'] = llmsvaccountfile_data
             if llmseed is not None:
                 litellm_params['seed'] = llmseed
@@ -412,6 +416,7 @@ class LlmProxyStart(feature.UnsupportEdgeFeature, validator.Validator):
                 litellm_params['temperature'] = llmtemperature
             if llmseed is not None:
                 litellm_params['seed'] = llmseed
+            litellm_params['max_retries'] = 0
         else:
             raise ValueError(f"Unsupported llm provider: {llmprov}. llm={llm_name}")
         return dict(model_name=llm_name, litellm_params=litellm_params, model_info=model_info)

@@ -12,6 +12,7 @@ cmdbox.change_dark_mode = (dark_mode) => {
 };
 cmdbox.change_color_mode = async (color_mode=undefined, nosignin=false) => {
     const html = $('html');
+    $('body').removeClass('noflash');
     const select_elem = $('.change_color_mode');
     select_elem.off('change').on('change', (event) => {
         cmdbox.change_color_mode($(event.target).val());

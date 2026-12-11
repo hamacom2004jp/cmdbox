@@ -131,7 +131,7 @@ class Web:
                  client_only:bool=False, doc_root:Path=None, gui_html:str=None,
                  filer_html:str=None, result_html:str=None, users_html:str=None, agent_html:str=None,
                  audit_html:str=None, assets:List[str]=None, limiter_html:str=None, status_html:str=None,
-                 signin_html:str=None, signin_file:str=None, gui_mode:bool=False,
+                 signin_html:str=None, notice_html:str=None, signin_file:str=None, gui_mode:bool=False,
                  cache_clear:bool=False, cache_timeout:int=60,
                  web_features_packages:List[str]=None, web_features_prefix:List[str]=[]):
         """
@@ -163,6 +163,7 @@ class Web:
             limiter_html (str, optional): リミッターのHTMLファイル. Defaults to None.
             status_html (str, optional): ステータスのHTMLファイル. Defaults to None.
             signin_html (str, optional): ログイン画面のHTMLファイル. Defaults to None.
+            notice_html (str, optional): お知らせのHTMLファイル. Defaults to None.
             signin_file (str, optional): ログイン情報のファイル. Defaults to args.signin_file.
             gui_mode (bool, optional): GUIモードかどうか. Defaults to False.
             cache_clear (bool, optional): キャッシュをクリアするかどうか. Defaults to False.
@@ -216,6 +217,7 @@ class Web:
         self.limiter_html = Path(limiter_html) if limiter_html is not None else Path(__file__).parent.parent / 'web' / 'limiter.html'
         self.status_html = Path(status_html) if status_html is not None else Path(__file__).parent.parent / 'web' / 'status.html'
         self.signin_html = Path(signin_html) if signin_html is not None else Path(__file__).parent.parent / 'web' / 'signin.html'
+        self.notice_html = Path(notice_html) if notice_html is not None else Path(__file__).parent.parent / 'web' / 'notice.html'
         self.signin_file = Path(signin_file) if signin_file is not None else None
         self.gui_html_data = None
         self.filer_html_data = None
@@ -227,6 +229,7 @@ class Web:
         self.status_html_data = None
         self.agent_html_data = None
         self.signin_html_data = None
+        self.notice_html_data = None
         self.cache_clear = cache_clear
         self.cache_timeout = cache_timeout
         self.gui_mode = gui_mode
@@ -274,6 +277,7 @@ class Web:
             self.logger.debug(f"web init parameter: limiter_html={self.limiter_html} -> {self.limiter_html.absolute() if self.limiter_html is not None else None}")
             self.logger.debug(f"web init parameter: status_html={self.status_html} -> {self.status_html.absolute() if self.status_html is not None else None}")
             self.logger.debug(f"web init parameter: signin_html={self.signin_html} -> {self.signin_html.absolute() if self.signin_html is not None else None}")
+            self.logger.debug(f"web init parameter: notice_html={self.notice_html} -> {self.notice_html.absolute() if self.notice_html is not None else None}")
             self.logger.debug(f"web init parameter: signin_file={self.signin_file} -> {self.signin_file.absolute() if self.signin_file is not None else None}")
             self.logger.debug(f"web init parameter: gui_mode={self.gui_mode}")
             self.logger.debug(f"web init parameter: web_features_packages={self.web_features_packages}")

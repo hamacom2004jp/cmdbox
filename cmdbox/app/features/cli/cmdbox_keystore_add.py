@@ -107,10 +107,17 @@ class KeystoreAdd(feature.OneshotResultEdgeFeature, validator.Validator):
                 dict(opt="key_period_end", type=Options.T_DATETIME, default=None, required=False, multi=False, hide=False, choice=None,
                      description_ja="キーが使用不可になる日時。省略時は期限なし。",
                      description_en="Datetime when the key expires. If omitted, no expiration."),
-                dict(opt="groups", type=Options.T_STR, default=None, required=False, multi=True, hide=False, choice=None,
+                dict(opt="key_groups", type=Options.T_MLIST, default=None, required=False, multi=False, hide=False, choice=[],
+                     callcmd="async () => {await cmdbox.callcmd('web','group_list',{},(res)=>{"
+                              + "const val = $(\"[name='key_groups']\").val();"
+                              + "$(\"[name='key_groups']\").empty().append('<option></option>');"
+                              + "res['data'].map(elm=>{$(\"[name='key_groups']\").append('<option value=\"'+elm[\"name\"]+'\">'+elm[\"name\"]+'</option>');});"
+                              + "$(\"[name='key_groups']\").val(val);"
+                              + "},$(\"[name='title']\").val(),'key_groups');"
+                              + "}",
                      description_ja="キーが利用可能なグループ。複数指定可能。",
                      description_en="Groups that can use this key. Multiple values allowed."),
-                dict(opt="owner", type=Options.T_STR, default=None, required=False, multi=True, hide=False, choice=None,
+                dict(opt="key_owner", type=Options.T_STR, default=None, required=False, multi=True, hide=False, choice=None,
                      description_ja="キーの所有者となるユーザー名。複数指定可能。",
                      description_en="Owner user names of this key. Multiple values allowed."),
                 dict(opt="claims", type=Options.T_DICT, default=None, required=False, multi=True, hide=False, choice=None,
@@ -187,10 +194,10 @@ class KeystoreAdd(feature.OneshotResultEdgeFeature, validator.Validator):
             args.key_value = jwt.encode(claims, w.signin.gen_jwt_privatekey, algorithm=w.signin.gen_jwt_algorithm)
 
         key_usage = [v for v in args.key_usage if v] if isinstance(args.key_usage, list) else args.key_usage
-        groups = [v for v in args.groups if v] if hasattr(args, 'groups') and isinstance(args.groups, list) else args.groups if hasattr(args, 'groups') else None
-        owner = [v for v in args.owner if v] if hasattr(args, 'owner') and isinstance(args.owner, list) and args.owner else []
-        if hasattr(args, 'signin_user') and args.signin_user and args.signin_user not in owner:
-            owner.append(args.signin_user)
+        key_groups = [v for v in args.key_groups if v] if hasattr(args, 'key_groups') and isinstance(args.key_groups, list) else args.key_groups if hasattr(args, 'key_groups') else None
+        key_owner = [v for v in args.key_owner if v] if hasattr(args, 'key_owner') and isinstance(args.key_owner, list) and args.key_owner else []
+        if hasattr(args, 'signin_user') and args.signin_user and args.signin_user not in key_owner:
+            key_owner.append(args.signin_user)
         if not hasattr(args, 'claims') or not isinstance(args.claims, dict):
             args.claims = {}
         payload = dict(
@@ -206,8 +213,8 @@ class KeystoreAdd(feature.OneshotResultEdgeFeature, validator.Validator):
             ca_cert=args.ca_cert,
             key_period_start=str(args.key_period_start) if hasattr(args, 'key_period_start') and args.key_period_start is not None else None,
             key_period_end=str(args.key_period_end) if hasattr(args, 'key_period_end') and args.key_period_end is not None else None,
-            groups=groups,
-            owner=owner,
+            key_groups=key_groups,
+            key_owner=key_owner,
             claims=args.claims,
             description=args.description if hasattr(args, 'description') else None
         )
@@ -262,8 +269,8 @@ class KeystoreAdd(feature.OneshotResultEdgeFeature, validator.Validator):
                 ca_cert=payload.get('ca_cert'),
                 key_period_start=payload.get('key_period_start'),
                 key_period_end=payload.get('key_period_end'),
-                groups=payload.get('groups') if payload.get('groups') else [],
-                owner=payload.get('owner') if payload.get('owner') else [],
+                key_groups=payload.get('key_groups') if payload.get('key_groups') else [],
+                key_owner=payload.get('key_owner') if payload.get('key_owner') else [],
                 claims=payload.get('claims') if payload.get('claims') else {},
                 description=payload.get('description') if payload.get('description') else None,
                 created_at=datetime.utcnow().isoformat() + 'Z'

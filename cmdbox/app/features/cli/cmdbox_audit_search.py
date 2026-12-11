@@ -175,6 +175,18 @@ class AuditSearch(audit_base.AuditBase, validator.Validator):
             pg_password=getattr(args, 'pg_password', None),
             pg_dbname=getattr(args, 'pg_dbname', None)
         )
+        # select項目にTBL_COLS以外の項目が入っているとエラーにする
+        for col in payload['select']:
+            if col not in self.TBL_COLS:
+                return self.RESP_WARN, dict(warn=f"Invalid column in select: {col}"), None
+        # groupby項目にTBL_COLS以外の項目が入っているとエラーにする
+        for col in payload.get('groupby', []):
+            if col not in self.TBL_COLS:
+                return self.RESP_WARN, dict(warn=f"Invalid column in groupby: {col}"), None
+        # sort項目にTBL_COLS以外の項目が入っているとエラーにする
+        for col in payload.get('sort', []):
+            if col not in self.TBL_COLS:
+                return self.RESP_WARN, dict(warn=f"Invalid column in sort: {col}"), None
         payload_b64 = convert.str2b64str(common.to_str(payload))
         cl = client.Client(logger, redis_host=args.host, redis_port=args.port, redis_password=args.password, svname=args.svname)
         ret = await cl.redis_cli.asend_cmd(self.get_svcmd(), [payload_b64],
