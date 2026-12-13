@@ -200,9 +200,8 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
 
         cl = client.Client(logger, redis_host=host, redis_port=port, redis_password=password, svname=svname)
         try:
-            # asend_cmd_sseにするとWebSocket側が切断されるため、send_cmd_sseを使用する
-            for res in cl.redis_cli.send_cmd_sse(self.get_svcmd(), [payload_b64],
-                                                 retry_count=retry_count, retry_interval=retry_interval, timeout=timeout, nowait=False):
+            async for res in cl.redis_cli.asend_cmd_sse(self.get_svcmd(), [payload_b64],
+                                                  retry_count=retry_count, retry_interval=retry_interval, timeout=timeout, nowait=False):
                 cls = self.output_schema()
                 try:
                     cls.model_validate(res)  # 結果のスキーマ検証

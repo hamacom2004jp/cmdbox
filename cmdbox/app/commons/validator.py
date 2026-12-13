@@ -202,6 +202,7 @@ class Validator(feature.Feature):
         options.Options.T_PASSWD: [str],
         options.Options.T_STR: [str],
         options.Options.T_TEXT: [str],
+        options.Options.T_RTEXT: [str],
     }
     validator_type_castfunc = {
         options.Options.T_BOOL: lambda v: v in [True, 'true', 'True'],
@@ -215,6 +216,7 @@ class Validator(feature.Feature):
         options.Options.T_PASSWD: lambda v: v,
         options.Options.T_STR: lambda v: str(v),
         options.Options.T_TEXT: lambda v: str(v),
+        options.Options.T_RTEXT: lambda v: str(v),
     }
 
     def valid(self, logger:logging.Logger, args:argparse.Namespace, tm:float, pf:List[Dict[str, float]]=[]) -> Tuple[int, Dict[str, Any], Any]:

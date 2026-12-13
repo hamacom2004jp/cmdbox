@@ -98,6 +98,9 @@ class McpsvStart(feature.UnsupportEdgeFeature, validator.Validator):
                 dict(opt="gunicorn_timeout", type=Options.T_INT, default=900, required=False, multi=False, hide=True, choice=None,
                      description_ja="gunicornワーカーのタイムアウトの時間を秒で指定します。",
                      description_en="Specify the timeout duration of the gunicorn worker in seconds."),
+                dict(opt="tool_cache_timeout", type=Options.T_INT, default=600, required=False, multi=False, hide=True, choice=None,
+                     description_ja="ツールキャッシュの有効期限の時間を秒で指定します。",
+                     description_en="Specify the timeout duration of the tool cache in seconds."),
             ]
         )
 

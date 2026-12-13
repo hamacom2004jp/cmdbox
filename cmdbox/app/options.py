@@ -24,6 +24,7 @@ class Options:
     T_DATETIME = 'datetime'
     T_DICT = 'dict'
     T_TEXT = 'text'
+    T_RTEXT = 'rtext'
     T_FILE = 'file'
     T_DIR = 'dir'
     T_PASSWD = 'passwd'

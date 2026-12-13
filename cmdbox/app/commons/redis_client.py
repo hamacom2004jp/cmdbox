@@ -73,7 +73,7 @@ class RedisClient(object):
     def pipeline(self, transaction:bool=True, shard_hint=None):
         return self.redis_cli.pipeline(transaction=transaction, shard_hint=shard_hint)
 
-    def blpop(self, name:str, timeout:int=1):
+    def blpop(self, name:str, timeout:float=1.0):
         return self.redis_cli.blpop(name, timeout=timeout)
 
     def lpop(self, name:str):
@@ -354,7 +354,7 @@ class RedisClient(object):
                     if time.monotonic() - stime > timeout:
                         raise Exception(f"Response timed out.")
 
-                    res = await asyncio.to_thread(self.redis_cli.lpop, reskey)
+                    res = await asyncio.to_thread(self.redis_cli.blpop, reskey, 0.1)
                     if res is None or len(res) <= 0:
                         await asyncio.sleep(0.001)
                         continue
@@ -395,6 +395,8 @@ class RedisClient(object):
         Returns:
             dict: 解析された応答
         """
+        if type(res_msg) is tuple:
+            res_msg = res_msg[1]
         reskbyte = len(res_msg) / 1024
         msg = res_msg.decode('utf-8')
         res_json = json.loads(msg)

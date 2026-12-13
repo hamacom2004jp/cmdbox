@@ -34,6 +34,7 @@ mcpsv ( start ) : ``cmdbox -m mcpsv -c start <Option>``
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
     "--gunicorn_workers <gunicorn_workers>","int","","","6","","Specifies the number of gunicorn workers, valid only in Linux environment. If -1 or unspecified, the number of CPUs is used."
     "--gunicorn_timeout <gunicorn_timeout>","int","","","900","","Specify the timeout duration of the gunicorn worker in seconds."
+    "--tool_cache_timeout <tool_cache_timeout>","int","","","600","","Specify the timeout duration of the tool cache in seconds."
 
 **Output Schema**
 

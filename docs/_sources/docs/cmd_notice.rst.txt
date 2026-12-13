@@ -96,21 +96,11 @@ This command implements ``output_schema()`` returning ``Result`` model.
             "notice_type": "string",
             "notice_short": "string",
             "notice_content": "string",
-            "notice_attachments": [
-              "string"
-            ],
-            "notice_from": "string",
             "display_start": "string",
             "display_end": "string",
             "display_log": "string",
             "display_type": "string",
             "target_groups": [
-              "string"
-            ],
-            "target_users": [
-              "string"
-            ],
-            "source_groups": [
               "string"
             ],
             "saved_at": "string"
@@ -178,21 +168,11 @@ This command implements ``output_schema()`` returning ``Result`` model.
           "notice_type": "string",
           "notice_short": "string",
           "notice_content": "string",
-          "notice_attachments": [
-            "string"
-          ],
-          "notice_from": "string",
           "display_start": "string",
           "display_end": "string",
           "display_log": "string",
           "display_type": "string",
           "target_groups": [
-            "string"
-          ],
-          "target_users": [
-            "string"
-          ],
-          "source_groups": [
             "string"
           ],
           "saved_at": "string"
@@ -218,15 +198,11 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.data.notice_type","str | null","no","null","お知らせタイプ"
     "success.data.notice_short","str | null","no","null","お知らせ要約"
     "success.data.notice_content","str | null","no","null","お知らせ本文"
-    "success.data.notice_attachments","list[str] | null","no","null","添付ファイル"
-    "success.data.notice_from","str | null","no","null","発信者"
     "success.data.display_start","str | null","no","null","表示開始日時"
     "success.data.display_end","str | null","no","null","表示終了日時"
     "success.data.display_log","str | null","no","null","表示ログ記録方式"
     "success.data.display_type","str | null","no","null","表示タイプ"
     "success.data.target_groups","list[str] | null","no","null","対象グループ"
-    "success.data.target_users","list[str] | null","no","null","対象ユーザー"
-    "success.data.source_groups","list[str] | null","no","null","編集可能グループ"
     "success.data.saved_at","str | null","no","null","保存日時"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
     "warn.save_mode","str | null","no","null","保存モード"
@@ -453,15 +429,11 @@ notice ( save ) : ``cmdbox -m notice -c save <Option>``
     "--notice_type <notice_type>","str","","required","infomation","news | topic | maintenance | infomation | message","Specify the notice type. news: News, topic: Topic, maintenance: Maintenance, infomation: Information, message: Message"
     "--display_type <display_type>","str","","required","card","card | toast | modal","Specify the display type of the notice. card: Card display, toast: Toast display, modal: Modal display"
     "--display_log <display_log>","str","","required","no","no | view | confirm","Specify when to record display logs. no: Do not record, view: Record on view, confirm: Record on confirm"
-    "--notice_content <notice_content>","text","","required","","","Specify the notice body in Markdown format."
     "--notice_short <notice_short>","text","","","","","Specify the short summary of the notice. If omitted, it will be generated from the body."
+    "--notice_content <notice_content>","rtext","","required","","","Specify the notice body in Markdown format."
     "--display_start <display_start>","datetime","","","","","Specify the display start datetime of the notice. If omitted, it will be displayed immediately."
     "--display_end <display_end>","datetime","","","","","Specify the display end datetime of the notice. If omitted, it will be displayed indefinitely."
-    "--notice_from <notice_from>","str","","","","","Specify the sender of the notice."
-    "--notice_attachments <notice_attachments>","file","multi","","","","Specify attachment file paths for the notice."
     "--target_groups <target_groups>","mlist","","","","","Specify target groups for this notice."
-    "--target_users <target_users>","str","multi","","","","Specify target users for this notice."
-    "--source_groups <source_groups>","mlist","","","","","Specify source groups that can edit this notice."
     "--notice_id <notice_id>","str","","","","","Specify notice ID. If omitted, it will be generated automatically."
 
 **Output Schema**
@@ -485,21 +457,11 @@ This command implements ``output_schema()`` returning ``Result`` model.
           "notice_type": "string",
           "notice_short": "string",
           "notice_content": "string",
-          "notice_attachments": [
-            "string"
-          ],
-          "notice_from": "string",
           "display_start": "string",
           "display_end": "string",
           "display_log": "string",
           "display_type": "string",
           "target_groups": [
-            "string"
-          ],
-          "target_users": [
-            "string"
-          ],
-          "source_groups": [
             "string"
           ],
           "saved_at": "string"
@@ -526,15 +488,11 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.data.notice_type","str | null","no","null","お知らせタイプ"
     "success.data.notice_short","str | null","no","null","お知らせ要約"
     "success.data.notice_content","str | null","no","null","お知らせ本文"
-    "success.data.notice_attachments","list[str] | null","no","null","添付ファイル"
-    "success.data.notice_from","str | null","no","null","発信者"
     "success.data.display_start","str | null","no","null","表示開始日時"
     "success.data.display_end","str | null","no","null","表示終了日時"
     "success.data.display_log","str | null","no","null","表示ログ記録方式"
     "success.data.display_type","str | null","no","null","表示タイプ"
     "success.data.target_groups","list[str] | null","no","null","対象グループ"
-    "success.data.target_users","list[str] | null","no","null","対象ユーザー"
-    "success.data.source_groups","list[str] | null","no","null","編集可能グループ"
     "success.data.saved_at","str | null","no","null","保存日時"
     "success.msg","str | null","no","null","処理結果メッセージ"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"

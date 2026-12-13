@@ -39,9 +39,9 @@ notice_page.exec = async (opt) => {
 notice_page.get_notice_form_def = async () => {
     const opts = await cmdbox.get_cmd_choices('notice', 'save');
     const vform_names = [
-        'notice_id', 'notice_title', 'notice_type', 'notice_short', 'notice_content', 'notice_attachments',
-        'notice_from', 'display_start', 'display_end', 'display_log', 'display_type',
-        'target_groups', 'target_users', 'source_groups'
+        'notice_id', 'notice_title', 'notice_type', 'notice_short', 'notice_content',
+        'display_start', 'display_end', 'display_log', 'display_type',
+        'target_groups',
     ];
     return opts.filter((o) => vform_names.includes(o.opt));
 };
@@ -112,7 +112,7 @@ notice_page.ensure_multi_inputs = (form, key, values) => {
 notice_page.set_form_data = (form, data) => {
     if (!data) return;
     Object.keys(data).forEach((key) => {
-        if (key === 'notice_attachments' || key === 'target_groups' || key === 'target_users' || key === 'source_groups') {
+        if (key === 'notice_attachments' || key === 'target_groups') {
             notice_page.ensure_multi_inputs(form, key, data[key]);
             return;
         }
@@ -227,7 +227,7 @@ notice_page.render_notices = (rows) => {
     }
 
     const table = $('<table class="table table-bordered table-hover"></table>').appendTo(root);
-    const thead = $('<thead><tr><th style="width:40px;">-</th><th>notice_id</th><th>notice_title</th><th>notice_type</th><th>display_type</th><th>display_log</th><th>display_start</th><th>display_end</th><th>target_groups</th><th>target_users</th><th>source_groups</th><th>notice_short</th></tr></thead>');
+    const thead = $('<thead><tr><th style="width:40px;">-</th><th>notice_id</th><th>notice_title</th><th>notice_type</th><th>display_type</th><th>display_log</th><th>display_start</th><th>display_end</th><th>target_groups</th><th>notice_short</th></tr></thead>');
     table.append(thead);
     const tbody = $('<tbody></tbody>').appendTo(table);
 
@@ -246,8 +246,6 @@ notice_page.render_notices = (rows) => {
         $('<td></td>').text(row.display_start || '').appendTo(tr);
         $('<td></td>').text(row.display_end || '').appendTo(tr);
         $('<td></td>').text(Array.isArray(row.target_groups) ? row.target_groups.join(', ') : '').appendTo(tr);
-        $('<td></td>').text(Array.isArray(row.target_users) ? row.target_users.join(', ') : '').appendTo(tr);
-        $('<td></td>').text(Array.isArray(row.source_groups) ? row.source_groups.join(', ') : '').appendTo(tr);
         $('<td class="notice-content"></td>').text(row.notice_short || '').appendTo(tr);
     }
 };

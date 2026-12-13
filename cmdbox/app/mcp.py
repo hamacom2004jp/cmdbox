@@ -1,5 +1,5 @@
 from cmdbox.app import common, feature, web
-from cmdbox.app.commons import validator
+from cmdbox.app.commons import cache, validator
 from cmdbox.app.options import Options
 from cmdbox.app.auth import signin
 from fastapi import Response
@@ -84,11 +84,14 @@ class Mcp:
             logger (logging.Logger): ロガー
             args (argparse.Namespace): 引数
             extract_callable (bool): コール可能な関数を抽出するかどうか
+            mcp (FastMCP): MCPサーバーのインスタンス
 
         Returns:
             ToolList: ToolListのリスト
         """
-        tool_list = ToolListProvider(logger, self.data, tenant_id=args.tenant_id, mcp=mcp, appcls=self.appcls, ver=self.ver, language=self.language)
+        tool_list = ToolListProvider(logger, self.data, tenant_id=args.tenant_id, mcp=mcp,
+                                     appcls=self.appcls, ver=self.ver, language=self.language,
+                                     tool_cache_timeout=args.tool_cache_timeout)
         tool_list.extract_callable = extract_callable
         return tool_list
 
@@ -155,7 +158,8 @@ class Mcp:
 
 class ToolListProvider(Provider):
     def __init__(self, logger:logging.Logger, data:Path, tenant_id:str,
-                 *tools:List, mcp:FastMCP=None, appcls=None, ver=None, language:str=None):
+                 *tools:List, mcp:FastMCP=None, appcls=None, ver=None, language:str=None,
+                 tool_cache_timeout:int=600):
         """
         ツールリストを初期化します
 
@@ -168,6 +172,7 @@ class ToolListProvider(Provider):
             appcls ([type], optional): アプリケーションクラス. Defaults to None.
             ver ([type], optional): バージョン. Defaults to None.
             language (str, optional): 言語. Defaults to None.
+            tool_cache_timeout (int, optional): キャッシュの有効期限（秒）. Defaults to 600.
         """
         super().__init__()
         self.tools = []
@@ -179,6 +184,8 @@ class ToolListProvider(Provider):
         self.ver = ver
         self.language = language
         self.mcp = mcp
+        self.tool_cache_group = dict()
+        self.tool_cache_timeout = tool_cache_timeout
         for tool in tools:
             if isinstance(tool, FunctionTool):
                 if self.logger.level == logging.DEBUG:
@@ -339,6 +346,21 @@ class ToolListProvider(Provider):
             groups = req.session["signin"]["groups"]
             user_name = req.session["signin"]["name"]
             user_session = req.session["signin"]
+            # グループキーごとのキャッシュを初期化
+            _cache = cache.MemoryCache()
+            if groups:
+                gkey = "_".join(sorted(list(set(groups))))
+                if gkey not in self.tool_cache_group:
+                    self.tool_cache_group[gkey] = _cache
+                else:
+                    _cache = self.tool_cache_group[gkey]
+            # キャッシュにツールリストが存在する場合はそれを返す
+            if _cache.exists("tools"):
+                ret_tools = _cache.get("tools")
+                if self.extract_callable:
+                    # 関数を抽出する場合はツールリストから関数を抽出して返す
+                    return (tool.fn for tool in ret_tools if callable(tool.fn)).__iter__()
+                return ret_tools.__iter__()
             cmd_list = sorted(cmd_list, key=lambda cmd: cmd["title"])
             ret = []
             for cmd in cmd_list:
@@ -416,6 +438,7 @@ class ToolListProvider(Provider):
                 self.logger.warning(f"Function {func_name} already exists, replacing.")
                 ret_tools = [tool for tool in ret_tools if tool.name != func_name]
             ret_tools.append(func_tool)
+        _cache.set("tools", ret_tools, self.tool_cache_timeout)
         if self.extract_callable:
             # 関数を抽出する場合はツールリストから関数を抽出して返す
             return (tool.fn for tool in ret_tools if callable(tool.fn)).__iter__()
@@ -452,7 +475,7 @@ class ToolListProvider(Provider):
         if t == Options.T_INT:
             return dict(title=title, type="array", items=dict(type="integer"), description=description) if m \
                 else dict(title=title, type="integer", description=description)
-        if t == Options.T_STR or t == Options.T_TEXT or t == Options.T_PASSWD:
+        if t == Options.T_STR or t == Options.T_TEXT or t == Options.T_RTEXT or t == Options.T_PASSWD:
             return dict(title=title, type="array", items=dict(type="string"), description=description) if m \
                     else dict(title=title, type="string", description=description)
         if t == Options.T_MLIST:
@@ -492,7 +515,7 @@ class ToolListProvider(Provider):
         elif t == Options.T_INT:
             ret = "List[int]" if m else f"int"
             dft = "[]" if m else f"{d}"
-        elif t == Options.T_STR or t == Options.T_TEXT or t == Options.T_PASSWD:
+        elif t == Options.T_STR or t == Options.T_TEXT or t == Options.T_RTEXT or t == Options.T_PASSWD:
             ret = "List[str]" if m else f"str"
             dft = "[]" if m else self._ds(d)
         elif t == Options.T_MLIST:

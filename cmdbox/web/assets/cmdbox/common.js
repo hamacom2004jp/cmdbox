@@ -2260,6 +2260,50 @@ cmdbox.add_form_func = (i, cmd_modal, row_content, row, next_elem, lcolsize=12, 
                     +'<label class="input-group-text row_content_template_title">title</label>'
                     +'<textarea class="form-control row_content_template_input" rows="1" style="field-sizing:content;max-height:300px;"></textarea>'
                     +'</div></div>');
+        } else if(row.type=='rtext') {
+            elem = $(`<div class="col-${lcolsize} mb-3">` // row_content_template_text
+                    +'<div class="input-group">'
+                    +'<label class="input-group-text row_content_template_title">title</label>'
+                    +'<textarea class="form-control row_content_template_input" rows="1" style="field-sizing:content;max-height:300px;"></textarea>'
+                    +'</div></div>');
+            const textarea = elem.find('.row_content_template_input');
+            const easyMDE = new EasyMDE({
+                element: textarea[0],
+                previewImagesInEditor: true, // 画像のプレビュー
+                lineNumbers: true, // 行番号を表示
+                lineWrapping: true, // 行の折り返し
+                minHeight: "100px", // 最小高さ
+                status: false, // ステータスバーを非表示
+                toolbar: [ // ツールバー
+                    'undo', 'redo', '|',
+                    'heading-1', 'heading-2', 'heading-3', 'horizontal-rule', '|',
+                    'bold', 'italic', 'strikethrough', '|',
+                    'unordered-list', 'ordered-list', 'check-list', '|',
+                    'link', 'image', 'table', '|',
+                    //'code', 'quote', '|',
+                    'preview'
+                ],
+                toolbarButtonClassPrefix: "mde"
+            });
+            const proto = Object.getPrototypeOf(textarea[0]);
+            const descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
+            Object.defineProperty(textarea[0], 'value', {
+                configurable: true,
+                get() {
+                    return descriptor.get.call(this);
+                },
+                set(newValue) {
+                    descriptor.set.call(this, newValue);
+                    easyMDE.value(newValue);
+                    cmd_modal?.off('shown.bs.modal').on('shown.bs.modal', () => {
+                        easyMDE.codemirror.refresh();
+                    });
+                }
+            });
+            elem.find('.EasyMDEContainer').addClass('form-control p-0');
+            easyMDE.codemirror.on('change', () => {
+                descriptor.set.call(textarea[0], easyMDE.value());
+            });
         } else if(row.type=='dict') {
             elem = $(`<div class="col-${lcolsize} mb-3">` // row_content_template_dict
                     +'<div class="input-group">'

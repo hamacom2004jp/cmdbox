@@ -192,6 +192,31 @@ body::after {
     border-radius: 50%;
     margin: 0 auto;
 }
+.EasyMDEContainer .CodeMirror {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    border-color: var(--bs-border-color);
+}
+.EasyMDEContainer .CodeMirror-cursor {
+    border-left: 1px solid var(--bs-body-color);
+}
+.EasyMDEContainer .CodeMirror-selected {
+    background-color: var(--bs-secondary-color) !important;
+}
+.EasyMDEContainer .CodeMirror-gutters {
+    background-color: var(--bs-body-bg);
+}
+.EasyMDEContainer .CodeMirror .cm-spell-error:not(.cm-url):not(.cm-comment):not(.cm-tag):not(.cm-word) {
+    background: transparent !important
+}
+.EasyMDEContainer .CodeMirror .editor-preview {
+    background-color: var(--bs-body-bg);
+    color: var(--bs-body-color);
+}
+.EasyMDEContainer .editor-toolbar button.active,
+.EasyMDEContainer .editor-toolbar button:hover {
+    background-color: var(--bs-tertiary-color);
+}
 /* ライトモード */
 [data-bs-theme="light"] {
     --bs-body-bg: #fff;

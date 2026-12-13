@@ -1635,6 +1635,8 @@ class ThreadedASGI:
         #common.reset_logger("gunicorn.access")
         if self.force_single:
             config.ws = "wsproto"
+            config.ws_ping_interval = None
+            config.ws_ping_timeout = None
             self.server = uvicorn.Server(config)
             self.thread = RaiseThread(daemon=True, target=self.server.run)
         else:
@@ -1726,3 +1728,5 @@ if platform.system() != "Windows":
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             super().__init__(*args, **kwargs)
             self.config.ws = "wsproto"
+            self.config.ws_ping_interval = None
+            self.config.ws_ping_timeout = None

@@ -23,8 +23,8 @@ class Notice(feature.WebFeature):
                 with open(web.notice_html, 'r', encoding='utf-8') as f:
                     web.notice_html_data = f.read()
 
-        #@app.get('/notice', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
-        #@app.post('/notice', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
+        @app.get('/notice', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
+        @app.post('/notice', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         async def notice(req: Request, res: Response):
             signin = web.signin.check_signin(req, res)
             if signin is not None:
@@ -52,5 +52,5 @@ class Notice(feature.WebFeature):
         Returns:
             Dict[str, Any]: ツールメニュー情報
         """
-        return dict()
-        #return dict(notice=dict(html='Notice', href='notice', target='_blank', css_class='dropdown-item'))
+        #return dict()
+        return dict(notice=dict(html='Notice', href='notice', target='_blank', css_class='dropdown-item'))
