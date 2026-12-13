@@ -41,6 +41,16 @@ $(() => {
         $('#filter_target_cmd').closest('.input-group').closest('div').removeClass('d-none');
         limiter_page.refresh_all();
     });
+
+    // ===== Limiter Group タブのイベント =====
+    $('#lmtgrps-tab').on('show.bs.tab', async () => {
+        $('#filter_target_mode').closest('.input-group').closest('div').addClass('d-none');
+        $('#filter_target_cmd').closest('.input-group').closest('div').addClass('d-none');
+        await limiter_group_page.refresh_all();
+    });
+
+    $('#btn_lmtgrp_refresh').on('click', () => limiter_group_page.refresh_all());
+    $('#btn_lmtgrp_add').on('click', () => limiter_group_page.open_edit_modal(null));
     
     // Plans リフレッシュボタン
     $('#btn_plan_refresh').on('click', () => limiter_plan_page.refresh_all());
@@ -59,7 +69,7 @@ $(() => {
     // モーダルのドラッグ対応
     cmdbox.modal_draggable($('#limiter_modal'));
     cmdbox.modal_draggable(plan_modal);
-    
+
     // 初期化とデータ読み込み
     (async () => {
         await limiter_page.init_filter_options();

@@ -1145,16 +1145,15 @@ return cjson.encode(c)
                 if not adding_name or adding_name == limiter_name:
                     continue
                 adding_counter = self.load_counter(data_dir, adding_name, scope=scope)
-                adding_config = configs_by_name.get(adding_name)
-                #if adding_config and self.needs_reset(adding_config, adding_counter):
-                #    adding_counter = self.reset_counter(adding_name)
                 for key in self.COUNTER_VALKEYS:
+                    aggregate_counter[f"{key.replace('total_', 'this_')}"] = aggregate_counter[key]
                     if key == 'total_time':
                         aggregate_counter[key] = self._safe_float(aggregate_counter.get(key, 0.0)) + self._safe_float(adding_counter.get(key, 0.0))
                     else:
                         aggregate_counter[key] = self._safe_int(aggregate_counter.get(key, 0)) + self._safe_int(adding_counter.get(key, 0))
 
         aggregate_counter['total_registrations'] = self._safe_int(counter.get('total_registrations', 0))
+        aggregate_counter['this_registrations'] = aggregate_counter['total_registrations']
         if adding_limiters:
             for adding_name in adding_limiters:
                 if not adding_name or adding_name == limiter_name:

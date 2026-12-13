@@ -12,7 +12,7 @@ limiter_page.get_limiter_form_def = async () => {
         'limiter_start', 'limiter_end',
         'exec_period_start', 'exec_period_end',
         'reset_datetime', 'reset_period_unit', 'reset_period_qty', 'max_history_interval', 'history_end',
-        'adding_limiter'];
+        'adding_lmtgrp'];
     const ret = opts.filter(o => vform_names.includes(o.opt));
     return ret;
 };
@@ -328,7 +328,14 @@ limiter_page._render_limiter_item = (parent, lm, show_counter, is_limiter_save) 
         const formatted_datetime = cmdbox.toDateStr(new Date(last_reset));
         limiter_page.make_progress('Last reset', `${formatted_datetime} (${time_ago})`, null).appendTo(progress_area);
     }
-    // 判定時に加算するlimiter
+    if (lm.adding_lmtgrp) {
+        item.append(`<div class="mb-1">
+            <div class="d-flex justify-content-between">
+                <small class="text-secondary i18n">Adding Limiter Groups</small>
+                <small class="text-info">${lm?.adding_lmtgrp || '-'}</small>
+            </div>
+        </div>`);
+    }
     if (lm.adding_limiter) {
         item.append(`<div class="mb-1">
             <div class="d-flex justify-content-between">

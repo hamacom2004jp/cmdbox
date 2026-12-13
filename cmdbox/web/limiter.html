@@ -53,8 +53,24 @@
             <li class="nav-item" role="presentation">
                 <a class="nav-link i18n" id="limiters-tab" data-bs-toggle="tab" href="#limiters" role="tab" aria-controls="limiters" aria-selected="false">Limiters</a>
             </li>
+            <li class="nav-item" role="presentation">
+                <a class="nav-link i18n" id="lmtgrps-tab" data-bs-toggle="tab" href="#lmtgrps" role="tab" aria-controls="groups" aria-selected="false">Limiter Groups</a>
+            </li>
         </ul>
         <div class="tab-content overflow-auto" style="height:calc(100vh - 145px);">
+            <div class="tab-pane fade show active p-2" id="plans" role="tabpanel" aria-labelledby="plans-tab">
+                <div class="d-flex align-items-center gap-2 my-2">
+                    <button id="btn_plan_add" type="button" class="btn btn-outline-primary">
+                        <i class="fas fa-plus"></i>
+                        <span class="i18n ms-1">New Plan</span>
+                    </button>
+                    <button id="btn_plan_refresh" type="button" class="btn btn-outline-secondary">
+                        <i class="fas fa-sync-alt"></i>
+                        <span class="i18n ms-1">Refresh</span>
+                    </button>
+                </div>
+                <div id="plans_area" class="row g-3"></div>
+            </div>
             <div class="tab-pane fade p-2" id="limiters" role="tabpanel" aria-labelledby="limiters-tab">
                 <!-- ターゲットタブのツールバー -->
                 <div class="d-flex align-items-center gap-2 my-2">
@@ -89,20 +105,18 @@
                 </div>
                 <div id="limiters_area" class="row g-3"></div>
             </div>
-            <div class="tab-pane fade show active p-2" id="plans" role="tabpanel" aria-labelledby="plans-tab">
+            <div class="tab-pane fade p-2" id="lmtgrps" role="tabpanel" aria-labelledby="lmtgrps-tab">
                 <div class="d-flex align-items-center gap-2 my-2">
-                    <button id="btn_plan_add" type="button" class="btn btn-outline-primary">
+                    <button id="btn_lmtgrp_add" type="button" class="btn btn-outline-primary">
                         <i class="fas fa-plus"></i>
-                        <span class="i18n ms-1">New Plan</span>
+                        <span class="i18n ms-1">New Limiter Group</span>
                     </button>
-                    <button id="btn_plan_refresh" type="button" class="btn btn-outline-secondary">
+                    <button id="btn_lmtgrp_refresh" type="button" class="btn btn-outline-secondary">
                         <i class="fas fa-sync-alt"></i>
                         <span class="i18n ms-1">Refresh</span>
                     </button>
                 </div>
-                <div id="plans_area" class="row g-3"></div>
-            </div>
-            <div class="tab-pane fade p-2" id="limiters" role="tabpanel" aria-labelledby="limiters-tab">
+                <div id="lmtgrps_area" class="row g-3"></div>
             </div>
         </div>
     </div>
@@ -236,5 +250,6 @@
 <script type="text/javascript" src="assets/cmdbox/list_cmd.js"></script>
 <script type="text/javascript" src="assets/limiter/limiter.js"></script>
 <script type="text/javascript" src="assets/limiter/limiter_plan.js"></script>
+<script type="text/javascript" src="assets/limiter/limiter_group.js"></script>
 <script type="text/javascript" src="assets/limiter/main.js"></script>
 </html>

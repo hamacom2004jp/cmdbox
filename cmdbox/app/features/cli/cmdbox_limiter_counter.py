@@ -119,6 +119,13 @@ class LimiterCounter(feature.OneshotResultEdgeFeature, validator.Validator):
             total_output: Union[int, None] = pydantic.Field(default=None, description="出力総バイト数")
             total_credits: Union[int, None] = pydantic.Field(default=None, description="コマンドの最大クレジット数")
             total_registrations: Union[int, None] = pydantic.Field(default=None, description="登録総数")
+            this_count: Union[int, None] = pydantic.Field(default=None, description="実行回数")
+            this_time: Union[float, None] = pydantic.Field(default=None, description="実行時間（秒）")
+            this_input: Union[int, None] = pydantic.Field(default=None, description="入力バイト数")
+            this_process: Union[int, None] = pydantic.Field(default=None, description="処理バイト数")
+            this_output: Union[int, None] = pydantic.Field(default=None, description="出力バイト数")
+            this_credits: Union[int, None] = pydantic.Field(default=None, description="コマンドのクレジット数")
+            this_registrations: Union[int, None] = pydantic.Field(default=None, description="登録数")
             last_reset: Union[str, None] = pydantic.Field(default=None, description="最終リセット日時")
             last_update: Union[str, None] = pydantic.Field(default=None, description="最終更新日時")
         class Data(resdata.Data):

@@ -218,6 +218,13 @@ This command implements ``output_schema()`` returning ``Result`` model.
           "total_output": 0,
           "total_credits": 0,
           "total_registrations": 0,
+          "this_count": 0,
+          "this_time": 0.0,
+          "this_input": 0,
+          "this_process": 0,
+          "this_output": 0,
+          "this_credits": 0,
+          "this_registrations": 0,
           "last_reset": "string",
           "last_update": "string"
         }
@@ -245,6 +252,13 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.data.total_output","int | null","no","null","出力総バイト数"
     "success.data.total_credits","int | null","no","null","コマンドの最大クレジット数"
     "success.data.total_registrations","int | null","no","null","登録総数"
+    "success.data.this_count","int | null","no","null","実行回数"
+    "success.data.this_time","float | null","no","null","実行時間（秒）"
+    "success.data.this_input","int | null","no","null","入力バイト数"
+    "success.data.this_process","int | null","no","null","処理バイト数"
+    "success.data.this_output","int | null","no","null","出力バイト数"
+    "success.data.this_credits","int | null","no","null","コマンドのクレジット数"
+    "success.data.this_registrations","int | null","no","null","登録数"
     "success.data.last_reset","str | null","no","null","最終リセット日時"
     "success.data.last_update","str | null","no","null","最終更新日時"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
@@ -395,6 +409,277 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "end","bool | null","no","null","終了フラグ"
 
 
+limiter ( group_del ) : ``cmdbox -m limiter -c group_del <Option>``
+===================================================================
+
+- Deletes a limiter group configuration.
+
+.. csv-table::
+    :widths: 20, 8, 8, 8, 12, 18, 26
+    :header-rows: 1
+
+    "Option","Type","Multi","Required","Default","Choices","Description"
+    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
+    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
+    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
+    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
+    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
+    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
+    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
+    "--lmtgrp_name <lmtgrp_name>","str","","required","","","Specify the identifier name of the limiter group configuration to delete."
+    "--scope <scope>","str","","required","server","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
+
+**Output Schema**
+
+This command implements ``output_schema()`` returning ``Result`` model.
+
+.. code-block:: json
+
+    {
+      "success": {
+        "save_mode": "string",
+        "performance": [
+          {
+            "key": "string",
+            "value": null
+          }
+        ],
+        "data": "string"
+      },
+      "warn": {},
+      "error": {},
+      "output_schema": {},
+      "end": false
+    }
+
+.. csv-table::
+    :widths: 25, 10, 10, 15, 40
+    :header-rows: 1
+
+    "Field","Type","Required","Default","Description"
+    "success","Data | null","no","null","成功した場合の結果"
+    "success.save_mode","str | null","no","null","保存モード"
+    "success.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
+    "success.data","str | null","no","null","処理結果のデータ"
+    "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
+    "warn.save_mode","str | null","no","null","保存モード"
+    "warn.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
+    "error","dict[str, any] | list[any] | Data | str | bool | null","no","null","エラーがある場合の結果"
+    "error.save_mode","str | null","no","null","保存モード"
+    "error.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
+    "output_schema","dict[str, any] | null","no","null","スキーマ情報"
+    "end","bool | null","no","null","終了フラグ"
+
+
+limiter ( group_list ) : ``cmdbox -m limiter -c group_list <Option>``
+=====================================================================
+
+- Lists registered limiter group configurations.
+
+.. csv-table::
+    :widths: 20, 8, 8, 8, 12, 18, 26
+    :header-rows: 1
+
+    "Option","Type","Multi","Required","Default","Choices","Description"
+    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
+    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
+    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
+    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
+    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
+    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
+    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
+    "--kwd <kwd>","str","","","","","Specify the identifier name to search for. Searches for partial matches."
+    "--scope <scope>","str","","required","server","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
+
+**Output Schema**
+
+This command implements ``output_schema()`` returning ``Result`` model.
+
+.. code-block:: json
+
+    {
+      "success": {
+        "save_mode": "string",
+        "performance": [
+          {
+            "key": "string",
+            "value": null
+          }
+        ],
+        "data": [
+          {
+            "name": "string",
+            "limiter_names": [
+              "string"
+            ],
+            "limiter_count": 0,
+            "scope": "string"
+          }
+        ]
+      },
+      "warn": {},
+      "error": {},
+      "output_schema": {},
+      "end": false
+    }
+
+.. csv-table::
+    :widths: 25, 10, 10, 15, 40
+    :header-rows: 1
+
+    "Field","Type","Required","Default","Description"
+    "success","Data | null","no","null","成功した場合の結果"
+    "success.save_mode","str | null","no","null","保存モード"
+    "success.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
+    "success.data","list[LimiterGroupRecord]","no","(必須)","処理結果のデータ"
+    "success.data.name","str","yes","(必須)","リミッターグループ設定の識別名"
+    "success.data.limiter_names","list[str]","no","(必須)","グループに含まれるリミッター設定名"
+    "success.data.limiter_count","int","no","0","グループに含まれるリミッター設定数"
+    "success.data.scope","str | null","no","null","グループ設定のスコープ"
+    "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
+    "warn.save_mode","str | null","no","null","保存モード"
+    "warn.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
+    "error","dict[str, any] | list[any] | Data | str | bool | null","no","null","エラーがある場合の結果"
+    "error.save_mode","str | null","no","null","保存モード"
+    "error.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
+    "output_schema","dict[str, any] | null","no","null","スキーマ情報"
+    "end","bool | null","no","null","終了フラグ"
+
+
+limiter ( group_load ) : ``cmdbox -m limiter -c group_load <Option>``
+=====================================================================
+
+- Loads a limiter group configuration.
+
+.. csv-table::
+    :widths: 20, 8, 8, 8, 12, 18, 26
+    :header-rows: 1
+
+    "Option","Type","Multi","Required","Default","Choices","Description"
+    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
+    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
+    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
+    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
+    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
+    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
+    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
+    "--lmtgrp_name <lmtgrp_name>","str","","required","","","Specify the identifier name of the limiter group configuration to load."
+    "--scope <scope>","str","","required","server","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
+
+**Output Schema**
+
+This command implements ``output_schema()`` returning ``Result`` model.
+
+.. code-block:: json
+
+    {
+      "success": {
+        "save_mode": "string",
+        "performance": [
+          {
+            "key": "string",
+            "value": null
+          }
+        ],
+        "data": {
+          "scope": "string",
+          "lmtgrp_name": "string",
+          "limiter_names": [
+            "string"
+          ]
+        }
+      },
+      "warn": {},
+      "error": {},
+      "output_schema": {},
+      "end": false
+    }
+
+.. csv-table::
+    :widths: 25, 10, 10, 15, 40
+    :header-rows: 1
+
+    "Field","Type","Required","Default","Description"
+    "success","Data | null","no","null","成功した場合の結果"
+    "success.save_mode","str | null","no","null","保存モード"
+    "success.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
+    "success.data","Configure | null","no","null","処理結果のデータ"
+    "success.data.scope","str | null","no","null","スコープ"
+    "success.data.lmtgrp_name","str | null","no","null","リミッターグループ設定の識別名"
+    "success.data.limiter_names","list[str] | null","no","null","グループに含まれるリミッター設定名"
+    "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
+    "warn.save_mode","str | null","no","null","保存モード"
+    "warn.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
+    "error","dict[str, any] | list[any] | Data | str | bool | null","no","null","エラーがある場合の結果"
+    "error.save_mode","str | null","no","null","保存モード"
+    "error.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
+    "output_schema","dict[str, any] | null","no","null","スキーマ情報"
+    "end","bool | null","no","null","終了フラグ"
+
+
+limiter ( group_save ) : ``cmdbox -m limiter -c group_save <Option>``
+=====================================================================
+
+- Adds or saves a group configuration that bundles limiter settings created by cmdbox_limiter_save.
+
+.. csv-table::
+    :widths: 20, 8, 8, 8, 12, 18, 26
+    :header-rows: 1
+
+    "Option","Type","Multi","Required","Default","Choices","Description"
+    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
+    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
+    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
+    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
+    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
+    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
+    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
+    "--lmtgrp_name <lmtgrp_name>","str","","required","","","Specify the identifier name of the limiter group configuration to save."
+    "--limiter_names <limiter_names>","str","multi","required","","","Specify limiter configuration names to include in the group. Multiple values can be specified."
+    "--scope <scope>","str","","required","server","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
+
+**Output Schema**
+
+This command implements ``output_schema()`` returning ``Result`` model.
+
+.. code-block:: json
+
+    {
+      "success": {
+        "save_mode": "string",
+        "performance": [
+          {
+            "key": "string",
+            "value": null
+          }
+        ],
+        "data": "string"
+      },
+      "warn": {},
+      "error": {},
+      "output_schema": {},
+      "end": false
+    }
+
+.. csv-table::
+    :widths: 25, 10, 10, 15, 40
+    :header-rows: 1
+
+    "Field","Type","Required","Default","Description"
+    "success","Data | null","no","null","成功した場合の結果"
+    "success.save_mode","str | null","no","null","保存モード"
+    "success.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
+    "success.data","str | null","no","null","処理結果のデータ"
+    "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
+    "warn.save_mode","str | null","no","null","保存モード"
+    "warn.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
+    "error","dict[str, any] | list[any] | Data | str | bool | null","no","null","エラーがある場合の結果"
+    "error.save_mode","str | null","no","null","保存モード"
+    "error.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
+    "output_schema","dict[str, any] | null","no","null","スキーマ情報"
+    "end","bool | null","no","null","終了フラグ"
+
+
 limiter ( list ) : ``cmdbox -m limiter -c list <Option>``
 =========================================================
 
@@ -442,6 +727,9 @@ This command implements ``output_schema()`` returning ``Result`` model.
             "limiter_start": "string",
             "limiter_end": "string",
             "history_end": "string",
+            "adding_lmtgrp": [
+              "string"
+            ],
             "adding_limiter": [
               "string"
             ]
@@ -471,6 +759,7 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.data.limiter_start","str | null","no","null","制限設定の開始日時"
     "success.data.limiter_end","str | null","no","null","制限設定の終了日時"
     "success.data.history_end","str | null","no","null","カウンター記録の最終日時"
+    "success.data.adding_lmtgrp","list[str] | str | null","no","null","判定の計算に含めるリミッターグループ"
     "success.data.adding_limiter","list[str] | str | null","no","null","判定の計算に含めるリミッター設定名"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
     "warn.save_mode","str | null","no","null","保存モード"
@@ -543,6 +832,9 @@ This command implements ``output_schema()`` returning ``Result`` model.
           "reset_period_qty": 0,
           "max_history_interval": 0.0,
           "history_end": "string",
+          "adding_lmtgrp": [
+            "string"
+          ],
           "adding_limiter": [
             "string"
           ]
@@ -586,6 +878,7 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.data.reset_period_qty","int | null","no","null","リセット間隔の数量"
     "success.data.max_history_interval","float | null","no","null","履歴保存期間の最大間隔（秒）"
     "success.data.history_end","str | null","no","null","カウンター記録の最終日時"
+    "success.data.adding_lmtgrp","list[str] | str | null","no","null","判定の計算に含めるリミッターグループ"
     "success.data.adding_limiter","list[str] | str | null","no","null","判定の計算に含めるリミッター設定名"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
     "warn.save_mode","str | null","no","null","保存モード"
@@ -1009,7 +1302,7 @@ limiter ( save ) : ``cmdbox -m limiter -c save <Option>``
     "--reset_period_qty <reset_period_qty>","int","","","","","Specify the reset interval quantity. The counter is reset at intervals of this quantity in reset_period_unit units, starting from reset_datetime."
     "--max_history_interval <max_history_interval>","int","","required","2678400","3600 | 86400 | 2678400 | 31622400","Specify the maximum duration (in seconds) for which counter history will be retained. History older than the specified number of seconds will be deleted."
     "--history_end <history_end>","datetime","","","","","Specify the final datetime to record the counter (e.g. 2024-12-31T23:59:59). After this datetime, the counter will not be updated. If omitted, no limit is applied."
-    "--adding_limiter <adding_limiter>","str","multi","","","","Specify the names of the limiter settings to include in the evaluation calculation."
+    "--adding_lmtgrp <adding_lmtgrp>","str","","","","","Specify the limiter groups to include in the evaluation calculation."
 
 **Output Schema**
 
