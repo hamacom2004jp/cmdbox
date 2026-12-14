@@ -8,10 +8,10 @@ from contextlib import aclosing
 from pathlib import Path
 from typing import Callable, Dict, Any, Optional, Tuple, List, Union
 import argparse
-import logging
+import inspect
 import json
+import logging
 import pydantic
-import time
 
 
 class AgentOutputContent(pydantic.BaseModel):
@@ -1059,7 +1059,6 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
         finally:
             if enable_tts:
                 cmdbox_tts_say.TtsSay.tts_stop(tts_engine_obj)
-            # litellm のグローバル非同期クライアントをクローズ
             try:
                 import asyncio
                 import litellm
@@ -1067,14 +1066,17 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
                 cache = litellm.in_memory_llm_clients_cache
                 suffix = f"-{id(asyncio.get_running_loop())}"
                 for key, client in list(cache.cache_dict.items()):
-                    if key.endswith(suffix) and isinstance(client, AsyncOpenAI):
-                        try:
-                            await client.close()
-                        except Exception as e:
-                            logger.debug(f"Error closing litellm openai client: {e}")
-                        cache.delete_cache(key)
-                if hasattr(litellm, 'close_litellm_async_clients'):
-                    await litellm.close_litellm_async_clients()
+                    if key.endswith(suffix):
+                        continue
+                    try:
+                        close = getattr(client, 'close', None) or getattr(client, 'aclose', None)
+                        if close is not None:
+                            ret = close()
+                            if inspect.iscoroutinefunction(ret):
+                                await ret
+                    except Exception as e:
+                        logger.debug(f"Error closing litellm client: {e}")
+                    cache.delete_cache(key)
             except Exception as e:
                 logger.debug(f"Error closing litellm async clients: {e}")
             if runner:

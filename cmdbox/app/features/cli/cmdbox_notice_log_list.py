@@ -1,4 +1,4 @@
-from cmdbox.app import feature
+from cmdbox.app import common, feature
 from cmdbox.app.commons import cache, resdata, validator
 from cmdbox.app.options import Options
 from pathlib import Path
@@ -40,14 +40,24 @@ class NoticeLogList(feature.OneshotResultEdgeFeature, validator.Validator):
         try:
             results: List[Dict[str, Any]] = []
 
-            logs_dir = Path(args.client_data) / '.notice_logs' / args.notice_id
+            logs_base_dir = Path(args.client_data) / '.notice_logs'
+            if common.get_common_value('webcall', False):
+                is_safe, error_msg = validator.Validator.validate_safe_path(logs_base_dir, args.notice_id)
+                if not is_safe:
+                    msg = dict(warn=error_msg)
+                    logger.warning(msg['warn'])
+                    return self.RESP_WARN, msg, None
+
+            logs_dir = logs_base_dir / args.notice_id
             if not logs_dir.exists():
                 msg = dict(success=dict(data=results, msg="No notice logs found."))
                 return self.RESP_SUCCESS, msg, None
 
-            kwd = args.kwd if hasattr(args, 'kwd') and args.kwd else '*'
+            kwd = args.kwd if hasattr(args, 'kwd') and args.kwd else None
 
-            for log_file in sorted(logs_dir.glob(f"{kwd}.json")):
+            for log_file in sorted(logs_dir.glob("*.json")):
+                if kwd and kwd not in log_file.stem:
+                    continue
                 try:
                     with log_file.open('r', encoding='utf-8') as f:
                         log_data = json.load(f)

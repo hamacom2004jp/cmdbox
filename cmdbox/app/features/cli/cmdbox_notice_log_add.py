@@ -48,6 +48,13 @@ class NoticeLogAdd(feature.OneshotResultEdgeFeature, validator.Validator):
     def apprun(self, logger: logging.Logger, args: argparse.Namespace, tm: float, pf: List[Dict[str, float]] = []) -> Tuple[int, Dict[str, Any], Any]:
         try:
             notices_dir = Path(args.client_data) / '.notices'
+            if common.get_common_value('webcall', False):
+                is_safe, error_msg = validator.Validator.validate_safe_path(notices_dir, f"{args.notice_id}.json")
+                if not is_safe:
+                    msg = dict(warn=error_msg)
+                    logger.warning(msg['warn'])
+                    return self.RESP_WARN, msg, None
+
             notice_file = notices_dir / f"{args.notice_id}.json"
             if not notice_file.exists():
                 msg = dict(warn=f"Notice '{args.notice_id}' not found at '{notice_file}'.")

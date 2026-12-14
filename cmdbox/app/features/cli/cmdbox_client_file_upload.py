@@ -122,6 +122,16 @@ class ClientFileUpload(feature.UnsupportEdgeFeature, validator.Validator, limite
         client_data = Path(str(args.client_data).replace('"','')) if args.client_data is not None else None
         upload_file = unicodedata.normalize('NFC', args.upload_file) if args.upload_file is not None else None
         upload_file = Path(str(upload_file).replace('"','')) if upload_file is not None else None
+        if common.get_common_value('webcall', False) and upload_file is not None:
+            if upload_file.is_absolute():
+                msg = dict(warn=f"Absolute paths are not allowed for --upload_file in webcall: {upload_file}")
+                return self.RESP_WARN, msg, cl
+            if client_data is not None:
+                is_safe, error_msg = validator.Validator.validate_safe_path(client_data, str(upload_file))
+                if not is_safe:
+                    msg = dict(warn=error_msg)
+                    return self.RESP_WARN, msg, cl
+                upload_file = (client_data / upload_file)
         fwpaths = [str(p).replace('"','') for p in args.fwpath] if args.fwpath is not None else ["/"]
         rjpaths = [str(p).replace('"','') for p in args.rjpath] if args.rjpath is not None else []
         lmpaths = [str(p).replace('"','') for p in args.lmpath] if args.lmpath is not None else []

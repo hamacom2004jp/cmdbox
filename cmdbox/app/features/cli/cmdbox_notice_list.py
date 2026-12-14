@@ -42,9 +42,11 @@ class NoticeList(feature.OneshotResultEdgeFeature, validator.Validator):
                 msg = dict(success=dict(data=results, msg="No notices found."))
                 return self.RESP_SUCCESS, msg, None
 
-            kwd = args.kwd if hasattr(args, 'kwd') and args.kwd else '*'
+            kwd = args.kwd if hasattr(args, 'kwd') and args.kwd else None
 
-            for notice_file in sorted(notices_dir.glob(f"{kwd}.json")):
+            for notice_file in sorted(notices_dir.glob("*.json")):
+                if kwd and kwd not in notice_file.stem:
+                    continue
                 try:
                     with notice_file.open('r', encoding='utf-8') as f:
                         notice_data = json.load(f)

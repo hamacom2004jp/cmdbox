@@ -49,9 +49,9 @@ class CmdboxServerInstall(cmdbox_base.CmdboxBase, validator.Validator):
                 dict(opt="data", type=Options.T_DIR, default=self.default_data, required=False, multi=False, hide=False, choice=None, web="mask",
                      description_ja=f"省略した時は `$HOME/.{self.ver.__appid__}` を使用します。",
                      description_en=f"When omitted, `$HOME/.{self.ver.__appid__}` is used."),
-                dict(opt="install_cmdbox", type=Options.T_STR, default=f'cmdbox=={version.__version__}', required=False, multi=False, hide=True, choice=None,
-                     description_ja=f"省略した時は `cmdbox=={version.__version__}` を使用します。",
-                     description_en=f"When omitted, `cmdbox=={version.__version__}` is used."),
+                dict(opt="install_cmdbox", type=Options.T_STR, default=f'cmdbox[agent_mcp,agent_adk]=={version.__version__}', required=False, multi=False, hide=True, choice=None,
+                     description_ja=f"省略した時は `cmdbox[agent_mcp,agent_adk]=={version.__version__}` を使用します。",
+                     description_en=f"When omitted, `cmdbox[agent_mcp,agent_adk]=={version.__version__}` is used."),
                 dict(opt="install_from", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
                      description_ja="作成するdockerイメージの元となるFROMイメージを指定します。",
                      description_en="Specify the FROM image that will be the source of the docker image to be created."),
@@ -231,7 +231,7 @@ class CmdboxServerInstall(cmdbox_base.CmdboxBase, validator.Validator):
                     text = text.replace('#{INSTALL_PYTHON}', '')
                 install_voicevox = ''
                 if tts_engine is not None and tts_engine.lower() == 'voicevox':
-                    install_voicevox = f'RUN pip install https://github.com/VOICEVOX/voicevox_core/releases/download/{voicevox_ver}/{voicevox_whl}'
+                    install_voicevox = f'RUN uv pip install https://github.com/VOICEVOX/voicevox_core/releases/download/{voicevox_ver}/{voicevox_whl}'
                 if install_extra is not None and type(install_extra) == list and install_extra != []:
                     whls = []
                     for r in install_extra:
@@ -241,10 +241,10 @@ class CmdboxServerInstall(cmdbox_base.CmdboxBase, validator.Validator):
                             shutil.copy(r, tp)
                         whls.append(tp)
                     ie = "\n".join([f'COPY {r} {r}' for r in whls])
-                    install_extra = f"{ie}\n" + f'RUN pip install {" ".join([str(r) for r in whls])}'
+                    install_extra = f"{ie}\n" + f'RUN uv pip install {" ".join([str(r) for r in whls])}'
                     #whls = [r for r in install_extra if r.endswith('.whl')]
                     #ie = "\n".join([f'COPY {r} {Path(r).name}' for r in whls])
-                    #install_extra = f"{ie}\n" + f'RUN pip install {" ".join([Path(r).name for r in whls])}'
+                    #install_extra = f"{ie}\n" + f'RUN uv pip install {" ".join([Path(r).name for r in whls])}'
                 else:
                     install_extra = ''
                 if init_extra is not None and type(init_extra) == list and init_extra != []:

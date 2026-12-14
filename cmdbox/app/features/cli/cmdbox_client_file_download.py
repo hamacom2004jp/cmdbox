@@ -121,6 +121,16 @@ class ClientFileDownload(feature.OneshotEdgeFeature, validator.Validator, limite
 
         client_data = Path(str(args.client_data).replace('"','')) if args.client_data is not None else None
         download_file = Path(str(args.download_file).replace('"','')) if args.download_file is not None else None
+        if common.get_common_value('webcall', False) and download_file is not None:
+            if download_file.is_absolute():
+                msg = dict(warn=f"Absolute paths are not allowed for --download_file in webcall: {download_file}")
+                return self.RESP_WARN, msg, cl
+            if client_data is not None:
+                is_safe, error_msg = validator.Validator.validate_safe_path(client_data, str(download_file))
+                if not is_safe:
+                    msg = dict(warn=error_msg)
+                    return self.RESP_WARN, msg, cl
+                download_file = (client_data / download_file)
         fwpaths = [str(p).replace('"','') for p in args.fwpath] if args.fwpath is not None else ["/"]
         rjpaths = [str(p).replace('"','') for p in args.rjpath] if args.rjpath is not None else []
         ret = cl.file_download(str(args.svpath).replace('"',''), download_file, scope=args.scope, client_data=client_data,

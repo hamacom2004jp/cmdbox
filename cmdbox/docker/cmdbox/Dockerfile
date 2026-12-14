@@ -10,7 +10,7 @@ RUN chown -R ${MKUSER}:${MKUSER} /home/${MKUSER}
 ENV DEBIAN_FRONTEND=noninteractive
 ENV TZ=Asia/Tokyo
 RUN apt-get update && \
-    apt-get install -y libgl1-mesa-dev libglib2.0-0 git wget
+    apt-get install -y libgl1-mesa-dev libglib2.0-0 git wget curl
 #{INSTALL_PYTHON}
 RUN apt-get install -y python3-venv && python3 -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
@@ -19,13 +19,15 @@ RUN apt-get update && \
     apt-get install -y iputils-ping net-tools && \
     apt-get install -y ffmpeg
 RUN pip install --upgrade pip
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+RUN uv python install 3.12
 #{RUN_EXTRA_PRE}
 #{COPY_CMDBOX}
-RUN pip install #{INSTALL_CMDBOX} && cmdbox --version
+RUN uv pip install #{INSTALL_CMDBOX} && cmdbox --version
 #{INSTALL_EXTRA}
 #{RUN_EXTRA_POST}
 #{INSTALL_VOICEVOX}
-RUN pip install rich==14.2.0
+RUN uv pip install rich==14.2.0
 #{MK_DATA_DIR}
 ENV REDIS_HOST=redis
 ENV REDIS_PORT=6379
