@@ -131,6 +131,7 @@ fmodal.filer_modal_func = async (target_id, modal_title, current_path, select_di
             reload_tree(target_id, filer_modal.find('.tree-menu'), current_path, filer_modal.find('.file-list'), is_current);
         };
     } catch (e) {}*/
+    cmdbox.process_attr_i18n(['title', 'aria-label'], filer_modal);
     filer_modal.modal('show');
     cmdbox.get_server_opt(true, fmodal.left).then(() => {
         cmdbox.load_server_list(fmodal.left, (opt) => {

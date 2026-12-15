@@ -2595,10 +2595,10 @@ cmdbox.add_form_func = (i, cmd_modal, row_content, row, next_elem, lcolsize=12, 
     title.html('');
     title.attr('title', window.navigator.language=='ja'?row.description_ja:row.description_en)
     if (row.required) {
-        title.append('<span class="text-danger" title="required">*</span>');
+        title.append('<span class="text-danger i18n_attr" title="required" aria-label="required">*</span>');
     }
     if (row.choice_show) {
-        title.append('<span class="text-primary" title="choice_show">*</span>');
+        title.append('<span class="text-primary i18n_attr" title="another option" aria-label="another option">*</span>');
     }
     title.append(`<span>${row.opt}</span>`);
     if (row.hide) {
@@ -2611,6 +2611,7 @@ cmdbox.add_form_func = (i, cmd_modal, row_content, row, next_elem, lcolsize=12, 
         elem.find(':input').prop('disabled', true);
         elem.find('.row_content_template_title').remove();
     }
+    cmdbox.process_attr_i18n(['title', 'aria-label'], elem);
 }
 /**
  * 指定したIDのinput要素にローカルファイルを選択するダイアログを表示し、選択されたファイルをサーバーにアップロードして、input要素の値にアップロード先のパスを設定します。
@@ -2925,6 +2926,38 @@ cmdbox.process_i18n = async (target, nosave, llmname) => {
             const elm = $(elem);
             let text = elm.attr('data-i18n');
             if (text && data[text]) elm.text(data[text]);
+        });
+    });
+}
+/**
+ * 多言語対応のための属性翻訳を処理する
+ * @param {Array<string>} attr_names 翻訳対象の属性名
+ * @param {$} target 翻訳対象の要素を含む祖先要素。指定しない場合は全ての.i18n_attrクラスを対象とする
+ * @param {bool} nosave 翻訳結果を保存しないかどうか
+ * @param {string} llmname 使用するLLM設定の名前(省略可能)
+ * @returns {Promise<void>}
+ */
+cmdbox.process_attr_i18n = async (attr_names, target, nosave, llmname) => {
+    if (!attr_names || attr_names.length <= 0) return;
+    const targetElems = target ? $(target).find('.i18n_attr') : $('.i18n_attr');
+    const words = [];
+    targetElems.each((i, elem) => {
+        const elm = $(elem);
+        attr_names.forEach(attrname => {
+            const text = elm.attr(`data-i18n-${attrname}`)?elm.attr(`data-i18n-${attrname}`):elm.attr(attrname);
+            if (!text) return;
+            !elm.attr(`data-i18n-${attrname}`) && elm.attr(`data-i18n-${attrname}`, text);
+            words.push(text);
+        });
+    });
+    if (words.length <= 0) return;
+    cmdbox.translation(words, nosave, llmname).then((data) => {
+        targetElems.each((i, elem) => {
+            const elm = $(elem);
+            attr_names.forEach(attrname => {
+                let text = elm.attr(`data-i18n-${attrname}`);
+                if (text && data[text]) elm.attr(attrname, data[text]);
+            });
         });
     });
 }

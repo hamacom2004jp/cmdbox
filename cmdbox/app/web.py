@@ -765,7 +765,7 @@ class Web:
             raise ValueError(f"User password is not found or empty.")
         if 'email' not in user or not user['email']:
             raise ValueError(f"User email is not found or empty.")
-        if 'groups' not in user or type(user['groups']) is not list:
+        if 'groups' not in user or type(user['groups']) is not list or len(user['groups']) <= 0:
             raise ValueError(f"User groups is not found or empty.")
         for gn in user['groups']:
             if len(self.group_list(gn, ret_hidden=True)) <= 0:
@@ -862,7 +862,7 @@ class Web:
         if 'email' not in user or not user['email']:
             raise ValueError(f"User email is not found or empty.")
         hash = user['hash']
-        if 'groups' not in user or type(user['groups']) is not list:
+        if 'groups' not in user or type(user['groups']) is not list or len(user['groups']) <= 0:
             raise ValueError(f"User groups is not found or empty.")
         for gn in user['groups']:
             if len(self.group_list(gn, ret_hidden=True)) <= 0:

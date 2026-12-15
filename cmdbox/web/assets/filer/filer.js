@@ -275,6 +275,7 @@ fsapi.filer = (svpath, is_local) => {
     fsapi.left.find('.filer_local_bot').off('click').on('click', (event) => {
         fsapi.opendir();
     });
+    cmdbox.process_attr_i18n(['title', 'aria-label'], fsapi.right);
 }
 // ツリー表示 ================================================================
 fsapi.tree = (target, svpath, current_ul_elem, is_local) => {
