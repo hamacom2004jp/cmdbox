@@ -1229,6 +1229,12 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
         resval = []
         token_usage = dict(prompt_tokens=0, completion_tokens=0, total_tokens=0)
         redis_cli.rpush(reskey, await self._create_success_msg(message=f"Planning query...", agent_session=agent_session))
+        audit_args = argparse.Namespace(
+            mode=self.get_mode(), cmd=self.get_cmd(),
+            redis_host=redis_cli.host, redis_port=redis_cli.port, redis_password=redis_cli.password, svname=redis_cli.org_svname,
+            client_only=False)
+        self._options.audit_exec(audit_args, body=content.to_json_dict(),
+                                audit_type=self._options.AT_USER, user=user_name)
         async with aclosing(runner.run_async(user_id=user_name,
                                                 session_id=agent_session.id,
                                                 new_message=content,
@@ -1304,8 +1310,8 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
 
                     if msg:
                         success['message'] = msg
-                        self._options.audit_exec(body=dict(agent_session=agent_session.id, result=msg),
-                                                audit_type=self._options.AT_USER, user=user_name)
+                        self._options.audit_exec(audit_args, body=success,
+                                                 audit_type=self._options.AT_USER, user=user_name)
                         if enable_tts and tts_engine_obj and not is_func_call and not is_func_response:
                             try:
                                 try:

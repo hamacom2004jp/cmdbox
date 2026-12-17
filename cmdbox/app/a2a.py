@@ -200,7 +200,7 @@ class A2a(mcp.Mcp):
                 continue
             # MCPサーバー情報を取得
             mcpsv_confs:List[Dict[str, Any]] = []
-            for mcpserver_name in agent_conf.get('mcpservers', []):
+            for mcpserver_name in agent_conf.get('mcpservers', []) or []:
                 _args = argparse.Namespace(**(args.__dict__ | dict(mcpserver_name=mcpserver_name)))
                 status, mcpsv_conf, _ = common.exec_sync(self.mcpsv_load.apprun, logger, _args, time.time(), [])
                 if status != self.mcpsv_load.RESP_SUCCESS:

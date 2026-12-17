@@ -927,7 +927,7 @@ return cjson.encode(c)
         except ValueError:
             return dt.replace(year=dt.year + years, day=28)
 
-    def needs_reset(self, config: Dict[str, Any], counter: Dict[str, Any]) -> bool:
+    def needs_reset(self, config: Dict[str, Any], counter: Dict[str, Any], now: Optional[datetime] = None) -> bool:
         """
         カウンタのリセットが必要かどうかを判定します。
 
@@ -940,10 +940,11 @@ return cjson.encode(c)
         Args:
             config (Dict[str, Any]): 制限設定
             counter (Dict[str, Any]): 現在のカウンタ
+            now (Optional[datetime]): 判定する時点。省略時は現在
         Returns:
             bool: リセットが必要な場合は True
         """
-        now = datetime.now()
+        now = now or datetime.now()
         reset_dt_str = config.get('reset_datetime')
         if not reset_dt_str:
             return False
@@ -1015,19 +1016,22 @@ return cjson.encode(c)
             scope (str): スコープ。'server' または 'client'（デフォルト: 'server'）
         """
         try:
-            configs = self.load_configs(data_dir, scope=scope)
-            counter = self.adding_counter(limiter_name, config, counter, configs, data_dir, scope=scope)
-            counter = {k: counter[k] for k in sorted(counter.keys())}
             last_reset_str = counter.get('last_reset', '')
             try:
                 last_reset_dt = datetime.fromisoformat(last_reset_str) if last_reset_str else datetime.now()
                 last_reset_formatted = last_reset_dt.strftime('%Y%m%d_%H%M%S')
             except (ValueError, TypeError):
                 last_reset_formatted = datetime.now().strftime('%Y%m%d_%H%M%S')
+            evidence_path = Path(data_dir) / self.LIMITER_DIR / f"evidence-{limiter_name}-{last_reset_formatted}.json"
+            if evidence_path.exists():
+                return
+            # 締める周期の値で合算する（今の時点で判定すると、加算対象の使用量が 0 になる）
+            configs = self.load_configs(data_dir, scope=scope)
+            counter = self.adding_counter(limiter_name, config, counter, configs, data_dir, scope=scope, now=last_reset_dt)
+            counter = {k: counter[k] for k in sorted(counter.keys())}
             history = self.load_counter(data_dir, limiter_name, scope=scope, load_history=True)
             history.append(counter)
 
-            evidence_path = Path(data_dir) / self.LIMITER_DIR / f"evidence-{limiter_name}-{last_reset_formatted}.json"
             evidence = dict(
                 limiter_name=limiter_name,
                 last_counter=counter,
@@ -1035,6 +1039,9 @@ return cjson.encode(c)
                 config=config,
                 history=history if isinstance(history, list) else ([history] if history else []),
             )
+            # 合算している間に加算対象がリセットされたときは、リセットした側が先に保存している
+            if evidence_path.exists():
+                return
             common.save_file(evidence_path, lambda f: json.dump(evidence, f, indent=4, ensure_ascii=False),
                              encoding='utf-8', nolock=False)
         except Exception:
@@ -1114,7 +1121,8 @@ return cjson.encode(c)
             return 0.0
 
     def adding_counter(self, limiter_name:str, config:Dict[str, Any], counter:Dict[str, Any], configs:List[Dict[str, Any]],
-                        data_dir: Path, scope: str) -> Dict[str, Any]:
+                        data_dir: Path, scope: str,
+                        now: Optional[datetime] = None) -> Dict[str, Any]:
         """
         加算対象のリミッターのカウンターを集計し返します。
 
@@ -1135,6 +1143,8 @@ return cjson.encode(c)
             counter = counter[-1]
         if type(counter) is not dict: return counter
         if type(configs) is not list: return counter
+        if self.needs_reset(config, counter, now):
+            counter = {**self.reset_counter(limiter_name), 'total_registrations': self._safe_int(counter.get('total_registrations', 0))}
         aggregate_counter = counter.copy()
         adding_limiters = config.get('adding_limiter')
         if adding_limiters and not isinstance(adding_limiters, list):
@@ -1146,7 +1156,7 @@ return cjson.encode(c)
                     continue
                 adding_counter = self.load_counter(data_dir, adding_name, scope=scope)
                 adding_config = configs_by_name.get(adding_name)
-                if adding_config and self.needs_reset(adding_config, adding_counter):
+                if adding_config and self.needs_reset(adding_config, adding_counter, now):
                     adding_counter = self.reset_counter(adding_name)
                 for key in self.COUNTER_VALKEYS:
                     aggregate_counter[f"{key.replace('total_', 'this_')}"] = aggregate_counter[key]
@@ -1163,7 +1173,7 @@ return cjson.encode(c)
                     continue
                 adding_counter = self.load_counter(data_dir, adding_name, scope=scope)
                 adding_config = configs_by_name.get(adding_name)
-                if adding_config and self.needs_reset(adding_config, adding_counter):
+                if adding_config and self.needs_reset(adding_config, adding_counter, now):
                     adding_counter = self.reset_counter(adding_name)
                 aggregate_counter['total_registrations'] = self._safe_int(aggregate_counter['total_registrations']) + self._safe_int(adding_counter.get('total_registrations', 0))
         return aggregate_counter
@@ -1460,6 +1470,15 @@ return cjson.encode(c)
                             continue
                     except (ValueError, TypeError):
                         pass
+
+                # リセットすると前の周期の合計が分からなくなるので、合算でつながるリミッターのエビデンスを先に残す
+                adding_names = lambda c: [c['adding_limiter']] if isinstance(c.get('adding_limiter'), str) else c.get('adding_limiter') or []
+                for c in configs:
+                    name = c.get('limiter_name')
+                    if name in adding_names(config) or limiter_name in adding_names(c):
+                        c_counter = self.load_counter(data_dir, name, scope=scope)
+                        if self.needs_reset(c, c_counter):
+                            self._save_evidence_file(data_dir, name, c, c_counter, scope=scope)
 
                 counter = self.load_counter(data_dir, limiter_name, scope=scope)
                 needs_reset = self.needs_reset(config, counter)
