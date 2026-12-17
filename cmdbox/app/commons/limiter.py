@@ -1137,14 +1137,17 @@ return cjson.encode(c)
         if type(configs) is not list: return counter
         aggregate_counter = counter.copy()
         adding_limiters = config.get('adding_limiter')
+        if adding_limiters and not isinstance(adding_limiters, list):
+            adding_limiters = [adding_limiters]
+        configs_by_name = {c.get('limiter_name'): c for c in configs if c.get('limiter_name')} if adding_limiters else {}
         if adding_limiters:
-            if not isinstance(adding_limiters, list):
-                adding_limiters = [adding_limiters]
-            configs_by_name = {c.get('limiter_name'): c for c in configs if c.get('limiter_name')}
             for adding_name in adding_limiters:
                 if not adding_name or adding_name == limiter_name:
                     continue
                 adding_counter = self.load_counter(data_dir, adding_name, scope=scope)
+                adding_config = configs_by_name.get(adding_name)
+                if adding_config and self.needs_reset(adding_config, adding_counter):
+                    adding_counter = self.reset_counter(adding_name)
                 for key in self.COUNTER_VALKEYS:
                     aggregate_counter[f"{key.replace('total_', 'this_')}"] = aggregate_counter[key]
                     if key == 'total_time':
@@ -1159,6 +1162,9 @@ return cjson.encode(c)
                 if not adding_name or adding_name == limiter_name:
                     continue
                 adding_counter = self.load_counter(data_dir, adding_name, scope=scope)
+                adding_config = configs_by_name.get(adding_name)
+                if adding_config and self.needs_reset(adding_config, adding_counter):
+                    adding_counter = self.reset_counter(adding_name)
                 aggregate_counter['total_registrations'] = self._safe_int(aggregate_counter['total_registrations']) + self._safe_int(adding_counter.get('total_registrations', 0))
         return aggregate_counter
 

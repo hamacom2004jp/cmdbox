@@ -151,6 +151,11 @@ class LLMTranslation(cmdbox_llm_chat.LLMChat):
             else:
                 data = self.llm_list.get_llmlist("", data_dir, redis_cli, groups=groups)
             if not data:
+                # LLMの設定がない場合は、キャッシュを使って翻訳を試みる
+                st, result = self.translate(data_dir, logger, None, words, target_lang, nosave=nosave, loadcache=loadcache)
+                if st == self.RESP_SUCCESS:
+                    redis_cli.rpush(reskey, result)
+                    return self.RESP_SUCCESS
                 redis_cli.rpush(reskey, dict(warn=f"No LLM configurations were available."))
                 return self.RESP_WARN
             # 優先度の高いものから順に試す
