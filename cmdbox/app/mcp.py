@@ -376,8 +376,9 @@ class ToolListProvider(Provider):
                                            opt=cmd, user_name=user_name, user_session=user_session, logger=self.logger,
                                            appcls=self.appcls, ver=self.ver, language=web.language):
                     continue
+                description = cmd.get('description','') or ''
                 ret.append(dict(title=cmd.get('title',''), mode=cmd['mode'], cmd=cmd['cmd'],
-                                description=cmd.get('description','') + str(options.get_cmd_attr(cmd['mode'], cmd['cmd'], 'description_ja' if is_japan else 'description_en')),
+                                description=description + str(options.get_cmd_attr(cmd['mode'], cmd['cmd'], 'description_ja' if is_japan else 'description_en')),
                                 tag=cmd.get('tag','')))
             cmd_list = ret
         except Exception as e:
@@ -391,8 +392,8 @@ class ToolListProvider(Provider):
         _tools_fns = [tool.name for tool in ret_tools]
         # ユーザーコマンドの定義を関数として生成
         for opt in cmd_list:
-            func_name = opt['title']
-            mode, cmd, description = opt['mode'], opt['cmd'], opt['description'] if 'description' in opt and opt['description'] else ''
+            func_name = opt.get('title','') or f"{mode}_{cmd}"
+            mode, cmd, description = opt.get('mode') or '', opt.get('cmd') or '', opt.get('description') or ''
             # ユーザーコマンドもfeatures.ymlの定義に従って実行許可するかどうか。
             #if not options.get_cmd_attr(mode, cmd, 'use_agent'):
             #    continue

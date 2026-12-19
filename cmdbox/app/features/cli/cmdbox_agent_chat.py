@@ -12,6 +12,7 @@ import inspect
 import json
 import logging
 import pydantic
+import time
 
 
 class AgentOutputContent(pydantic.BaseModel):
@@ -320,7 +321,33 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
         'final answer in the specified schema format.'
     )
 
-    def create_agent_before_model_callback(self, llm_conf:Dict[str, Any]) -> Optional[Callable]:
+    def create_agent_before_agent_callback(self, agent_conf:Dict[str, Any], profiler:Any=None) -> Optional[Callable]:
+        """
+        Agentに設定する before_agent_callback を作成します。
+
+        Args:
+            agent_conf (Dict[str, Any]): Agent設定
+            profiler (Any, optional): プロファイラ
+
+        Returns:
+            Optional[Callable]: before_agent_callback。必要なければ None
+        """
+        return profiler.before_agent if profiler else None
+
+    def create_agent_after_agent_callback(self, agent_conf:Dict[str, Any], profiler:Any=None) -> Optional[Callable]:
+        """
+        Agentに設定する after_agent_callback を作成します。
+
+        Args:
+            agent_conf (Dict[str, Any]): Agent設定
+            profiler (Any, optional): プロファイラ
+
+        Returns:
+            Optional[Callable]: after_agent_callback。必要なければ None
+        """
+        return profiler.after_agent if profiler else None
+
+    def create_agent_before_model_callback(self, llm_conf:Dict[str, Any], profiler:Any=None) -> Optional[Callable]:
         """
         Agentに設定する before_model_callback を作成します。
 
@@ -337,11 +364,12 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
             Optional[Callable]: before_model_callback。切り替え不要なら None
         """
         if self.supports_native_output_schema_with_tools(llm_conf):
-            return None
+            return profiler and profiler.before_model
         from google.adk.tools.set_model_response_tool import SetModelResponseTool
         output_schema = self.create_agent_output_schema()
 
         def swap_native_output_schema_to_tool(callback_context:Any, llm_request:Any) -> None:
+            profiler and profiler.before_model(callback_context, llm_request)
             config = getattr(llm_request, 'config', None)
             if config is None or config.response_schema is None:
                 # native 経路が選ばれていない = google-adk 側が既に tool 経路を組んでいる
@@ -354,6 +382,45 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
             return None
 
         return swap_native_output_schema_to_tool
+
+    def create_agent_after_model_callback(self, llm_conf:Dict[str, Any], profiler:Any=None) -> Optional[Callable]:
+        """
+        Agentに設定する after_model_callback を作成します。
+
+        Args:
+            llm_conf (Dict[str, Any]): LLM設定
+            profiler (Any, optional): プロファイラ
+
+        Returns:
+            Optional[Callable]: after_model_callback。必要なければ None
+        """
+        return profiler.after_model if profiler else None
+
+    def create_agent_before_tool_callback(self, mcpsv_confs:List[Dict[str, Any]], profiler:Any=None) -> Optional[Callable]:
+        """
+        Agentに設定する before_tool_callback を作成します。
+
+        Args:
+            mcpsv_confs (List[Dict[str, Any]]): MCPサーバー設定リスト
+            profiler (Any, optional): プロファイラ
+
+        Returns:
+            Optional[Callable]: before_tool_callback。必要なければ None
+        """
+        return profiler.before_tool if profiler else None
+
+    def create_agent_after_tool_callback(self, mcpsv_confs:List[Dict[str, Any]], profiler:Any=None) -> Optional[Callable]:
+        """
+        Agentに設定する after_tool_callback を作成します。
+
+        Args:
+            mcpsv_confs (List[Dict[str, Any]]): MCPサーバー設定リスト
+            profiler (Any, optional): プロファイラ
+
+        Returns:
+            Optional[Callable]: after_tool_callback。必要なければ None
+        """
+        return profiler.after_tool if profiler else None
 
     def create_agent(self, *, logger:logging.Logger, data_dir:Path, disable_remote_agent:bool,
                      agent_conf:Dict[str, Any], llm_conf:Dict[str, Any], mcpsv_confs:List[Dict[str, Any]],
@@ -391,9 +458,6 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
         if logger.level == logging.DEBUG:
             logger.debug(f"google-adk loading..")
         from google.adk.agents import Agent as AdkAgent
-        # App name mismatch警告を回避するためのラッパークラス
-        class Agent(AdkAgent):
-            pass
 
         if logger.level == logging.DEBUG:
             logger.debug(f"litellm loading..")
@@ -445,6 +509,7 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
         llmprov = llm_conf.get('llmprov', None)
         reasoning_effort = self.get_reasoning_effort(agent_conf, payload)
         planner = self.create_agent_planner(agent_conf, llm_conf, reasoning_effort)
+        profiler = self.create_agent_profiler(logger, agent_conf)
         if agent_type == 'remote' and not disable_remote_agent:
             from google.adk.agents.remote_a2a_agent import RemoteA2aAgent, AGENT_CARD_WELL_KNOWN_PATH
             from a2a.client.client_factory import ClientConfig, ClientFactory
@@ -485,7 +550,7 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
             if llmmodel is None: raise ValueError("llmmodel is required.")
             if llmapikey is None: raise ValueError("llmapikey is required.")
             tools = self.create_agent_tools(logger, data_dir, agent_conf, mcpsv_confs, payload)
-            agent = Agent(
+            agent = AdkAgent(
                 name=agent_name,
                 model=lite_llm.LiteLlm(
                     model=llmmodel,
@@ -499,7 +564,12 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
                 tools=tools,
                 sub_agents=subagents,
                 output_schema=self.create_agent_output_schema(),
-                before_model_callback=self.create_agent_before_model_callback(llm_conf),
+                before_agent_callback=self.create_agent_before_agent_callback(agent_conf, profiler=profiler),
+                after_agent_callback=self.create_agent_after_agent_callback(agent_conf, profiler=profiler),
+                before_model_callback=self.create_agent_before_model_callback(llm_conf, profiler=profiler),
+                after_model_callback=self.create_agent_after_model_callback(llm_conf, profiler=profiler),
+                before_tool_callback=self.create_agent_before_tool_callback(mcpsv_confs, profiler=profiler),
+                after_tool_callback=self.create_agent_after_tool_callback(mcpsv_confs, profiler=profiler),
             )
         elif llmprov == 'azureopenai':
             llmmodel = llm_conf.get('llmmodel', None)
@@ -515,7 +585,7 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
             if not llmmodel.startswith("azure/"):
                 llmmodel = f"azure/{llmmodel}"
             tools = self.create_agent_tools(logger, data_dir, agent_conf, mcpsv_confs, payload)
-            agent = Agent(
+            agent = AdkAgent(
                 name=agent_name,
                 model=lite_llm.LiteLlm(
                     model=llmmodel,
@@ -531,7 +601,12 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
                 tools=tools,
                 sub_agents=subagents,
                 output_schema=self.create_agent_output_schema(),
-                before_model_callback=self.create_agent_before_model_callback(llm_conf),
+                before_agent_callback=self.create_agent_before_agent_callback(agent_conf, profiler=profiler),
+                after_agent_callback=self.create_agent_after_agent_callback(agent_conf, profiler=profiler),
+                before_model_callback=self.create_agent_before_model_callback(llm_conf, profiler=profiler),
+                after_model_callback=self.create_agent_after_model_callback(llm_conf, profiler=profiler),
+                before_tool_callback=self.create_agent_before_tool_callback(mcpsv_confs, profiler=profiler),
+                after_tool_callback=self.create_agent_after_tool_callback(mcpsv_confs, profiler=profiler),
             )
         elif llmprov == 'vertexai':
             llmprojectid = llm_conf.get('llmprojectid', None)
@@ -545,7 +620,7 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
             if llmlocation is None: raise ValueError("llmlocation is required.")
             if llmsvaccountfile_data is None: raise ValueError("llmsvaccountfile_data is required.")
             tools = self.create_agent_tools(logger, data_dir, agent_conf, mcpsv_confs, payload)
-            agent = Agent(
+            agent = AdkAgent(
                 name=agent_name,
                 model=lite_llm.LiteLlm(
                     model=llmmodel,
@@ -562,7 +637,12 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
                 tools=tools,
                 sub_agents=subagents,
                 output_schema=self.create_agent_output_schema(),
-                before_model_callback=self.create_agent_before_model_callback(llm_conf),
+                before_agent_callback=self.create_agent_before_agent_callback(agent_conf, profiler=profiler),
+                after_agent_callback=self.create_agent_after_agent_callback(agent_conf, profiler=profiler),
+                before_model_callback=self.create_agent_before_model_callback(llm_conf, profiler=profiler),
+                after_model_callback=self.create_agent_after_model_callback(llm_conf, profiler=profiler),
+                before_tool_callback=self.create_agent_before_tool_callback(mcpsv_confs, profiler=profiler),
+                after_tool_callback=self.create_agent_after_tool_callback(mcpsv_confs, profiler=profiler),
             )
         elif llmprov == 'ollama':
             llmmodel = llm_conf.get('llmmodel', None)
@@ -571,7 +651,7 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
             if llmmodel is None: raise ValueError("llmmodel is required.")
             if llmendpoint is None: raise ValueError("llmendpoint is required.")
             tools = self.create_agent_tools(logger, data_dir, agent_conf, mcpsv_confs, payload)
-            agent = Agent(
+            agent = AdkAgent(
                 name=agent_name,
                 model=lite_llm.LiteLlm(
                     model=f"ollama/{llmmodel}",
@@ -586,32 +666,12 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
                 tools=tools,
                 sub_agents=subagents,
                 output_schema=self.create_agent_output_schema(),
-                before_model_callback=self.create_agent_before_model_callback(llm_conf),
-            )
-        elif llmprov == 'proxy':
-            llmmodel = llm_conf.get('llmmodel', None)
-            llmapikey = llm_conf.get('llmapikey', None)
-            llmendpoint = llm_conf.get('llmendpoint', None)
-            if llmmodel is None: raise ValueError("llmmodel is required.")
-            if llmendpoint is None: raise ValueError("llmendpoint is required.")
-            if llmapikey is None: raise ValueError("llmapikey is required.")
-            tools = self.create_agent_tools(logger, data_dir, agent_conf, mcpsv_confs, payload)
-            agent = Agent(
-                name=agent_name,
-                model=lite_llm.LiteLlm(
-                    model=f"litellm_proxy/{llmmodel}",
-                    api_base=llmendpoint,
-                    api_key=llmapikey,
-                    stream=True,
-                ),
-                description=description,
-                instruction=instruction,
-                mode=agent_conf.get('subagent_mode', None),
-                planner=planner,
-                tools=tools,
-                sub_agents=subagents,
-                output_schema=self.create_agent_output_schema(),
-                before_model_callback=self.create_agent_before_model_callback(llm_conf),
+                before_agent_callback=self.create_agent_before_agent_callback(agent_conf, profiler=profiler),
+                after_agent_callback=self.create_agent_after_agent_callback(agent_conf, profiler=profiler),
+                before_model_callback=self.create_agent_before_model_callback(llm_conf, profiler=profiler),
+                after_model_callback=self.create_agent_after_model_callback(llm_conf, profiler=profiler),
+                before_tool_callback=self.create_agent_before_tool_callback(mcpsv_confs, profiler=profiler),
+                after_tool_callback=self.create_agent_after_tool_callback(mcpsv_confs, profiler=profiler),
             )
         elif disable_remote_agent:
             return None
@@ -985,6 +1045,7 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
         chat_ctx = None
         agent = None
         try:
+            start_tp = time.perf_counter()
             payload = json.loads(convert.b64str2str(msg[2]))
             runner_name = payload.get('runner_name')
             user_name = payload.get('user_name', 'unknown')
@@ -1014,30 +1075,51 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
             agent = self.create_agent(logger=logger, data_dir=data_dir, disable_remote_agent=False,
                                         agent_conf=agent_conf, llm_conf=llm_conf, mcpsv_confs=mcpsv_confs,
                                         payload=payload)
+            if logger.level == logging.DEBUG:
+                logger.debug(f"Setup Agent({time.perf_counter() - start_tp:.3f}s)")
+                start_tp = time.perf_counter()
             # セッションサービスを作成する
             session_service = self.create_session_service(logger=logger, data_dir=data_dir, ds_conf=ds_conf)
             # セッションを作成する
             agent_session = await self.create_agent_session(session_service=session_service, runner_name=runner_name,
                                                             user_name=user_name, session_id=session_id)
+            if logger.level == logging.DEBUG:
+                logger.debug(f"Setup sess ({time.perf_counter() - start_tp:.3f}s)")
+                start_tp = time.perf_counter()
             # Runner用のプラグインを作成する
             plugins = await self.create_runner_plugin(logger=logger, data_dir=data_dir,
                                                       redis_cli=redis_cli, payload=payload,
                                                       agent_session=agent_session, reskey=reskey)
+            if logger.level == logging.DEBUG:
+                logger.debug(f"Setup plug ({time.perf_counter() - start_tp:.3f}s)")
+                start_tp = time.perf_counter()
             # Artifactサービスを作成する
             artifact_root_dir = data_dir / '.users' / user_name / 'artifacts' / runner_name
             artifact_service = self.create_artifact_service(logger=logger, artifact_root_dir=artifact_root_dir)
+            if logger.level == logging.DEBUG:
+                logger.debug(f"Setup art  ({time.perf_counter() - start_tp:.3f}s)")
+                start_tp = time.perf_counter()
             # Runnerを作成する
             runner = self._create_runner(logger=logger, data_dir=data_dir, runner_conf=runner_conf,
                                          agent=agent, session_service=session_service,
                                          plugins=plugins, artifact_service=artifact_service)
+            if logger.level == logging.DEBUG:
+                logger.debug(f"Setup run  ({time.perf_counter() - start_tp:.3f}s)")
+                start_tp = time.perf_counter()
             # TTSエンジンのセットアップ
             enable_tts, tts_engine_obj = self._setup_tts_engine(logger, data_dir, payload, runner_conf)
+            if logger.level == logging.DEBUG:
+                logger.debug(f"Setup TTS  ({time.perf_counter() - start_tp:.3f}s)")
+                start_tp = time.perf_counter()
             # Agentに送信するメッセージを作成
             from google.genai import types
             content = types.Content(role='user', parts=[types.Part(text=message)])
             # チャットを実行する
             chat_ctx = await self.before_chat_run(logger=logger, data_dir=data_dir, redis_cli=redis_cli,
                                                   payload=payload, agent_session=agent_session, reskey=reskey)
+            if logger.level == logging.DEBUG:
+                logger.debug(f"Setup ctx  ({time.perf_counter() - start_tp:.3f}s)")
+                start_tp = time.perf_counter()
             await self._svrun_chat_exec(redis_cli, payload, runner, agent_session, content,
                                         enable_tts, tts_engine_obj, reskey, chat_ctx=chat_ctx)
             st = await self.after_chat_run(logger=logger, data_dir=data_dir, redis_cli=redis_cli,
@@ -1072,7 +1154,7 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
                         close = getattr(client, 'close', None) or getattr(client, 'aclose', None)
                         if close is not None:
                             ret = close()
-                            if inspect.iscoroutinefunction(ret):
+                            if inspect.iscoroutinefunction(ret) or inspect.isawaitable(ret):
                                 await ret
                     except Exception as e:
                         logger.debug(f"Error closing litellm client: {e}")
@@ -1158,7 +1240,7 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
                 # TTSモデルの準備
                 tts_engine_obj = cmdbox_tts_say.TtsSay.tts_start(data_dir, tts_engine, voicevox_model)
             except Exception as e:
-                logger.warning(f"Failed to prepare TTS model: {e}", exc_info=True)
+                logger.warning(f"Failed to prepare TTS model: {e}")
                 enable_tts = False
                 return enable_tts, None
         return enable_tts, tts_engine_obj
@@ -1221,6 +1303,7 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
         user_name = payload.get('user_name')
         a2asv_apikey = payload.get('a2asv_apikey')
         mcpserver_apikey = payload.get('mcpserver_apikey')
+        start_tp = time.perf_counter()
 
         from google.adk.agents.run_config import RunConfig, StreamingMode
         from google.adk.events import Event
@@ -1235,13 +1318,21 @@ class AgentChat(agant_base.AgentBase, validator.Validator, limiter.LimitedFeatur
             client_only=False)
         self._options.audit_exec(audit_args, body=content.to_json_dict(),
                                 audit_type=self._options.AT_USER, user=user_name)
+        if redis_cli.logger.level == logging.DEBUG:
+            redis_cli.logger.debug(f"Setup meg  ({time.perf_counter() - start_tp:.3f}s)")
+            start_tp = time.perf_counter()
         async with aclosing(runner.run_async(user_id=user_name,
                                                 session_id=agent_session.id,
                                                 new_message=content,
                                                 state_delta=None,
                                                 run_config=run_config)) as run_iter:
             try:
+                turn_idx = 0
                 async for event in run_iter:
+                    if turn_idx==0 and redis_cli.logger.level == logging.DEBUG:
+                        redis_cli.logger.debug(f"Planning   ({time.perf_counter() - start_tp:.3f}s)")
+                        start_tp = time.perf_counter()
+                    turn_idx += 1
                     ev:Event = event
                     outputs = dict(success=dict(),)
                     success = outputs['success']

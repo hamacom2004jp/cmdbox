@@ -311,8 +311,8 @@ class TtsSay(feature.ResultEdgeFeature, validator.Validator, limiter.LimitedFeat
                 redis_cli.rpush(reskey, msg)
                 return rescode
         except Exception as e:
-            logger.warning(f"Failed to say: {e}", exc_info=True)
-            redis_cli.rpush(reskey, dict(warn=f"Failed to say: {e}"))
+            logger.warning(f"Skipped to say: {e}")
+            redis_cli.rpush(reskey, dict(warn=f"Skipped to say: {e}"))
             return self.RESP_WARN
         finally:
             if tts_engine_obj is not None:

@@ -2542,7 +2542,7 @@ cmdbox.add_form_func = (i, cmd_modal, row_content, row, next_elem, lcolsize=12, 
             const pid = select.attr('id');
             selected_options.empty();
             // 全選択・全解除ボタンを追加
-            label.removeClass('text-decoration-underline').find('span').addClass('text-decoration-underline');
+            label.removeClass('text-decoration-underline').find('span');
             label.find('.mlist_bots').remove();
             const bots = $(`<div class="mlist_bots d-flex mt-2"></div>`).appendTo(label);
             const all_btn = $(`<button class="btn btn-sm btn-outline-secondary me-1" type="button">All</button>`).appendTo(bots);
@@ -2604,8 +2604,6 @@ cmdbox.add_form_func = (i, cmd_modal, row_content, row, next_elem, lcolsize=12, 
     if (row.hide) {
         if (row_content.find('.row_content_hide').is(':hidden')) elem.hide();
         elem.addClass('row_content_hide');
-    } else {
-        title.addClass('text-decoration-underline');
     }
     if (row.opt=='help') {
         elem.find(':input').prop('disabled', true);

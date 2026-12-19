@@ -189,6 +189,11 @@ class WebStart(feature.UnsupportEdgeFeature, validator.Validator):
             args.ssl_cert = None if args.ssl_cert is None else Path(args.ssl_cert)
             args.ssl_key = None if args.ssl_key is None else Path(args.ssl_key)
             args.ssl_ca_certs = None if args.ssl_ca_certs is None else Path(args.ssl_ca_certs)
+            # web開始前にserver側のagent関連モジュールをウォームアップを要求する
+            agent_warmup = Options.getInstance(self.appcls, self.ver).get_cmd_feature("agent", "agent_warmup")
+            common.exec_sync(agent_warmup.apprun, logger, args, tm, pf, False)
+            agent_warmup.apprun(logger, args, tm, pf)
+            # webの開始
             self.start(w, logger, args)
             msg = dict(success="web complate.")
             return self.RESP_SUCCESS, msg, w

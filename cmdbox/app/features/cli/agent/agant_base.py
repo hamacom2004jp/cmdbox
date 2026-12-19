@@ -2,12 +2,12 @@ from cmdbox.app import common, client, feature, options
 from cmdbox.app.commons import convert
 from cmdbox.app.features.cli import cmdbox_llm_chat, cmdbox_datasource_load
 from pathlib import Path
-from typing import Dict, Any, Tuple, List, Union
+from typing import Dict, Any, Tuple, List, Optional, Union
+import asyncio
 import logging
 import json
 import sys
-import re
-import asyncio
+import time
 
 
 class AgentBase(feature.ResultEdgeFeature):
@@ -257,6 +257,57 @@ All incoming requests must be processed in the following order:
             # セッションが１件もない場合はNotImplementedErrorが発生することがある
             session = await session_service.create_session(app_name=runner_name, user_id=user_name, session_id=session_id)
             return session
+
+    def create_agent_profiler(self, logger:logging.Logger, agent_conf:Dict[str, Any]):
+        from google.adk.agents.callback_context import CallbackContext
+        from google.adk.models import LlmRequest, LlmResponse
+        from google.adk.tools.base_tool import BaseTool
+        from google.adk.tools.tool_context import ToolContext
+        class AdkProfiler:
+            def __init__(self, logger:logging.Logger):
+                self._timers:Dict[str, float] = {}
+                self._logger = logger
+            def _start(self, key:str):
+                self._timers[key] = time.perf_counter()
+                return self._timers[key]
+            def _stop(self, key:str):
+                start = self._timers.get(key)
+                return time.perf_counter() - start if start is not None else 0.0
+            def before_agent(self, callback_context:CallbackContext) -> Optional[Any]:
+                key = f"{callback_context.agent_name}:{callback_context.session.id}"
+                elapsed = self._stop(key)
+                self._logger.debug(f"Agent start({elapsed:.3f}s): {key}")
+                self._start(key)
+                return None
+            def after_agent(self, callback_context:CallbackContext) -> Optional[Any]:
+                key = f"{callback_context.agent_name}:{callback_context.session.id}"
+                elapsed = self._stop(key)
+                self._logger.debug(f"Agent end  ({elapsed:.3f}s): {key}")
+                return None
+            def before_model(self, callback_context:CallbackContext, llm_request: LlmRequest) -> Optional[Any]:
+                key = f"{callback_context.agent_name}:{callback_context.session.id}"
+                elapsed = self._stop(key)
+                self._logger.debug(f"Model start({elapsed:.3f}s): {key}")
+                self._start(key)
+                return None
+            def after_model(self, callback_context:CallbackContext, llm_response: LlmResponse) -> Optional[Any]:
+                key = f"{callback_context.agent_name}:{callback_context.session.id}"
+                elapsed = self._stop(key)
+                res_size = len(llm_response.content.parts) if llm_response.content and llm_response.content.parts else 0
+                self._logger.debug(f"Model end  ({elapsed:.3f}s): {key}, res_size={res_size}")
+                return None
+            def before_tool(self, tool:BaseTool, args:Dict[str, Any], tool_context:ToolContext) -> Optional[Any]:
+                key = f"{tool.name}:{id(args)}"
+                elapsed = self._stop(key)
+                self._logger.debug(f"Tool start ({elapsed:.3f}s): {key}")
+                self._start(key)
+                return None
+            def after_tool(self, tool:BaseTool, args:Dict[str, Any], tool_context:ToolContext, tool_response:Dict) -> Optional[Any]:
+                key = f"{tool.name}:{id(args)}"
+                elapsed = self._stop(key)
+                self._logger.debug(f"Tool end   ({elapsed:.3f}s): {key}")
+                return None
+        return AdkProfiler(logger)
 
     def apply_prompt_param(self, text: str, prompt_param: Dict[str, Any]) -> str:
         """

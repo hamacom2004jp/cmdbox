@@ -106,10 +106,11 @@ class CmdList(feature.OneshotResultEdgeFeature, validator.Validator, testable.Un
                                             opt=args.__dict__, user_name="unknown", user_session=user_session, logger=logger,
                                             appcls=self.appcls, ver=self.ver, language=self.language):
                 continue
+            description = r.get('description','') or ''
             row = dict(title=r.get('title',''),
                        mode=r['mode'],
                        cmd=r['cmd'],
-                       description=r.get('description','') + str(options.get_cmd_attr(r['mode'], r['cmd'], 'description_ja' if is_japan else 'description_en')),
+                       description=description + str(options.get_cmd_attr(r['mode'], r['cmd'], 'description_ja' if is_japan else 'description_en')),
                        tag=r.get('tag',[]))
             ret_list.append(row)
         ret = dict(success=dict(data=ret_list))
