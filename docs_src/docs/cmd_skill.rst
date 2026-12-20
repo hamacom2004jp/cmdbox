@@ -83,12 +83,6 @@ skill ( install ) : ``cmdbox -m skill -c install <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
     "--skill_file <skill_file>","file","","required","","","Specify the skill zip file to install."
     "--skill_name <skill_name>","str","","required","","","Specify destination skill name. If omitted, inferred from zip name."
@@ -150,12 +144,6 @@ skill ( list ) : ``cmdbox -m skill -c list <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
     "--kwd <kwd>","str","","","","","Specify the name of the skill you want to search for. The search will be performed using grep."
 
@@ -217,12 +205,6 @@ skill ( uninstall ) : ``cmdbox -m skill -c uninstall <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
     "--skill_name <skill_name>","str","","required","","","Specify skill name to uninstall."
 

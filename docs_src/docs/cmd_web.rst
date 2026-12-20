@@ -16,14 +16,7 @@ web ( apikey_add ) : ``cmdbox -m web -c apikey_add <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--user_id <user_id>","str","","required","","","Specify the target user ID."
     "--user_name <user_name>","str","","required","","","Specify the target user name."
     "--apikey_name <apikey_name>","str","","required","","","Specify the ApiKey name for this user."
@@ -83,14 +76,7 @@ web ( apikey_del ) : ``cmdbox -m web -c apikey_del <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--user_name <user_name>","str","","required","","","Specify the target user name."
     "--user_id <user_id>","str","","required","","","Specify the target user ID."
     "--apikey_name <apikey_name>","str","","required","","","Specify the ApiKey name for this user."
@@ -272,14 +258,7 @@ web ( group_add ) : ``cmdbox -m web -c group_add <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--group_id <group_id>","str","","required","","","Specify the group ID. Do not duplicate other groups."
     "--group_name <group_name>","str","","required","","","Specify a group name. Do not duplicate other groups."
     "--group_home <group_home>","str","","required","","","Specify the home directory for the group."
@@ -339,14 +318,7 @@ web ( group_del ) : ``cmdbox -m web -c group_del <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--group_id <group_id>","str","","required","","","Specify the group ID. Do not duplicate other groups."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
 
@@ -402,14 +374,7 @@ web ( group_edit ) : ``cmdbox -m web -c group_edit <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--group_id <group_id>","str","","required","","","Specify the group ID. Do not duplicate other groups."
     "--group_name <group_name>","str","","required","","","Specify a group name. Do not duplicate other groups."
     "--group_parent <group_parent>","str","","","","","Specifies the parent group name."
@@ -468,14 +433,7 @@ web ( group_list ) : ``cmdbox -m web -c group_list <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--group_name <group_name>","str","","","","","Retrieved by specifying a group name. If omitted, all groups are retrieved."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
     "--ret_hidden <ret_hidden>","bool","","","False","True | False","Specify whether to return groups with the hidden setting enabled. If omitted, it is False."
@@ -543,14 +501,7 @@ web ( session_list ) : ``cmdbox -m web -c session_list <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
 
 **Output Schema**
@@ -627,14 +578,7 @@ web ( start ) : ``cmdbox -m web -c start <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--allow_host <allow_host>","str","","","0.0.0.0","","If omitted, `0.0.0.0` is used."
     "--listen_port <listen_port>","int","","","8081","","If omitted, `8081` is used."
     "--ssl_listen_port <ssl_listen_port>","int","","","8443","","If omitted, `8443` is used."
@@ -774,14 +718,7 @@ web ( totp_del ) : ``cmdbox -m web -c totp_del <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--user_name <user_name>","str","","required","","","Specify a user name."
     "--user_pass <user_pass>","passwd","","","","","Specify the user password.This step can be omitted if the user performing the action holds the `PFMASTER` or `USERADMIN` role."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
@@ -841,14 +778,7 @@ web ( totp_list ) : ``cmdbox -m web -c totp_list <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--user_name <user_name>","str","","","","","Specify a user name. If omitted, all users are targeted."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
 
@@ -910,14 +840,7 @@ web ( totp_load ) : ``cmdbox -m web -c totp_load <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--user_name <user_name>","str","","required","","","Specify a user name."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
 
@@ -984,14 +907,7 @@ web ( totp_save ) : ``cmdbox -m web -c totp_save <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--user_name <user_name>","str","","required","","","Specify a user name. Do not duplicate other users."
     "--user_pass <user_pass>","passwd","","required","","","Specify the user password."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
@@ -1053,14 +969,7 @@ web ( totp_valid ) : ``cmdbox -m web -c totp_valid <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--user_name <user_name>","str","","required","","","Specify a user name."
     "--totp_code <totp_code>","str","","required","","","Specify the TOTP code (6 digits) to validate."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
@@ -1120,14 +1029,7 @@ web ( user_add ) : ``cmdbox -m web -c user_add <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--user_id <user_id>","int","","required","","","Specify the user ID. Do not duplicate other users."
     "--user_name <user_name>","str","","required","","","Specify a user name. Do not duplicate other users."
     "--user_pass <user_pass>","str","","","","","Specify the user password."
@@ -1190,14 +1092,7 @@ web ( user_del ) : ``cmdbox -m web -c user_del <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--user_id <user_id>","int","","required","","","Specify the user ID."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
 
@@ -1253,14 +1148,7 @@ web ( user_edit ) : ``cmdbox -m web -c user_edit <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--user_id <user_id>","int","","required","","","Specify the user ID."
     "--user_name <user_name>","str","","required","","","Specify a user name. Do not duplicate other users."
     "--user_pass <user_pass>","str","","","","","Specify the user password."
@@ -1323,14 +1211,7 @@ web ( user_list ) : ``cmdbox -m web -c user_list <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--user_name <user_name>","str","","","","","Retrieved by specifying a user name. If omitted, all users are retrieved."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
 

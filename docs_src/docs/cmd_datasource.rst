@@ -16,13 +16,6 @@ datasource ( data_delete ) : ``cmdbox -m datasource -c data_delete <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--dsname <dsname>","str","","required","","","Specify the identifier name of the target datasource."
     "--schema <schema>","str","","","","","Specify the schema name. If omitted, the operation is performed without a schema."
     "--tblname <tblname>","str","","required","","","Specify the target table name."
@@ -80,13 +73,6 @@ datasource ( data_insert ) : ``cmdbox -m datasource -c data_insert <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--dsname <dsname>","str","","required","","","Specify the identifier name of the target datasource."
     "--schema <schema>","str","","","","","Specify the schema name. If omitted, the operation is performed without a schema."
     "--tblname <tblname>","str","","required","","","Specify the target table name."
@@ -144,13 +130,6 @@ datasource ( data_select ) : ``cmdbox -m datasource -c data_select <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--dsname <dsname>","str","","required","","","Specify the identifier name of the target datasource."
     "--schema <schema>","str","","","","","Specify the schema name. If omitted, the operation is performed without a schema."
     "--tblname <tblname>","str","","required","","","Specify the target table name."
@@ -214,13 +193,6 @@ datasource ( data_update ) : ``cmdbox -m datasource -c data_update <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--dsname <dsname>","str","","required","","","Specify the identifier name of the target datasource."
     "--schema <schema>","str","","","","","Specify the schema name. If omitted, the operation is performed without a schema."
     "--tblname <tblname>","str","","required","","","Specify the target table name."
@@ -279,13 +251,6 @@ datasource ( del ) : ``cmdbox -m datasource -c del <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--dsname <dsname>","str","","required","","","Specify the identifier name of the datasource configuration to delete."
 
 **Output Schema**
@@ -340,13 +305,6 @@ datasource ( idx_create ) : ``cmdbox -m datasource -c idx_create <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--dsname <dsname>","str","","required","","","Specify the identifier name of the target datasource."
     "--schema <schema>","str","","","","","Specify the schema name. If omitted, the operation is performed without a schema."
     "--tblname <tblname>","str","","required","","","Specify the table name on which to create the index."
@@ -407,13 +365,6 @@ datasource ( idx_drop ) : ``cmdbox -m datasource -c idx_drop <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--dsname <dsname>","str","","required","","","Specify the identifier name of the target datasource."
     "--schema <schema>","str","","","","","Specify the schema name. If omitted, the operation is performed without a schema."
     "--idxname <idxname>","str","","required","","","Specify the index name to drop."
@@ -471,13 +422,6 @@ datasource ( list ) : ``cmdbox -m datasource -c list <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--kwd <kwd>","str","","","","","Specify the identifier name to search for. Searches for partial matches."
 
 **Output Schema**
@@ -541,13 +485,6 @@ datasource ( load ) : ``cmdbox -m datasource -c load <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--dsname <dsname>","str","","required","","","Specify the identifier name of the datasource configuration to load."
 
 **Output Schema**
@@ -625,13 +562,6 @@ datasource ( save ) : ``cmdbox -m datasource -c save <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--dsname <dsname>","str","","required","","","Specify the identifier name of the datasource connection configuration."
     "--dbtype <dbtype>","str","","required","sqlite","postgresql | sqlite","Specify the database type."
     "--scope <scope>","str","","required","server","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
@@ -695,13 +625,6 @@ datasource ( tbl_create ) : ``cmdbox -m datasource -c tbl_create <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--dsname <dsname>","str","","required","","","Specify the identifier name of the target datasource."
     "--schema <schema>","str","","","","","Specify the schema name. If omitted, the operation is performed without a schema."
     "--tblname <tblname>","str","","required","","","Specify the table name to create."
@@ -760,13 +683,6 @@ datasource ( tbl_drop ) : ``cmdbox -m datasource -c tbl_drop <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--dsname <dsname>","str","","required","","","Specify the identifier name of the target datasource."
     "--schema <schema>","str","","","","","Specify the schema name. If omitted, the operation is performed without a schema."
     "--tblname <tblname>","str","","required","","","Specify the table name to drop."

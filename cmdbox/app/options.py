@@ -10,6 +10,7 @@ from typing import List, Dict, Any
 import argparse
 import functools
 import logging
+import os
 import re
 import shlex
 import uuid
@@ -54,6 +55,10 @@ class Options:
         self.audit_loaded = False
         self.agentrule_loaded = False
         self._package_names = []
+        self.default_host:str = os.environ.get('REDIS_HOST', 'localhost')
+        self.default_port:int = int(os.environ.get('REDIS_PORT', '6379'))
+        self.default_pass:str = os.environ.get('REDIS_PASSWORD', 'password')
+        self.default_svname:str = os.environ.get('SVNAME', ver.__appid__)
         self.init_options()
 
     def get_mode_keys(self) -> List[str]:
@@ -272,143 +277,148 @@ class Options:
 
     def init_options(self):
         self._options = dict()
-        self._options["version"] = dict(
-            short="v", type=Options.T_BOOL, default=None, required=False, multi=False, hide=True, choice=None,
-            description_ja="バージョン表示",
-            description_en="Display version")
-        self._options["useopt"] = dict(
-            short="u", type=Options.T_STR, default=None, required=False, multi=False, hide=True, choice=None,
-            description_ja="オプションが保存されているファイルを指定します。",
-            description_en="Specify the file where the options are saved.")
-        self._options["saveopt"] = dict(
-            short="s", type=Options.T_BOOL, default=None, required=False, multi=False, hide=True, choice=[True, False],
-            description_ja="指定しているオプションを `-u` で指定したファイルに保存します。",
-            description_en="Save the specified options to the file specified by `-u`.")
-        self._options["debug"] = dict(
-            short="d", type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False], web="readonly",
-            description_ja="デバックモードで起動します。",
-            description_en="Starts in debug mode.")
-        self._options["debug_attach"] = dict(
-            short="debug_attach", type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False],
-            description_ja="デバックプロセスへのアタッチを有効にするかどうかを指定します。",
-            description_en="Specify whether to enable attaching to the debug process.")
-        self._options["debug_attach_port"] = dict(
-            short="debug_attach_port", type=Options.T_INT, default=5678, required=False, multi=False, hide=True, choice=None,
-            description_ja="デバックプロセスにアタッチするポート番号を指定します。",
-            description_en="Specify the port number to attach to the debug process.")
-        self._options["format"] = dict(
-            short="f", type=Options.T_BOOL, default=None, required=False, multi=False, hide=True, choice=None,
-            description_ja="処理結果を見やすい形式で出力します。指定しない場合json形式で出力します。",
-            description_en="Output the processing result in an easy-to-read format. If not specified, output in json format.",)
         self._options["mode"] = dict(
-            short="m", type=Options.T_STR, default=None, required=True, multi=False, hide=True, choice=[],
+            opt="mode", short="m", type=Options.T_STR, default=None, required=True, multi=False, hide=True, choice=[],
             description_ja="起動モードを指定します。",
             description_en="Specify the startup mode.",)
         self._options["cmd"] = dict(
-            short="c", type=Options.T_STR, default=None, required=True, multi=False, hide=True, choice=[],
+            opt="cmd", short="c", type=Options.T_STR, default=None, required=True, multi=False, hide=True, choice=[],
             description_ja="コマンドを指定します。",
             description_en="Specify the command.",)
+        self._options["version"] = dict(
+            opt="version", short="v", type=Options.T_BOOL, default=None, required=False, multi=False, hide=True, choice=None,
+            description_ja="バージョン表示",
+            description_en="Display version")
+        self._options["useopt"] = dict(
+            opt="useopt", short="u", type=Options.T_STR, default=None, required=False, multi=False, hide=True, choice=None,
+            description_ja="オプションが保存されているファイルを指定します。",
+            description_en="Specify the file where the options are saved.")
+        self._options["saveopt"] = dict(
+            opt="saveopt", short="s", type=Options.T_BOOL, default=None, required=False, multi=False, hide=True, choice=[True, False],
+            description_ja="指定しているオプションを `-u` で指定したファイルに保存します。",
+            description_en="Save the specified options to the file specified by `-u`.")
+        self._options["debug"] = dict(
+            opt="debug", short="d", type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False], web="readonly",
+            description_ja="デバックモードで起動します。",
+            description_en="Starts in debug mode.")
+        self._options["format"] = dict(
+            opt="format", short="f", type=Options.T_BOOL, default=None, required=False, multi=False, hide=True, choice=None,
+            description_ja="処理結果を見やすい形式で出力します。指定しない場合json形式で出力します。",
+            description_en="Output the processing result in an easy-to-read format. If not specified, output in json format.",)
+        self._options["tag"] = dict(
+            opt="tag", short="t", type=Options.T_STR, default=None, required=False, multi=True, hide=True, choice=None,
+            description_ja="このコマンドのタグを指定します。",
+            description_en="Specify the tag for this command.")
+        self._options["host"] = dict(
+            opt="host", type=Options.T_STR, default=self.default_host, required=True, multi=False, hide=True, choice=None, web="mask",
+            description_ja="Redisサーバーのサービスホストを指定します。",
+            description_en="Specify the service host of the Redis server.")
+        self._options["port"] = dict(
+            opt="port", type=Options.T_INT, default=self.default_port, required=True, multi=False, hide=True, choice=None, web="mask",
+            description_ja="Redisサーバーのサービスポートを指定します。",
+            description_en="Specify the service port of the Redis server.")
+        self._options["password"] = dict(
+            opt="password", type=Options.T_PASSWD, default=self.default_pass, required=True, multi=False, hide=True, choice=None, web="mask",
+            description_ja=f"Redisサーバーのアクセスパスワード(任意)を指定します。省略時は `{self.default_pass}` を使用します。",
+            description_en=f"Specify the access password of the Redis server (optional). If omitted, `{self.default_pass}` is used.")
+        self._options["svname"] = dict(
+            opt="svname", type=Options.T_STR, default=self.default_svname, required=True, multi=False, hide=True, choice=None, web="readonly",
+            description_ja=f"サーバーのサービス名を指定します。省略時は `{self.default_svname}` を使用します。",
+            description_en=f"Specify the service name of the inference server. If omitted, `{self.default_svname}` is used.")
+        self._options["retry_count"] = dict(
+            opt="retry_count", type=Options.T_INT, default=3, required=False, multi=False, hide=True, choice=None,
+            description_ja="Redisサーバーへの再接続回数を指定します。0以下を指定すると永遠に再接続を行います。",
+            description_en="Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever.")
+        self._options["retry_interval"] = dict(
+            opt="retry_interval", type=Options.T_INT, default=5, required=False, multi=False, hide=True, choice=None,
+            description_ja="Redisサーバーに再接続までの秒数を指定します。",
+            description_en="Specifies the number of seconds before reconnecting to the Redis server.")
+        self._options["timeout"] = dict(
+            opt="timeout", type=Options.T_INT, default=60, required=False, multi=False, hide=True, choice=None,
+            description_ja="サーバーの応答が返ってくるまでの最大待ち時間を指定。",
+            description_en="Specify the maximum waiting time until the server responds.")
         self._options["client_data"] = dict(
-            type=Options.T_DIR, default=None, required=False, multi=False, hide=True, choice=None, web="mask",
+            opt="client_data", type=Options.T_DIR, default=None, required=False, multi=False, hide=True, choice=None, web="mask",
             description_ja="クライアント側のデータフォルダのパスを指定します。",
             description_en="Specify the path to the client-side data folder.")
-        self._options["tag"] = dict(
-            short="t", type=Options.T_STR, default=None, required=False, multi=True, hide=True, choice=None,
-            description_ja="このコマンドのタグを指定します。",
-            description_en="Specify the tag for this command.",)
         self._options["clmsg_id"] = dict(
-            type=Options.T_STR, default=None, required=False, multi=False, hide=True, choice=None,
+            opt="clmsg_id", type=Options.T_STR, default=None, required=False, multi=False, hide=True, choice=None,
             description_ja="クライアントのメッセージIDを指定します。省略した場合はuuid4で生成されます。",
-            description_en="Specifies the message ID of the client. If omitted, uuid4 will be generated.",)
+            description_en="Specifies the message ID of the client. If omitted, uuid4 will be generated.")
         self._options["language"] = dict(
-            type=Options.T_STR, default="ja_JP", required=False, multi=False, hide=True, choice=["ja_JP", "en_US"],
+            opt="language", type=Options.T_STR, default="ja_JP", required=False, multi=False, hide=True, choice=["ja_JP", "en_US"],
             description_ja="コマンド実行時の言語を指定します。",
-            description_en="Specify the language at the time of command execution.",)
+            description_en="Specify the language at the time of command execution.")
         self._options["description"] = dict(
-            type=Options.T_TEXT, default=None, required=False, multi=False, hide=True, choice=None,
+            opt="description", type=Options.T_TEXT, default=None, required=False, multi=False, hide=True, choice=None,
             description_ja="このコマンド登録の説明文を指定します。Agentがこのコマンドの用途を理解するのに使用します。",
-            description_en="Specifies a description of this command registration, used to help the Agent understand the use of this command.",)
+            description_en="Specifies a description of this command registration, used to help the Agent understand the use of this command.")
+        self._options["debug_attach"] = dict(
+            opt="debug_attach", short="debug_attach", type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False],
+            description_ja="デバックプロセスへのアタッチを有効にするかどうかを指定します。",
+            description_en="Specify whether to enable attaching to the debug process.")
+        self._options["debug_attach_port"] = dict(
+            opt="debug_attach_port", short="debug_attach_port", type=Options.T_INT, default=5678, required=False, multi=False, hide=True, choice=None,
+            description_ja="デバックプロセスにアタッチするポート番号を指定します。",
+            description_en="Specify the port number to attach to the debug process.")
         self._options["logsv"] = dict(
-            type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[False, True],
+            opt="logsv", type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[False, True],
             description_ja="logsvを有効にします。logsvは複数のプロセスがログファイルへの書き込みを同期するための機能です。すでにlogsvが有効なプロセスがある場合は無視されます。",
-            description_en="Enables logsv. Logsv is a feature that synchronizes log file writing among multiple processes. If there is already an active process with logsv enabled, it will be ignored.",)
+            description_en="Enables logsv. Logsv is a feature that synchronizes log file writing among multiple processes. If there is already an active process with logsv enabled, it will be ignored.")
         self._options["output_raw"] = dict(
-            type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[False, True],
+            opt="output_raw", type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[False, True],
             description_ja="処理が成功した場合に、処理結果をbase64デコードした状態で標準出力します。複数の結果が含まれる場合は最初の一つだけ出力します。",
-            description_en="If the operation is successful, the result is output to standard output in base64-decoded form. If multiple results are returned, only the first one is output.",)
+            description_en="If the operation is successful, the result is output to standard output in base64-decoded form. If multiple results are returned, only the first one is output.")
         self._options["output_json"] = dict(
-            short="o", type=Options.T_FILE, default=None, required=False, multi=False, hide=True, choice=None, fileio="out",
+            opt="output_json", short="o", type=Options.T_FILE, default=None, required=False, multi=False, hide=True, choice=None, fileio="out",
             description_ja="使用不可：処理結果jsonの保存先ファイルを指定。",
-            description_en="Unavailable: Specify the destination file for saving the processing result json.",)
+            description_en="Unavailable: Specify the destination file for saving the processing result json.")
         self._options["output_json_append"] = dict(
-            short="a", type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False],
+            opt="output_json_append", short="a", type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False],
             description_ja="使用不可：処理結果jsonファイルを追記保存します。",
-            description_en="Unavailable: Save the processing result json file by appending.",)
+            description_en="Unavailable: Save the processing result json file by appending.")
         self._options["output_no_validate"] = dict(
-            type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False],
+            opt="output_no_validate", type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False],
             description_ja="処理結果のバリデーションを無効にします。",
-            description_en="Disable validation of the processing result.",)
+            description_en="Disable validation of the processing result.")
         self._options["capture_stdout"] = dict(
-            type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False],
+            opt="capture_stdout", type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False],
             description_ja="使用不可：GUIモードでのみ使用可能です。コマンド実行時の標準出力をキャプチャーし、実行結果画面に表示します。",
-            description_en="Unavailable: Available only in GUI mode. Captures standard output during command execution and displays it on the execution result screen.",)
+            description_en="Unavailable: Available only in GUI mode. Captures standard output during command execution and displays it on the execution result screen.")
         self._options["capture_maxsize"] = dict(
-            type=Options.T_INT, default=feature.Feature.DEFAULT_CAPTURE_MAXSIZE, required=False, multi=False, hide=True, choice=None,
+            opt="capture_maxsize", type=Options.T_INT, default=feature.Feature.DEFAULT_CAPTURE_MAXSIZE, required=False, multi=False, hide=True, choice=None,
             description_ja="使用不可：GUIモードでのみ使用可能です。コマンド実行時の標準出力の最大キャプチャーサイズを指定します。",
-            description_en="Unavailable: Available only in GUI mode. Specifies the maximum capture size of standard output when executing commands.",)
+            description_en="Unavailable: Available only in GUI mode. Specifies the maximum capture size of standard output when executing commands.")
         self._options["cache_clear"] = dict(
-            type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False], web="mask",
+            opt="cache_clear", type=Options.T_BOOL, default=False, required=False, multi=False, hide=True, choice=[True, False], web="mask",
             description_ja="キャッシュをクリアする場合は指定します。",
             description_en="Specify if the cache should be cleared.")
         self._options["cache_timeout"] = dict(
-            type=Options.T_INT, default=60, required=False, multi=False, hide=True, choice=None, web="mask",
+            opt="cache_timeout", type=Options.T_INT, default=60, required=False, multi=False, hide=True, choice=None, web="mask",
             description_ja="キャッシュの有効期限（秒）を指定します。",
             description_en="Specify the cache timeout in seconds.")
         self._options["save_mode"] = dict(
-            type=Options.T_STR, default=None, required=False, multi=False, hide=True, choice=['','add','update'], web="readonly",
+            opt="save_mode", type=Options.T_STR, default=None, required=False, multi=False, hide=True, choice=['','add','update'], web="readonly",
             description_ja="保存モードを指定します。 `add` は新規追加、`update` は既存のオプションを更新します。省略した場合はコマンド標準の処理を行います。",
             description_en="Specify the save mode. `add` adds a new option, and `update` updates an existing option. If omitted, the command performs its default action.")
         self._options["signin_user"] = dict(
-            type=Options.T_STR, default=None, required=False, multi=False, hide=True, choice=None, web="mask",
+            opt="signin_user", type=Options.T_STR, default=None, required=False, multi=False, hide=True, choice=None, web="mask",
             description_ja="サインインユーザーを指定します。",
             description_en="Specify the signed-in user.")
         self._options["signin_groups"] = dict(
-            type=Options.T_STR, default=None, required=False, multi=True, hide=True, choice=None, web="mask",
+            opt="signin_groups", type=Options.T_STR, default=None, required=False, multi=True, hide=True, choice=None, web="mask",
             description_ja="サインインユーザーの所属グループを指定します。",
             description_en="Specify the groups to which the signed-in user belongs.")
         self._options["allow_groups"] = dict(
-            type=Options.T_STR, default=None, required=False, multi=True, hide=True, choice=None, web="fixed",
+            opt="allow_groups", type=Options.T_STR, default=None, required=False, multi=True, hide=True, choice=None, web="fixed",
             description_ja="コマンドレットの実行を許可するグループを指定します。",
             description_en="Specify the groups that are allowed to run the command-let.")
         self._options["tenant_id"] = dict(
-            type=Options.T_STR, default=None, required=False, multi=False, hide=True, choice=None, web="fixed",
+            opt="tenant_id", type=Options.T_STR, default=None, required=False, multi=False, hide=True, choice=None, web="fixed",
             description_ja="テナントIDを指定します。",
             description_en="Specify the tenant ID.")
 
     def init_debugoption(self):
-        # デバックオプションを追加
-        self._options["debug"]["opt"] = "debug"
-        self._options["client_data"]["opt"] = "client_data"
-        self._options["tag"]["opt"] = "tag"
-        self._options["clmsg_id"]["opt"] = "clmsg_id"
-        self._options["language"]["opt"] = "language"
-        self._options["description"]["opt"] = "description"
-
-        self._options["output_raw"]["opt"] = "output_raw"
-        self._options["output_json"]["opt"] = "output_json"
-        self._options["output_json_append"]["opt"] = "output_json_append"
-        self._options["output_no_validate"]["opt"] = "output_no_validate"
-        self._options["capture_stdout"]["opt"] = "capture_stdout"
-        self._options["capture_maxsize"]["opt"] = "capture_maxsize"
-        self._options["cache_clear"]["opt"] = "cache_clear"
-        self._options["cache_timeout"]["opt"] = "cache_timeout"
-        self._options["save_mode"]["opt"] = "save_mode"
-        self._options["signin_user"]["opt"] = "signin_user"
-        self._options["signin_user"]["opt"] = "signin_user"
-        self._options["signin_groups"]["opt"] = "signin_groups"
-        self._options["allow_groups"]["opt"] = "allow_groups"
-        self._options["tenant_id"]["opt"] = "tenant_id"
-
         for key, mode in self._options["cmd"].items():
             if type(mode) is not dict:
                 continue
@@ -417,6 +427,21 @@ class Options:
                 if type(c) is not dict:
                     continue
                 c["opt"] = k
+                if "host" not in [_o['opt'] for _o in c["choice"]]:
+                    c["choice"].append(self._options["host"])
+                if "port" not in [_o['opt'] for _o in c["choice"]]:
+                    c["choice"].append(self._options["port"])
+                if "password" not in [_o['opt'] for _o in c["choice"]]:
+                    c["choice"].append(self._options["password"])
+                if "svname" not in [_o['opt'] for _o in c["choice"]]:
+                    c["choice"].append(self._options["svname"])
+                if "retry_count" not in [_o['opt'] for _o in c["choice"]]:
+                    c["choice"].append(self._options["retry_count"])
+                if "retry_interval" not in [_o['opt'] for _o in c["choice"]]:
+                    c["choice"].append(self._options["retry_interval"])
+                if "timeout" not in [_o['opt'] for _o in c["choice"]]:
+                    c["choice"].append(self._options["timeout"])
+
                 if "debug" not in [_o['opt'] for _o in c["choice"]]:
                     c["choice"].append(self._options["debug"])
                 if "tag" not in [_o['opt'] for _o in c["choice"]]:

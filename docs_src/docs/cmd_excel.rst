@@ -16,14 +16,8 @@ excel ( cell_details ) : ``cmdbox -m excel -c cell_details <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
     "--svpath <svpath>","file","","required","/","","Specify the directory path to get the list of files."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
     "--formula_data_only <formula_data_only>","bool","","required","False","True | False","Specify whether to get only formula data. This option is valid if cached data exists."
     "--sheet_name <sheet_name>","str","","","","","Specify the sheet name to get the cell value.If omitted, the first sheet will be used."
@@ -89,14 +83,8 @@ excel ( cell_search ) : ``cmdbox -m excel -c cell_search <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
     "--svpath <svpath>","file","","required","/","","Specify the directory path to get the list of files."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
     "--formula_data_only <formula_data_only>","bool","","required","False","True | False","Specify whether to get only formula data. This option is valid if cached data exists."
     "--sheet_name <sheet_name>","str","","","","","Specify the sheet name to get the cell value.If omitted, all sheets will be used."
@@ -164,14 +152,8 @@ excel ( cell_values ) : ``cmdbox -m excel -c cell_values <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
     "--svpath <svpath>","file","","required","/","","Specify the directory path to get the list of files."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
     "--formula_data_only <formula_data_only>","bool","","required","False","True | False","Specify whether to get only formula data. This option is valid if cached data exists."
     "--sheet_name <sheet_name>","str","","","","","Specify the sheet name to get the cell value.If omitted, the first sheet will be used."
@@ -238,14 +220,8 @@ excel ( sheet_list ) : ``cmdbox -m excel -c sheet_list <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
     "--svpath <svpath>","file","","required","/","","Specify the directory path to get the list of files."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**

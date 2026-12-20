@@ -16,12 +16,6 @@ llm ( chat ) : ``cmdbox -m llm -c chat <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","600","","Specify the maximum waiting time until the server responds."
     "--llmname <llmname>","str","","","","","Specify the name of the LLM configuration to use. If omitted, the LLM configuration with the highest priority is automatically selected."
     "--msg_role <msg_role>","str","","required","user","user | assistant | system | function | tool","Specify the role of the message sender."
@@ -94,13 +88,6 @@ llm ( del ) : ``cmdbox -m llm -c del <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--llmname <llmname>","str","","required","","","Specify the name of the LLM configuration to delete."
     "--groups <groups>","str","multi","","","","Specify user groups used to authorize LLM configuration deletion."
 
@@ -156,12 +143,6 @@ llm ( embed ) : ``cmdbox -m llm -c embed <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","600","","Specify the maximum waiting time until the server responds."
     "--llmname <llmname>","str","","","","","Specify the name of the LLM configuration to use. If omitted, the LLM configuration with the highest priority is automatically selected."
     "--input_text <input_text>","text","multi","required","","","Specify the text to embed. Multiple values can be specified."
@@ -219,13 +200,6 @@ llm ( list ) : ``cmdbox -m llm -c list <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--kwd <kwd>","str","","","","","Specify the name you want to search for. Searches for partial matches."
     "--groups <groups>","str","multi","","","","Specify to return only LLM configurations available to this user group."
 
@@ -292,13 +266,6 @@ llm ( load ) : ``cmdbox -m llm -c load <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--llmname <llmname>","str","","required","","","Specify the name of the LLM configuration to load."
     "--groups <groups>","str","multi","","","","Specify user groups used to authorize access to the LLM configuration."
 
@@ -392,13 +359,6 @@ llm ( metrics ) : ``cmdbox -m llm -c metrics <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--llmname <llmname>","str","","required","","","Specify the name of the LLM configuration to get metrics for."
     "--groups <groups>","str","multi","","","","Specify user groups used to authorize access to the LLM configuration."
     "--format_raw <format_raw>","bool","","","False","","Return the metrics in raw Prometheus text format."
@@ -477,13 +437,6 @@ llm ( proxy_start ) : ``cmdbox -m llm -c proxy_start <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
     "--proxy_allow_host <proxy_allow_host>","str","","","0.0.0.0","","Specify the bind host name. Default is `0.0.0.0`."
     "--proxy_listen_port <proxy_listen_port>","int","","","4000","","Specify the listening port of LiteLLM Proxy. Default is `4000`."
@@ -631,13 +584,6 @@ llm ( save ) : ``cmdbox -m llm -c save <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--llmname <llmname>","str","","required","","","Specify the name of the LLM configuration to save."
     "--llmprov <llmprov>","str","","required",""," | azureopenai | openai | vertexai | ollama | custom","Specify llm provider."
     "--llmtype <llmtype>","str","","","chat","chat | embedding","Specify the type of the LLM configuration to save."
@@ -708,12 +654,6 @@ llm ( translation ) : ``cmdbox -m llm -c translation <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","600","","Specify the maximum waiting time until the server responds."
     "--llmname <llmname>","str","","","","","Specify the name of the LLM configuration to use. If omitted, the LLM configuration with the highest priority is automatically selected."
     "--words <words>","str","multi","required","","","Specify the list of words to translate. Multiple values can be specified."

@@ -16,10 +16,6 @@ client ( file_copy ) : ``cmdbox -m client -c file_copy <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--from_path <from_path>","file","","required","","","Specify the copy source path under the data folder of the inference server."
     "--to_path <to_path>","file","","required","","","Specify the path to copy under the data folder of the inference server."
     "--from_fwpath <from_fwpath>","file","multi","required","","","Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error."
@@ -29,8 +25,6 @@ client ( file_copy ) : ``cmdbox -m client -c file_copy <Option>``
     "--overwrite <overwrite>","bool","","","False","True | False","Overwrites the copy even if it exists at the destination."
     "--meta <meta>","dict","multi","","","","Specify the metadata."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
@@ -93,10 +87,6 @@ client ( file_download ) : ``cmdbox -m client -c file_download <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--svpath <svpath>","file","","required","/","","Specify the directory path to get the list of files."
     "--fwpath <fwpath>","file","multi","required","","","Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error."
     "--rjpath <rjpath>","file","multi","","","","If the specified path matches the requested path, access will be denied. Interpreted as a regular expression."
@@ -106,8 +96,6 @@ client ( file_download ) : ``cmdbox -m client -c file_download <Option>``
     "--download_file <download_file>","file","","","","","Specify the destination path of the client."
     "--img_thumbnail <img_thumbnail>","float","","","0.0","","Specifies the size in pixels of the thumbnail if the subject is an image."
     "--meta <meta>","dict","multi","","","","Specify the metadata."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
@@ -176,10 +164,6 @@ client ( file_is ) : ``cmdbox -m client -c file_is <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--file_func <file_func>","str","","required","","copy | download | list | mkdir | move | remove | rmdir | upload","Specify the operation to determine whether it is executable."
     "--svpath <svpath>","file","","","","","Specify the target path. Used for operations other than copy and move."
     "--from_path <from_path>","file","","","","","Specify the source path. Used for copy and move operations."
@@ -191,8 +175,6 @@ client ( file_is ) : ``cmdbox -m client -c file_is <Option>``
     "--from_rjpath <from_rjpath>","file","multi","","","","For copy/move operations, access will be denied if the source path matches. Interpreted as a regular expression."
     "--to_rjpath <to_rjpath>","file","multi","","","","For copy/move operations, access will be denied if the destination path matches. Interpreted as a regular expression."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
@@ -255,10 +237,6 @@ client ( file_list ) : ``cmdbox -m client -c file_list <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--svpath <svpath>","dir","","required","/","","Specify the directory path to get the list of files."
     "--fwpath <fwpath>","file","multi","required","","","Specify a path to determine whether the specified path is out of bounds. If it is not under this path, it is interpreted as having specified this path."
     "--rjpath <rjpath>","file","multi","","","","If the specified path matches the requested path, access will be denied. Interpreted as a regular expression."
@@ -266,8 +244,6 @@ client ( file_list ) : ``cmdbox -m client -c file_list <Option>``
     "--recursive <recursive>","bool","","","False","True | False","Get a list of files recursively for a folder contained in the specified path."
     "--summary <summary>","bool","","","False","True | False","Get summary information for a folder contained in the specified path."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
@@ -310,17 +286,11 @@ client ( file_mkdir ) : ``cmdbox -m client -c file_mkdir <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--svpath <svpath>","file","","required","/","","Specify the directory path to get the list of files."
     "--fwpath <fwpath>","file","multi","required","","","Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error."
     "--rjpath <rjpath>","file","multi","","","","If the specified path matches the requested path, access will be denied. Interpreted as a regular expression."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
     "--exist_ok <exist_ok>","bool","","","False","True | False","Specify whether to ignore the error if the directory already exists."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
@@ -377,10 +347,6 @@ client ( file_move ) : ``cmdbox -m client -c file_move <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--from_path <from_path>","file","","required","","","Specify the source path under the data folder."
     "--to_path <to_path>","file","","required","","","Specify the destination path under the data folder."
     "--from_fwpath <from_fwpath>","file","multi","required","","","Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error."
@@ -389,8 +355,6 @@ client ( file_move ) : ``cmdbox -m client -c file_move <Option>``
     "--to_rjpath <to_rjpath>","file","multi","","","","If the specified path matches the requested path, access will be denied. Interpreted as a regular expression."
     "--meta <meta>","dict","multi","","","","Specify the metadata."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
@@ -453,17 +417,11 @@ client ( file_remove ) : ``cmdbox -m client -c file_remove <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--svpath <svpath>","file","","required","/","","Specify the directory path to get the list of files."
     "--fwpath <fwpath>","file","multi","required","","","Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error."
     "--rjpath <rjpath>","file","multi","","","","If the specified path matches the requested path, access will be denied. Interpreted as a regular expression."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
     "--notexist_ok <notexist_ok>","bool","","","False","True | False","Specify whether to ignore the error if the directory does not exist."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
@@ -520,17 +478,11 @@ client ( file_rmdir ) : ``cmdbox -m client -c file_rmdir <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--svpath <svpath>","file","","required","/","","Specify the directory path to get the list of files."
     "--fwpath <fwpath>","file","multi","required","","","Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error."
     "--rjpath <rjpath>","file","multi","","","","If the specified path matches the requested path, access will be denied. Interpreted as a regular expression."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
     "--notexist_ok <notexist_ok>","bool","","","False","True | False","Specify whether to ignore the error if the directory does not exist."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
@@ -587,10 +539,6 @@ client ( file_tail ) : ``cmdbox -m client -c file_tail <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--svpath <svpath>","file","","required","/.logs/cmdbox_server.log","","Specify the file path to read."
     "--fwpath <fwpath>","file","multi","required","","","Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error."
     "--rjpath <rjpath>","file","multi","","","","If the specified path matches the requested path, access will be denied. Interpreted as a regular expression."
@@ -599,8 +547,6 @@ client ( file_tail ) : ``cmdbox -m client -c file_tail <Option>``
     "--lines <lines>","int","","","200","","Specify the maximum number of lines to return."
     "--max_bytes <max_bytes>","int","","","65536","","Specify the maximum bytes to read in one request."
     "--encoding <encoding>","str","","","utf-8","","Specify the character encoding used to decode the log file."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
@@ -675,10 +621,6 @@ client ( file_upload ) : ``cmdbox -m client -c file_upload <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--svpath <svpath>","file","","required","/","","Specify the directory path to get the list of files."
     "--fwpath <fwpath>","file","multi","required","","","Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error."
     "--rjpath <rjpath>","file","multi","","","","If the specified path matches the requested path, access will be denied. Interpreted as a regular expression."
@@ -688,8 +630,6 @@ client ( file_upload ) : ``cmdbox -m client -c file_upload <Option>``
     "--mkdir <mkdir>","bool","","","False","True | False","If there is no in between folder, create one."
     "--overwrite <overwrite>","bool","","","False","True | False","Overwrites the file even if it exists at the upload destination."
     "--meta <meta>","dict","multi","","","","Specify the metadata."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
@@ -765,12 +705,6 @@ client ( server_info ) : ``cmdbox -m client -c server_info <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**

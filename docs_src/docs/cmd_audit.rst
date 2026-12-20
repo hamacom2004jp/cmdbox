@@ -22,13 +22,6 @@ audit ( createdb ) : ``cmdbox -m audit -c createdb <Option>``
     "--pg_password <pg_password>","passwd","","required","pgsql","","Specify the postgresql password."
     "--pg_dbname <pg_dbname>","str","","required","postgresql","","Specify the postgresql database name."
     "--new_pg_dbname <new_pg_dbname>","str","","required","audit","","Specify a new postgresql database name."
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
 
@@ -70,12 +63,6 @@ audit ( delete ) : ``cmdbox -m audit -c delete <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
     "--pg_enabled <pg_enabled>","bool","","","False","True | False","Specify True if using the postgresql database server."
     "--pg_host <pg_host>","str","","","pgsql","","Specify the postgresql host."
@@ -150,12 +137,6 @@ audit ( search ) : ``cmdbox -m audit -c search <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
     "--pg_enabled <pg_enabled>","bool","","","False","True | False","Specify True if using the postgresql database server."
     "--pg_host <pg_host>","str","","","pgsql","","Specify the postgresql host."
@@ -244,12 +225,6 @@ audit ( write ) : ``cmdbox -m audit -c write <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","15","","Specify the maximum waiting time until the server responds."
     "--pg_enabled <pg_enabled>","bool","","","False","True | False","Specify True if using the postgresql database server."
     "--pg_host <pg_host>","str","","","pgsql","","Specify the postgresql host."

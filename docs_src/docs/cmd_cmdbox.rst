@@ -145,10 +145,6 @@ cmdbox ( initdata_install ) : ``cmdbox -m cmdbox -c initdata_install <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
     "--svpath <svpath>","file","","required","/","","Specify the destination path under the server's data folder."
     "--fwpath <fwpath>","file","multi","required","","","Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error."
     "--rjpath <rjpath>","file","multi","","","","If the specified path matches the requested path, access will be denied. Interpreted as a regular expression."
@@ -157,9 +153,6 @@ cmdbox ( initdata_install ) : ``cmdbox -m cmdbox -c initdata_install <Option>``
     "--mkdir <mkdir>","bool","","","True","True | False","If there is no in between folder, create one."
     "--overwrite <overwrite>","bool","","","False","True | False","Overwrites the file even if it exists at the upload destination."
     "--concurrent_max_file_size <concurrent_max_file_size>","int","","","50","","Specifies the maximum file size that can be uploaded concurrently (in megabytes)."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server. If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
 
@@ -677,7 +670,7 @@ cmdbox ( server_install ) : ``cmdbox -m cmdbox -c server_install <Option>``
 
     "Option","Type","Multi","Required","Default","Choices","Description"
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
-    "--install_cmdbox <install_cmdbox>","str","","","cmdbox==0.8.9","","When omitted, `cmdbox==0.8.9` is used."
+    "--install_cmdbox <install_cmdbox>","str","","","cmdbox[agent_mcp,agent_adk]==0.8.9.4","","When omitted, `cmdbox[agent_mcp,agent_adk]==0.8.9.4` is used."
     "--install_from <install_from>","str","","","","","Specify the FROM image that will be the source of the docker image to be created."
     "--install_no_python <install_no_python>","bool","","","False","True | False","Do not install python."
     "--install_compile_python <install_compile_python>","bool","","","False","True | False","Compile and install python3; if install_no_python is specified, it is preferred."
@@ -802,9 +795,6 @@ cmdbox ( setup ) : ``cmdbox -m cmdbox -c setup <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
     "--data <data>","dir","","","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
     "--chopt <chopt>","dict","multi","","","","Change the options for the commands specified in the YML file. Specify a dictionary where the option name is the key and the new value is the value. Example: `--chopt host=redis`"
     "--retry_count <retry_count>","int","","","20","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."

@@ -16,12 +16,6 @@ rag ( build ) : ``cmdbox -m rag -c build <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
     "--rag_name <rag_name>","str","","required","","","Specify the name of the RAG configuration to build."
 
@@ -77,12 +71,6 @@ rag ( corpus2skill_compile ) : ``cmdbox -m rag -c corpus2skill_compile <Option>`
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","600","","Specify the maximum waiting time until the server responds."
     "--svpath <svpath>","dir","","required","/","","Specify the directory path under the server's data folder. Supports text (.txt), markdown (.md), JSON (.json), and JSONL (.jsonl) formats. Each document should have 'id' and 'contents' fields."
     "--scope <scope>","str","","required","server","server | current | client","Specify the access scope. Only 'server' is supported. 'current' and 'client' are not supported."
@@ -183,12 +171,6 @@ rag ( corpus2skill_query ) : ``cmdbox -m rag -c corpus2skill_query <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","600","","Specify the maximum waiting time until the server responds."
     "--ragcorpus_name <ragcorpus_name>","str","","required","","","Specify the RAG corpus name to query. The skill hierarchy will be loaded from data_dir/.ragcorpus/<ragcorpus_name>."
     "--query <query>","str","","required","","","Specify the query (question) to execute."
@@ -257,12 +239,6 @@ rag ( del ) : ``cmdbox -m rag -c del <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
     "--rag_name <rag_name>","str","","required","","","Specify the name of the RAG configuration to delete."
 
@@ -318,13 +294,6 @@ rag ( list ) : ``cmdbox -m rag -c list <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--kwd <kwd>","str","","","","","Specify the name you want to search for. Searches for partial matches."
 
 **Output Schema**
@@ -386,12 +355,6 @@ rag ( load ) : ``cmdbox -m rag -c load <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
     "--rag_name <rag_name>","str","","required","","","Specify the name of the RAG configuration to load."
 
@@ -459,12 +422,6 @@ rag ( regist ) : ``cmdbox -m rag -c regist <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
     "--rag_name <rag_name>","str","","required","","","Specify the name of the RAG configuration to use for registration."
     "--data <data>","dir","","required","C:\Users\hama\.cmdbox","","When omitted, `$HOME/.cmdbox` is used."
@@ -523,12 +480,6 @@ rag ( save ) : ``cmdbox -m rag -c save <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
     "--rag_name <rag_name>","str","","required","","","Specify the name of the RAG configuration."
     "--rag_datasource <rag_datasource>","str","","required","","","Specify the data source where RAG will be stored."
@@ -589,12 +540,6 @@ rag ( search ) : ``cmdbox -m rag -c search <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","600","","Specify the maximum waiting time until the server responds."
     "--rag_name <rag_name>","str","","required","","","Specify the name of the RAG configuration to use for registration."
     "--query <query>","str","","","","","Specifies a search query."

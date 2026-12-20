@@ -16,10 +16,6 @@ extract ( chunklet ) : ``cmdbox -m extract -c chunklet <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
     "--fwpath <fwpath>","file","multi","required","","","Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error."
     "--rjpath <rjpath>","file","multi","","","","If the specified path matches the requested path, access will be denied. Interpreted as a regular expression."
@@ -29,8 +25,6 @@ extract ( chunklet ) : ``cmdbox -m extract -c chunklet <Option>``
     "--chunk_max_tokens <chunk_max_tokens>","int","","","1024","","Specify the maximum number of tokens for chunking text."
     "--chunk_max_sentences <chunk_max_sentences>","int","","","4","","Specify the maximum number of sentences (not characters) for chunking text."
     "--chunk_overlap_percent <chunk_overlap_percent>","int","","","20","","Specifies the overlap percentage of the chunk."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
@@ -94,12 +88,6 @@ extract ( del ) : ``cmdbox -m extract -c del <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
     "--extract_name <extract_name>","str","","required","","","Specify the name of the extraction configuration to delete."
 
@@ -155,13 +143,6 @@ extract ( list ) : ``cmdbox -m extract -c list <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server. If omitted, `server` is used."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server.If less than 0 is specified, reconnection is forever."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
-    "--timeout <timeout>","int","","","60","","Specify the maximum waiting time until the server responds."
     "--kwd <kwd>","str","","","","","Specify the name you want to search for. Searches for partial matches."
 
 **Output Schema**
@@ -223,12 +204,6 @@ extract ( load ) : ``cmdbox -m extract -c load <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
     "--extract_name <extract_name>","str","","required","","","Specify the name of the extraction configuration to load."
 
@@ -296,10 +271,6 @@ extract ( pdfplumber ) : ``cmdbox -m extract -c pdfplumber <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
     "--scope <scope>","str","","required","client","client | current | server","Specify the scope. `client` refers to the client side, and `server` refers to the server side. `current` refers to the current directory."
     "--loadpath <loadpath>","file","","required","","","Specify the source file path."
     "--fwpath <fwpath>","file","multi","required","","","Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error."
@@ -312,8 +283,6 @@ extract ( pdfplumber ) : ``cmdbox -m extract -c pdfplumber <Option>``
     "--chunk_separator <chunk_separator>","str","multi","","","","Specifies the delimiter character for chunking."
     "--chunk_spage <chunk_spage>","int","","","0","","Specifies the starting page of the embedding range."
     "--chunk_epage <chunk_epage>","int","","","9999","","Specifies the ending page of the embedding range."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
 
 **Output Schema**
@@ -377,12 +346,6 @@ extract ( save ) : ``cmdbox -m extract -c save <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--host <host>","str","","required","localhost","","Specify the service host of the Redis server."
-    "--port <port>","int","","required","6379","","Specify the service port of the Redis server."
-    "--password <password>","passwd","","required","password","","Specify the access password of the Redis server (optional). If omitted, `password` is used."
-    "--svname <svname>","str","","required","cmdbox","","Specify the service name of the inference server."
-    "--retry_count <retry_count>","int","","","3","","Specifies the number of reconnections to the Redis server."
-    "--retry_interval <retry_interval>","int","","","5","","Specifies the number of seconds before reconnecting to the Redis server."
     "--timeout <timeout>","int","","","120","","Specify the maximum waiting time until the server responds."
     "--extract_name <extract_name>","str","","required","","","Specify the name of the extraction configuration."
     "--extract_cmd <extract_cmd>","str","","required","","","Specify the name of the extraction command setting."
