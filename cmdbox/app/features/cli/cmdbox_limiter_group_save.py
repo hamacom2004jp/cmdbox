@@ -63,18 +63,18 @@ class LimiterGroupSave(feature.OneshotResultEdgeFeature, validator.Validator):
             logger.warning("limiter_names is required.")
             return self.RESP_WARN, result, None
         # このlimiterグループが既に使用されていないかチェック
-        limiter_list:feature.Feature = Options.getInstance(self.appcls, self.ver).get_cmd_feature('limiter', 'list')
-        st, res, _ = common.exec_sync(limiter_list.apprun, logger, args, 0.0, [])
-        if st != self.RESP_SUCCESS:
-            result = dict(warn="Failed to list limiters.")
-            logger.warning(result['warn'])
-            return self.RESP_WARN, result, None
-        used_limiters = res.get('success', {}).get('data', [])
-        for used_limiter in used_limiters:
-            if args.lmtgrp_name == used_limiter.get('adding_lmtgrp'):
-                result = dict(warn=f"The limiter '{args.lmtgrp_name}' is already in use by '{used_limiter.get('name')}'")
-                logger.warning(result['warn'])
-                return self.RESP_WARN, result, None
+        #limiter_list:feature.Feature = Options.getInstance(self.appcls, self.ver).get_cmd_feature('limiter', 'list')
+        #st, res, _ = common.exec_sync(limiter_list.apprun, logger, args, 0.0, [])
+        #if st != self.RESP_SUCCESS:
+        #    result = dict(warn="Failed to list limiters.")
+        #    logger.warning(result['warn'])
+        #    return self.RESP_WARN, result, None
+        #used_limiters = res.get('success', {}).get('data', [])
+        #for used_limiter in used_limiters:
+        #    if args.lmtgrp_name == used_limiter.get('adding_lmtgrp'):
+        #        result = dict(warn=f"The limiter '{args.lmtgrp_name}' is already in use by '{used_limiter.get('name')}'")
+        #        logger.warning(result['warn'])
+        #        return self.RESP_WARN, result, None
         # 指定されたlimiterの設定と条件が違うものが無いかチェック
         limiter_names = list(dict.fromkeys(limiter_names))
         limiter_load:feature.Feature = Options.getInstance(self.appcls, self.ver).get_cmd_feature('limiter', 'load')

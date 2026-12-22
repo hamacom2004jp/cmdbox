@@ -12,7 +12,7 @@ limiter_page.get_limiter_form_def = async () => {
         'limiter_start', 'limiter_end',
         'exec_period_start', 'exec_period_end',
         'reset_datetime', 'reset_period_unit', 'reset_period_qty', 'max_history_interval', 'history_end',
-        'adding_lmtgrp'];
+        'adding_lmtgrp', 'max_concurrent_workers'];
     const ret = opts.filter(o => vform_names.includes(o.opt));
     return ret;
 };
@@ -341,6 +341,15 @@ limiter_page._render_limiter_item = (parent, lm, show_counter, is_limiter_save) 
             <div class="d-flex justify-content-between">
                 <small class="text-secondary i18n">Adding Limiters</small>
                 <small class="text-info">${lm?.adding_limiter?.join(', ') || '-'}</small>
+            </div>
+        </div>`);
+    }
+    // 最大同時実行ワーカー数
+    if (lm.max_concurrent_workers != null) {
+        item.append(`<div class="mb-1">
+            <div class="d-flex justify-content-between">
+                <small class="text-secondary i18n">Max Concurrent Workers</small>
+                <small class="text-info">${limiter_page.fmt_num(lm.max_concurrent_workers)}</small>
             </div>
         </div>`);
     }

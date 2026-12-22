@@ -119,10 +119,9 @@ class LimiterSave(feature.OneshotResultEdgeFeature, validator.Validator):
                      choice_fn=self.choice_lmtgrps,
                      description_ja="判定の計算に含めるリミッターグループを指定します。",
                      description_en="Specify the limiter groups to include in the evaluation calculation."),
-                #dict(opt="adding_limiter", type=Options.T_STR, default=None, required=False, multi=True, hide=False, choice=[], web="readonly",
-                #     choice_fn=self.choice_limiters,
-                #     description_ja="判定の計算に含めるリミッター設定名を指定します。",
-                #     description_en="Specify the names of the limiter settings to include in the evaluation calculation."),
+                dict(opt="max_concurrent_workers", type=Options.T_INT, default=None, required=False, multi=False, hide=False, choice=None,
+                     description_ja="最大同時実行ワーカー数を指定します。サーバー側での同時処理数を制限するために指定します。",
+                     description_en="Specify the maximum number of concurrent workers. This is used to limit the number of simultaneous processes on the server side."),
             ]
         )
 
@@ -181,6 +180,17 @@ class LimiterSave(feature.OneshotResultEdgeFeature, validator.Validator):
             args.adding_limiter = res.get('success', {}).get('data', {}).get('limiter_names', [])
         if args.adding_limiter:
             args.adding_limiter = [x for x in args.adding_limiter if x and x != args.limiter_name]
+        max_concurrent_workers = args.max_concurrent_workers if hasattr(args, 'max_concurrent_workers') else None
+        if max_concurrent_workers is not None:
+            try:
+                if int(max_concurrent_workers) <= 0:
+                    result = dict(warn="max_concurrent_workers should be greater than 0.")
+                    logger.warning(result['warn'])
+                    return self.RESP_WARN, result, None
+            except (TypeError, ValueError):
+                result = dict(warn="max_concurrent_workers should be an integer greater than 0.")
+                logger.warning(result['warn'])
+                return self.RESP_WARN, result, None
         if args.max_history_interval and args.max_history_interval <= 120:
             result = dict(warn="max_history_interval should be greater than 120 seconds.")
             logger.warning("max_history_interval should be greater than 120 seconds.")
@@ -246,6 +256,7 @@ class LimiterSave(feature.OneshotResultEdgeFeature, validator.Validator):
             reset_period_qty=args.reset_period_qty if hasattr(args, 'reset_period_qty') else None,
             max_history_interval=args.max_history_interval if hasattr(args, 'max_history_interval') else None,
             history_end=str(args.history_end) if hasattr(args, 'history_end') and args.history_end is not None else None,
+            max_concurrent_workers=args.max_concurrent_workers if hasattr(args, 'max_concurrent_workers') else None,
             adding_lmtgrp=args.adding_lmtgrp if hasattr(args, 'adding_lmtgrp') and args.adding_lmtgrp else None,
             adding_limiter=args.adding_limiter if hasattr(args, 'adding_limiter') and args.adding_limiter else None,
             save_mode=args.save_mode if hasattr(args, 'save_mode') else None,
@@ -292,6 +303,18 @@ class LimiterSave(feature.OneshotResultEdgeFeature, validator.Validator):
         reskey = msg[1]
         try:
             configure = json.loads(convert.b64str2str(msg[2]))
+
+            max_concurrent_workers = configure.get('max_concurrent_workers')
+            if max_concurrent_workers is not None:
+                try:
+                    if int(max_concurrent_workers) <= 0:
+                        out = dict(warn="max_concurrent_workers should be greater than 0.")
+                        redis_cli.rpush(reskey, out)
+                        return self.RESP_WARN
+                except (TypeError, ValueError):
+                    out = dict(warn="max_concurrent_workers should be an integer greater than 0.")
+                    redis_cli.rpush(reskey, out)
+                    return self.RESP_WARN
 
             limiter_name = configure.get('limiter_name')
             if not limiter_name:

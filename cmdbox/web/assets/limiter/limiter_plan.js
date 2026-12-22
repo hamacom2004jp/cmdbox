@@ -450,6 +450,15 @@ limiter_plan_page._render_limiter_item_in_plan = (parent, lm) => {
             </div>
         </div>`);
     }
+    // 最大同時実行ワーカー数
+    if (lm.max_concurrent_workers != null) {
+        item.append(`<div class="mb-1">
+            <div class="d-flex justify-content-between">
+                <small class="text-secondary i18n">Max Concurrent Workers</small>
+                <small class="text-info">${limiter_plan_page.fmt_num(lm.max_concurrent_workers)}</small>
+            </div>
+        </div>`);
+    }
 };
 
 /**

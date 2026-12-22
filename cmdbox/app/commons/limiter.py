@@ -1400,6 +1400,20 @@ return cjson.encode(c)
                             f"({max_total_credits} + {service_credits}) has been reached."
                         )
 
+            # 最大同時実行ワーカー数チェック
+            if not config_violated:
+                max_concurrent_workers = config.get('max_concurrent_workers')
+                if max_concurrent_workers is not None:
+                    target_mode = config.get('target_mode')
+                    target_cmd = config.get('target_cmd')
+                    concurrent_workers = self.get_active_workers(target_mode, target_cmd)
+                    if concurrent_workers > _safe_int(max_concurrent_workers):
+                        config_violated = True
+                        deny_message = dict(warn=
+                            f"Limiter '{limiter_name}': maximum concurrent workers "
+                            f"({max_concurrent_workers}) has been reached."
+                        )
+
             # このconfigの結果を記録
             if config_violated:
                 config_violations.append((limiter_name, deny_message))
@@ -1417,6 +1431,29 @@ return cjson.encode(c)
                 return self.CHECK_ALLOW, None, deny_limiter_names
 
         return checkfg, None, []
+
+    def get_active_workers(self, target_mode: str, target_cmd: str) -> int:
+        """
+        指定されたモードとコマンドに対して、現在アクティブなワーカーの数を取得します。
+
+        Args:
+            target_mode (str): 対象のモード
+            target_cmd (str): 対象のコマンド
+        Returns:
+            int: アクティブなワーカーの数
+        """
+        hb_data = self.redis_client.hgetall(self.redis_client.hbname)
+        count = 0
+        for key, value in hb_data.items():
+            key_str = key.decode() if isinstance(key, bytes) else key
+            if key_str.startswith('active_tasks_'):
+                val = value.decode() if isinstance(value, bytes) else value
+                task, status, start_tm, proc_cnt, msg = val.split('&&')
+                if status != 'running':
+                    continue
+                if task == f"{target_mode}_{target_cmd}":
+                    count += 1
+        return count
 
     def update(self, *, feat:LimitedFeature, deny_limiter_names: List[str],
                data_dir: Path, logger: logging.Logger,

@@ -78,6 +78,7 @@ class LimiterPlanLoad(feature.OneshotResultEdgeFeature, validator.Validator):
             reset_period_qty: Union[int, None] = pydantic.Field(default=None, description="リセット間隔の数量")
             max_history_interval: Union[float, None] = pydantic.Field(default=None, description="履歴保存期間の最大間隔（秒）")
             history_end: Union[str, None] = pydantic.Field(default=None, description="カウンター記録の最終日時")
+            max_concurrent_workers: Union[int, None] = pydantic.Field(default=None, description="サーバー側の最大同時実行ワーカー数")
             adding_limiter: Union[List[str], str, None] = pydantic.Field(default=None, description="判定の計算に含めるリミッター設定名")
             counter: Union[Dict[str, Any], None] = pydantic.Field(default=None, description="現在のカウンター状態")
 

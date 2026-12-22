@@ -64,6 +64,7 @@ class LimiterList(feature.OneshotResultEdgeFeature, validator.Validator):
                         limiter_start=cfg.get('limiter_start', None),
                         limiter_end=cfg.get('limiter_end', None),
                         history_end=cfg.get('history_end', None),
+                        max_concurrent_workers=cfg.get('max_concurrent_workers', None),
                         adding_limiter=cfg.get('adding_limiter', None),
                     ))
             out = dict(success=dict(data=results))
@@ -90,6 +91,7 @@ class LimiterList(feature.OneshotResultEdgeFeature, validator.Validator):
             limiter_start: Union[str, None] = pydantic.Field(default=None, description="制限設定の開始日時")
             limiter_end: Union[str, None] = pydantic.Field(default=None, description="制限設定の終了日時")
             history_end: Union[str, None] = pydantic.Field(default=None, description="カウンター記録の最終日時")
+            max_concurrent_workers: Union[int, None] = pydantic.Field(default=None, description="サーバー側の最大同時実行ワーカー数")
             adding_lmtgrp: Union[List[str], str, None] = pydantic.Field(default=None, description="判定の計算に含めるリミッターグループ")
             adding_limiter: Union[List[str], str, None] = pydantic.Field(default=None, description="判定の計算に含めるリミッター設定名")
         class Data(resdata.Data):
@@ -125,6 +127,7 @@ class LimiterList(feature.OneshotResultEdgeFeature, validator.Validator):
                         limiter_start=cfg.get('limiter_start', None),
                         limiter_end=cfg.get('limiter_end', None),
                         history_end=cfg.get('history_end', None),
+                        max_concurrent_workers=cfg.get('max_concurrent_workers', None),
                         adding_lmtgrp=cfg.get('adding_lmtgrp', None),
                         adding_limiter=cfg.get('adding_limiter', None),
                     ))

@@ -2340,6 +2340,8 @@ cmdbox.add_form_func = (i, cmd_modal, row_content, row, next_elem, lcolsize=12, 
         input_elem = elem.find('.row_content_template_input');
         if(row.type=='date') input_elem.attr('type', 'date');
         else if(row.type=='datetime') input_elem.attr('type', 'datetime-local');
+        else if(row.type=='int') input_elem.attr('type', 'number');
+        else if(row.type=='float') input_elem.attr('type', 'number');
         input_elem.removeClass('row_content_template_input');
         input_elem.val(row.default);
     }
