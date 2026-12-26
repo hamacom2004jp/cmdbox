@@ -1,6 +1,7 @@
 from cmdbox import version
 from cmdbox.app import common, feature, options
 from cmdbox.app.commons import cache
+from cmdbox.app.license import license
 from pathlib import Path
 from typing import List
 import argparse
@@ -206,6 +207,10 @@ class CmdBoxApp:
             self.default_logger.info(f"Waiting for debugger attach on port {args.debug_attach_port}...")
             debugpy.wait_for_client()
             self.default_logger.info("Debugger attached.")
+
+        # ライセンスのインスタンスを取得して初期化＆ライセンス検証を実施する
+        lic = license.License.getInstance(self.appcls, self.ver, self.default_language, self.default_logger)
+        lic.process()
 
         ret = dict(success=f"Start command. {args}")
         if args.saveopt:

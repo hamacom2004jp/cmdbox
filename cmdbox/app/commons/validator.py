@@ -307,6 +307,7 @@ class Validator(feature.Feature):
         return [
             self.valid_type,
             self.valid_name,
+            self.valid_file,
             self.valid_str_max_length,
             self.valid_str_ctrlchar,
             self.valid_data,
@@ -353,6 +354,28 @@ class Validator(feature.Feature):
         if 'name' not in opt or not val: return self.RESP_SUCCESS, {}, None
         if not re.match(r'^[\w\-]+$', val):
             msg = dict(warn=f"{opt} can only contain alphanumeric characters, underscores, and hyphens.")
+            return self.RESP_WARN, msg, None
+        return self.RESP_SUCCESS, {}, None
+
+    def valid_file(self, logger:logging.Logger, opt:str, type:str, val:Any, fileio:str) -> Tuple[int, Dict[str, Any], Any]:
+        """
+        --fileオプションの値の妥当性を検証します
+
+        Args:
+            logger (logging.Logger): ロガー
+            opt (str): オプション名
+            type (str): オプションの型
+            val (Any): オプションの値
+            fileio (str): ファイル入出力の種別 ('in' or 'out')
+        Returns:
+            Tuple[int, Dict[str, Any], Any]: 終了コード, 結果, オブジェクト
+        """
+        if not val:
+            return self.RESP_SUCCESS, {}, None
+        if type not in ['file', 'dir']:
+            return self.RESP_SUCCESS, {}, None
+        if re.match(r'[(\.\.)]+$', str(val)):
+            msg = dict(warn=f"Invalid value for --{opt}: {val} (contains prohibited patterns like '..')")
             return self.RESP_WARN, msg, None
         return self.RESP_SUCCESS, {}, None
 

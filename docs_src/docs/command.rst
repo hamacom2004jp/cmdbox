@@ -22,6 +22,7 @@ See below for available options for the various commands.
    Extract <cmd_extract.rst>
    GUI <cmd_gui.rst>
    Limiter <cmd_limiter.rst>
+   License <cmd_license.rst>
    LLM <cmd_llm.rst>
    Notice <cmd_notice.rst>
    Keystore <cmd_keystore.rst>

@@ -76,3 +76,20 @@ audit:
     pg_password: pgsql                  # Specify the postgresql password.
     pg_dbname: audit                    # Specify the postgresql database name.
     retention_period_days: 365          # Specify the number of days to retain audit logs.
+license:
+  license_module:                       # Specify the license module to be used.
+    cmdbox.app.license.local_license
+  license_file: license.data            # Specify the license file to be used.
+  license_validity_days: 365            # Specify the validity period of the license in days.
+  cert_subject: hamacom2004jp.github.io # Specify the subject of the certificate.
+  cert_issuer: hamacom2004jp.github.io  # Specify the issuer of the certificate.
+  cert_file: license.crt                # Specify the certificate file to be used.
+  cert_validity_days: 365               # Specify the validity period of the certificate in days.
+  public_key: license.pkey              # Specify the public key file to be used.
+  private_key: license.key              # Specify the private key file to be used.
+  encrypt_pass: encryption_password     # Specify the encryption password.
+  payload:
+    license_type: onpremises            # Specify the license type for the license payload.
+    tenant_id: hamacom2004jp.github.io  # Specify the tenant ID for the license payload.
+    tenant_type: organization           # Specify the tenant type for the license payload.
+    tenant_key: tenant_secret           # Specify the tenant key for the license payload.

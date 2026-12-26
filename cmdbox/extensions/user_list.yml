@@ -275,6 +275,10 @@ password:                       # Password settings.
 apikey:
   gen_cert:                         # Specify whether to generate a certificate for API key.
     enabled: true                   # Specify whether to enable certificate generation for API key.
+    issuer:                         # Specify the issuer of the certificate.
+    subject:                        # Specify the subject of the certificate.
+    webhost:                        # Specify the web host for the certificate.
+    cert_validity_days: 365         # Specify the validity period of the certificate in days.
     privatekey: idp_private.pem     # Specify the destination file for the generated private key.
     certificate: idp_cert.pem       # Specify the destination file for the generated certificate.
     publickey: idp_public.pem       # Specify the destination file for the generated public key.

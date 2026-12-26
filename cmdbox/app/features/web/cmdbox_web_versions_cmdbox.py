@@ -1,5 +1,6 @@
 from cmdbox import version
 from cmdbox.app import common, feature
+from cmdbox.app.license import license
 from cmdbox.app.web import Web
 from fastapi import FastAPI, Request, Response, HTTPException
 from pathlib import Path
@@ -69,4 +70,15 @@ class VersionsCmdbox(feature.WebFeature):
                 for i, line in enumerate(f.readlines()):
                     parts = line.strip().split('\t')
                     ret.append(parts)
+            return ret
+
+        @app.get('/this_license', responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
+        async def this_license(req:Request, res:Response):
+            lic = license.License.getInstance(self.appcls, self.ver, self.language, web.logger)
+            license_info = lic.load_license().get('payload', {}) or {}
+            exclude = ['appcls', 'ver', 'encrypt_pass', 'tenant_key']
+            ret = ['The licenses installed with this software are as follows.',
+                   f"{license_info.get('appcls', self.ver.__title__) or self.ver.__title__} " + \
+                   f"{license_info.get('ver', self.ver.__version__) or self.ver.__version__}"]
+            ret += [f'{k}: {v}' for k, v in license_info.items() if k not in exclude]
             return ret

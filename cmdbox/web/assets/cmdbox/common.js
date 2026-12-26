@@ -1240,6 +1240,7 @@ cmdbox.init_version_modal = () => {
         }
         $('.version-tabs').html('');
         $('.version-content').html('<div class="tab-pane fade" id="versions_used" role="tabpanel" aria-labelledby="versions_used-tab">versions_used</div>');
+        await versions_func('this_license', 'This License', null, 'this_license');
         await versions_func('versions_used', 'Used software', null, null);
         const res = await fetch('gui/version_info', {method: 'GET'});
         if (res.status != 200) cmdbox.message({'error':`${res.status}: ${res.statusText}`}, true, true);

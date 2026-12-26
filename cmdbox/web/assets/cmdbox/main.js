@@ -7,9 +7,9 @@ $(() => {
     // コマンド一覧の検索
     $('#cmd_kwd').off('change').on('change', (e) => list_cmd_func().then(list_cmd_func_then));
     // パイプライン一覧の取得と表示
-    list_pipe_func().then(list_pipe_func_then);
+    //list_pipe_func().then(list_pipe_func_then);
     // パイプライン一覧の検索
-    $('#pipe_kwd').off('change').on('change', (e) => list_pipe_func().then(list_pipe_func_then));
+    //$('#pipe_kwd').off('change').on('change', (e) => list_pipe_func().then(list_pipe_func_then));
     // アイコンを表示
     cmdbox.set_logoicon('.navbar-brand');
     // copyright表示

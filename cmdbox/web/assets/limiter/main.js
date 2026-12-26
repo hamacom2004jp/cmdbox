@@ -1,4 +1,6 @@
 $(() => {
+    // アイコンを表示
+    cmdbox.set_logoicon('.navbar-brand');
     // フッター
     cmdbox.copyright();
     // バージョン情報
@@ -26,7 +28,7 @@ $(() => {
         const name = $('[name="limiter_name"]').val().trim();
         limiter_page.delete_limiter(name);
     });
-    
+
     // ===== Plan タブのイベント =====
     // Plans タブクリック時に初期化
     $('#plans-tab').on('show.bs.tab', async () => {

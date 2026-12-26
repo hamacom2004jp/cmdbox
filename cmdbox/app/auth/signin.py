@@ -591,7 +591,11 @@ class Signin(object):
             if not Path(yml['apikey']['gen_cert']['certificate']).is_file() and self is not None:
                 from cmdbox.app.features.cli.cmdbox_web_gencert import WebGencert
                 gencert = WebGencert(self.appcls, self.ver)
-                opt = dict(webhost=self.ver.__appid__, overwrite=True,
+                opt = dict(issuer=yml['apikey']['gen_cert'].get('issuer', self.ver.__appid__) or self.ver.__appid__,
+                           subject=yml['apikey']['gen_cert'].get('subject', self.ver.__appid__) or self.ver.__appid__,
+                           webhost=yml['apikey']['gen_cert'].get('webhost', self.ver.__appid__) or self.ver.__appid__,
+                           cert_validity_days=yml['apikey']['gen_cert'].get('cert_validity_days', 365) or 365,
+                           overwrite=True,
                            output_cert=yml['apikey']['gen_cert']['certificate'], output_cert_format='PEM',
                            output_pkey=yml['apikey']['gen_cert']['publickey'], output_pkey_format='PEM',
                            output_key=yml['apikey']['gen_cert']['privatekey'], output_key_format='PEM',)

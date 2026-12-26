@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Dict, Any, Tuple, List, Union
 import argparse
 import logging
+import os
 import pydantic
 
 
@@ -59,6 +60,7 @@ class ServerStart(feature.UnsupportEdgeFeature, validator.Validator):
         Returns:
             Tuple[int, Dict[str, Any], Any]: 終了コード, 結果, オブジェクト
         """
+        os.environ["GOOGLE_API_USE_CLIENT_CERTIFICATE"] = "false"
         sv = server.Server(Path(args.data), logger, redis_host=args.host, redis_port=args.port, redis_password=args.password, svname=args.svname)
         sv.start_server(args.retry_count, args.retry_interval)
 

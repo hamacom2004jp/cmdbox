@@ -44,9 +44,18 @@ class WebGencert(feature.UnsupportEdgeFeature, validator.Validator):
             description_ja="webモードでSSLを簡易的に実装するために自己署名証明書を生成します。",
             description_en="Generate a self-signed certificate for simple implementation of SSL in web mode.",
             choice=[
+                dict(opt="issuer", type=Options.T_STR, default="localhost", required=True, multi=False, hide=False, choice=None,
+                     description_ja="自己署名証明書の発行者名を指定します。",
+                     description_en="Specify the issuer name of the self-signed certificate."),
+                dict(opt="subject", type=Options.T_STR, default="localhost", required=True, multi=False, hide=False, choice=None,
+                     description_ja="自己署名証明書のサブジェクト名を指定します。",
+                     description_en="Specify the subject name of the self-signed certificate."),
                 dict(opt="webhost", type=Options.T_STR, default="localhost", required=True, multi=False, hide=False, choice=None,
                      description_ja="自己署名証明書のCN(Common Name)に指定するホスト名を指定します。",
                      description_en="Specify the host name to be specified as the CN (Common Name) of the self-signed certificate."),
+                dict(opt="cert_validity_days", type=Options.T_INT, default=365, required=False, multi=False, hide=False, choice=None,
+                     description_ja="生成する証明書の有効期間（日数）を指定します。",
+                     description_en="Specify the validity period of the certificate to be generated in days."),
                 dict(opt="output_cert", type=Options.T_FILE, default=None, required=False, multi=False, hide=False, choice=None, fileio="out",
                      description_ja="出力する自己署名証明書のファイルを指定します。省略した場合は `webhostオプションに指定したホスト名` .crt に出力されます。",
                      description_en="Specify the self-signed certificate file to be output.If omitted, the hostname specified in the `webhost option` .crt will be output."),
@@ -105,7 +114,8 @@ class WebGencert(feature.UnsupportEdgeFeature, validator.Validator):
             return self.RESP_WARN, msg, None
 
         try:
-            self.gen_cert(logger, args.webhost,
+            self.gen_cert(logger, args.issuer, args.subject, args.webhost,
+                          args.cert_validity_days,
                           output_cert, args.output_cert_format,
                           output_pkey, args.output_pkey_format,
                           output_key, args.output_key_format)
@@ -115,7 +125,8 @@ class WebGencert(feature.UnsupportEdgeFeature, validator.Validator):
             return self.RESP_WARN, msg, None
         return self.RESP_SUCCESS, ret, None
 
-    def gen_cert(self, logger:logging.Logger, webhost:str,
+    def gen_cert(self, logger:logging.Logger, issuer:str, subject:str, webhost:str,
+                 cert_validity_days:int,
                  output_cert:Path, output_cert_format:str,
                  output_pkey:Path, output_pkey_format:str,
                  output_key:Path, output_key_format:str) -> None:
@@ -131,8 +142,11 @@ class WebGencert(feature.UnsupportEdgeFeature, validator.Validator):
             logger.info(f"Save private key. {output_key}")
 
         # 自己署名証明書の作成
-        subject = issuer = x509.Name([
-            x509.NameAttribute(x509.NameOID.COMMON_NAME, webhost)
+        subject = x509.Name([
+            x509.NameAttribute(x509.NameOID.COMMON_NAME, subject)
+        ])
+        issuer = x509.Name([
+            x509.NameAttribute(x509.NameOID.COMMON_NAME, issuer)
         ])
         self_cert = x509.CertificateBuilder().subject_name(
             subject
@@ -145,7 +159,7 @@ class WebGencert(feature.UnsupportEdgeFeature, validator.Validator):
         ).not_valid_before(
             datetime.now(timezone.utc)
         ).not_valid_after(
-            datetime.now(timezone.utc) + timedelta(days=365*10)
+            datetime.now(timezone.utc) + timedelta(days=cert_validity_days)
         ).add_extension(
             x509.BasicConstraints(ca=True, path_length=None),
             critical=True,
