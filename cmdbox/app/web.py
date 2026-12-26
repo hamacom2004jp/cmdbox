@@ -128,10 +128,8 @@ class Web:
                  appcls=None, ver=None, language:str=None,
                  redis_host:str="localhost", redis_port:int=6379, redis_password:str=None, svname:str='server',
                  retry_count:int=3, retry_interval:int=5, timeout:int=60,
-                 client_only:bool=False, doc_root:Path=None, gui_html:str=None,
-                 filer_html:str=None, result_html:str=None, users_html:str=None, agent_html:str=None,
-                 audit_html:str=None, assets:List[str]=None, limiter_html:str=None, status_html:str=None,
-                 signin_html:str=None, notice_html:str=None, signin_file:str=None, gui_mode:bool=False,
+                 client_only:bool=False, doc_root:Path=None, assets:List[str]=None,
+                 signin_file:str=None, gui_mode:bool=False,
                  cache_clear:bool=False, cache_timeout:int=60,
                  web_features_packages:List[str]=None, web_features_prefix:List[str]=[]):
         """
@@ -153,17 +151,7 @@ class Web:
             timeout (int, optional): サーバーの応答が返ってくるまでの最大待ち時間. Defaults to 60.
             client_only (bool, optional): クライアントのみのサービスかどうか. Defaults to False.
             doc_root (Path, optional): カスタムファイルのドキュメントルート. フォルダ指定のカスタムファイルのパスから、doc_rootのパスを除去したパスでURLマッピングします。Defaults to None.
-            gui_html (str, optional): GUIのHTMLファイル. Defaults to None.
-            filer_html (str, optional): ファイラーのHTMLファイル. Defaults to None.
-            result_html (str, optional): 結果のHTMLファイル. Defaults to None.
-            users_html (str, optional): ユーザーのHTMLファイル. Defaults to None.
-            agent_html (str, optional): エージェントのHTMLファイル. Defaults to None.
-            audit_html (str, optional): 監査のHTMLファイル. Defaults to None.
             assets (List[str], optional): 静的ファイルのリスト. Defaults to None.
-            limiter_html (str, optional): リミッターのHTMLファイル. Defaults to None.
-            status_html (str, optional): ステータスのHTMLファイル. Defaults to None.
-            signin_html (str, optional): ログイン画面のHTMLファイル. Defaults to None.
-            notice_html (str, optional): お知らせのHTMLファイル. Defaults to None.
             signin_file (str, optional): ログイン情報のファイル. Defaults to args.signin_file.
             gui_mode (bool, optional): GUIモードかどうか. Defaults to False.
             cache_clear (bool, optional): キャッシュをクリアするかどうか. Defaults to False.
@@ -196,12 +184,6 @@ class Web:
             raise ValueError(f"Server name is invalid. '-' is not allowed. svname={svname}")
         self.redis_cli = redis_client.RedisClient(logger, host=redis_host, port=redis_port, password=redis_password, svname=svname)
         self.doc_root = Path(doc_root) if doc_root is not None else Path(__file__).parent.parent / 'web'
-        self.gui_html = Path(gui_html) if gui_html is not None else Path(__file__).parent.parent / 'web' / 'gui.html'
-        self.filer_html = Path(filer_html) if filer_html is not None else Path(__file__).parent.parent / 'web' / 'filer.html'
-        self.result_html = Path(result_html) if result_html is not None else Path(__file__).parent.parent / 'web' / 'result.html'
-        self.users_html = Path(users_html) if users_html is not None else Path(__file__).parent.parent / 'web' / 'users.html'
-        self.audit_html = Path(audit_html) if audit_html is not None else Path(__file__).parent.parent / 'web' / 'audit.html'
-        self.agent_html = Path(agent_html) if agent_html is not None else Path(__file__).parent.parent / 'web' / 'agent.html'
         self.assets = []
         if assets is not None:
             if not isinstance(assets, list):
@@ -214,22 +196,8 @@ class Web:
                     self.assets.append(asset)
                 else:
                     logger.warning(f'assets not found. ({asset})')
-        self.limiter_html = Path(limiter_html) if limiter_html is not None else Path(__file__).parent.parent / 'web' / 'limiter.html'
-        self.status_html = Path(status_html) if status_html is not None else Path(__file__).parent.parent / 'web' / 'status.html'
-        self.signin_html = Path(signin_html) if signin_html is not None else Path(__file__).parent.parent / 'web' / 'signin.html'
-        self.notice_html = Path(notice_html) if notice_html is not None else Path(__file__).parent.parent / 'web' / 'notice.html'
         self.signin_file = Path(signin_file) if signin_file is not None else None
-        self.gui_html_data = None
-        self.filer_html_data = None
-        self.result_html_data = None
-        self.users_html_data = None
-        self.audit_html_data = None
         self.assets_data = None
-        self.limiter_html_data = None
-        self.status_html_data = None
-        self.agent_html_data = None
-        self.signin_html_data = None
-        self.notice_html_data = None
         self.cache_clear = cache_clear
         self.cache_timeout = cache_timeout
         self.gui_mode = gui_mode
@@ -267,17 +235,7 @@ class Web:
             self.logger.debug(f"web init parameter: redis_password=********")
             self.logger.debug(f"web init parameter: svname={self.svname}")
             self.logger.debug(f"web init parameter: client_only={self.client_only}")
-            self.logger.debug(f"web init parameter: gui_html={self.gui_html} -> {self.gui_html.absolute() if self.gui_html is not None else None}")
-            self.logger.debug(f"web init parameter: filer_html={self.filer_html} -> {self.filer_html.absolute() if self.filer_html is not None else None}")
-            self.logger.debug(f"web init parameter: result_html={self.result_html} -> {self.result_html.absolute() if self.result_html is not None else None}")
-            self.logger.debug(f"web init parameter: users_html={self.users_html} -> {self.users_html.absolute() if self.users_html is not None else None}")
-            self.logger.debug(f"web init parameter: audit_html={self.audit_html} -> {self.audit_html.absolute() if self.audit_html is not None else None}")
-            self.logger.debug(f"web init parameter: agent_html={self.agent_html} -> {self.agent_html.absolute() if self.agent_html is not None else None}")
             self.logger.debug(f"web init parameter: assets={self.assets} -> {[a.absolute() for a in self.assets] if self.assets is not None else None}")
-            self.logger.debug(f"web init parameter: limiter_html={self.limiter_html} -> {self.limiter_html.absolute() if self.limiter_html is not None else None}")
-            self.logger.debug(f"web init parameter: status_html={self.status_html} -> {self.status_html.absolute() if self.status_html is not None else None}")
-            self.logger.debug(f"web init parameter: signin_html={self.signin_html} -> {self.signin_html.absolute() if self.signin_html is not None else None}")
-            self.logger.debug(f"web init parameter: notice_html={self.notice_html} -> {self.notice_html.absolute() if self.notice_html is not None else None}")
             self.logger.debug(f"web init parameter: signin_file={self.signin_file} -> {self.signin_file.absolute() if self.signin_file is not None else None}")
             self.logger.debug(f"web init parameter: gui_mode={self.gui_mode}")
             self.logger.debug(f"web init parameter: web_features_packages={self.web_features_packages}")

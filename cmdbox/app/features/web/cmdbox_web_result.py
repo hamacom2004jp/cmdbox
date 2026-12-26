@@ -17,11 +17,12 @@ class Result(feature.WebFeature):
             app (FastAPI): FastAPIオブジェクト
         """
         ondemand_load = web.logger.level == logging.DEBUG
-        if web.result_html is not None:
-            if not web.result_html.is_file():
-                raise FileNotFoundError(f'result_html is not found. ({web.result_html})')
-            with open(web.result_html, 'r', encoding='utf-8') as f:
-                web.result_html_data = f.read()
+        self.result_html = web.doc_root / 'assets' / 'cmdbox' / 'result.html'
+        if self.result_html is not None:
+            if not self.result_html.is_file():
+                raise FileNotFoundError(f'result_html is not found. ({self.result_html})')
+            with open(self.result_html, 'r', encoding='utf-8') as f:
+                self.result_html_data = f.read()
 
         @app.post('/result/pub', responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         async def result(req:Request, res:Response):
@@ -46,18 +47,18 @@ class Result(feature.WebFeature):
             signin = web.signin.check_signin(req, res)
             if signin is not None:
                 return signin
-            em, headers = self.etag(web, req, str(web.result_html.stat().st_mtime_ns))
+            em, headers = self.etag(web, req, str(self.result_html.stat().st_mtime_ns))
             if em:
                 return Response(status_code=304, headers=headers)
             if ondemand_load:
-                if not web.result_html.is_file():
-                    raise HTTPException(status_code=404, detail=f'result_html is not found. ({web.result_html})')
-                with open(web.result_html, 'r', encoding='utf-8') as f:
+                if not self.result_html.is_file():
+                    raise HTTPException(status_code=404, detail=f'result_html is not found. ({self.result_html})')
+                with open(self.result_html, 'r', encoding='utf-8') as f:
                     web.options.audit_exec(req, res, web)
                     return HTMLResponse(f.read(), headers=headers)
             else:
                 web.options.audit_exec(req, res, web)
-                return HTMLResponse(web.result_html_data, headers=headers)
+                return HTMLResponse(self.result_html_data, headers=headers)
 
     def toolmenu(self, web:Web) -> Dict[str, Any]:
         """

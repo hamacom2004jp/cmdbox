@@ -657,6 +657,7 @@ This command implements ``output_schema()`` returning ``Result`` model.
             "limiter_start": "string",
             "limiter_end": "string",
             "history_end": "string",
+            "max_concurrent_workers": 0,
             "adding_lmtgrp": [
               "string"
             ],
@@ -689,6 +690,7 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.data.limiter_start","str | null","no","null","制限設定の開始日時"
     "success.data.limiter_end","str | null","no","null","制限設定の終了日時"
     "success.data.history_end","str | null","no","null","カウンター記録の最終日時"
+    "success.data.max_concurrent_workers","int | null","no","null","サーバー側の最大同時実行ワーカー数"
     "success.data.adding_lmtgrp","list[str] | str | null","no","null","判定の計算に含めるリミッターグループ"
     "success.data.adding_limiter","list[str] | str | null","no","null","判定の計算に含めるリミッター設定名"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
@@ -755,6 +757,7 @@ This command implements ``output_schema()`` returning ``Result`` model.
           "reset_period_qty": 0,
           "max_history_interval": 0.0,
           "history_end": "string",
+          "max_concurrent_workers": 0,
           "adding_lmtgrp": [
             "string"
           ],
@@ -801,6 +804,7 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.data.reset_period_qty","int | null","no","null","リセット間隔の数量"
     "success.data.max_history_interval","float | null","no","null","履歴保存期間の最大間隔（秒）"
     "success.data.history_end","str | null","no","null","カウンター記録の最終日時"
+    "success.data.max_concurrent_workers","int | null","no","null","サーバー側の最大同時実行ワーカー数"
     "success.data.adding_lmtgrp","list[str] | str | null","no","null","判定の計算に含めるリミッターグループ"
     "success.data.adding_limiter","list[str] | str | null","no","null","判定の計算に含めるリミッター設定名"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
@@ -998,6 +1002,7 @@ This command implements ``output_schema()`` returning ``Result`` model.
               "reset_period_qty": 0,
               "max_history_interval": 0.0,
               "history_end": "string",
+              "max_concurrent_workers": 0,
               "adding_limiter": [
                 "string"
               ],
@@ -1191,6 +1196,7 @@ limiter ( save ) : ``cmdbox -m limiter -c save <Option>``
     "--max_history_interval <max_history_interval>","int","","required","2678400","3600 | 86400 | 2678400 | 31622400","Specify the maximum duration (in seconds) for which counter history will be retained. History older than the specified number of seconds will be deleted."
     "--history_end <history_end>","datetime","","","","","Specify the final datetime to record the counter (e.g. 2024-12-31T23:59:59). After this datetime, the counter will not be updated. If omitted, no limit is applied."
     "--adding_lmtgrp <adding_lmtgrp>","str","","","","","Specify the limiter groups to include in the evaluation calculation."
+    "--max_concurrent_workers <max_concurrent_workers>","int","","","","","Specify the maximum number of concurrent workers. This is used to limit the number of simultaneous processes on the server side."
 
 **Output Schema**
 

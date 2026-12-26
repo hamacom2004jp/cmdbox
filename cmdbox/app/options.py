@@ -314,7 +314,7 @@ class Options:
             description_ja="Redisサーバーのサービスホストを指定します。",
             description_en="Specify the service host of the Redis server.")
         self._options["port"] = dict(
-            opt="port", type=Options.T_INT, default=self.default_port, required=True, multi=False, hide=True, choice=None, web="mask",
+            opt="port", type=Options.T_STR, default=self.default_port, required=True, multi=False, hide=True, choice=None, web="mask",
             description_ja="Redisサーバーのサービスポートを指定します。",
             description_en="Specify the service port of the Redis server.")
         self._options["password"] = dict(

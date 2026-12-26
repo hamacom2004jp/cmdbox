@@ -16,12 +16,13 @@ class Status(feature.WebFeature):
             app (FastAPI): FastAPIオブジェクト
         """
         ondemand_load = web.logger.level == logging.DEBUG
+        self.status_html = web.doc_root / 'assets' / 'status' / 'status.html'
         if not ondemand_load:
-            if web.status_html is not None:
-                if not web.status_html.is_file():
-                    raise FileNotFoundError(f'status_html is not found. ({web.status_html})')
-                with open(web.status_html, 'r', encoding='utf-8') as f:
-                    web.status_html_data = f.read()
+            if self.status_html is not None:
+                if not self.status_html.is_file():
+                    raise FileNotFoundError(f'status_html is not found. ({self.status_html})')
+                with open(self.status_html, 'r', encoding='utf-8') as f:
+                    self.status_html_data = f.read()
 
         @app.get('/status', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         @app.post('/status', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
@@ -29,18 +30,18 @@ class Status(feature.WebFeature):
             signin = web.signin.check_signin(req, res)
             if signin is not None:
                 return signin
-            em, headers = self.etag(web, req, str(web.status_html.stat().st_mtime_ns))
+            em, headers = self.etag(web, req, str(self.status_html.stat().st_mtime_ns))
             if em:
                 return Response(status_code=304, headers=headers)
             if ondemand_load:
-                if not web.status_html.is_file():
-                    raise HTTPException(status_code=404, detail=f'status_html is not found. ({web.status_html})')
-                with open(web.status_html, 'r', encoding='utf-8') as f:
+                if not self.status_html.is_file():
+                    raise HTTPException(status_code=404, detail=f'status_html is not found. ({self.status_html})')
+                with open(self.status_html, 'r', encoding='utf-8') as f:
                     web.options.audit_exec(req, res, web)
                     return HTMLResponse(f.read(), headers=headers)
             else:
                 web.options.audit_exec(req, res, web)
-                return HTMLResponse(web.status_html_data, headers=headers)
+                return HTMLResponse(self.status_html_data, headers=headers)
 
     def toolmenu(self, web: Web) -> Dict[str, Any]:
         """

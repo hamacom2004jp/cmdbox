@@ -18,12 +18,13 @@ class Audit(feature.WebFeature):
             app (FastAPI): FastAPIオブジェクト
         """
         ondemand_load = web.logger.level == logging.DEBUG
+        self.audit_html = web.doc_root / 'assets' / 'cmdbox' / 'audit.html'
         if not ondemand_load:
-            if web.audit_html is not None:
-                if not web.audit_html.is_file():
-                    raise FileNotFoundError(f'audit_html is not found. ({web.audit_html})')
-                with open(web.audit_html, 'r', encoding='utf-8') as f:
-                    web.audit_html_data = f.read()
+            if self.audit_html is not None:
+                if not self.audit_html.is_file():
+                    raise FileNotFoundError(f'audit_html is not found. ({self.audit_html})')
+                with open(self.audit_html, 'r', encoding='utf-8') as f:
+                    self.audit_html_data = f.read()
 
         @app.get('/audit', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         @app.post('/audit', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
@@ -31,18 +32,18 @@ class Audit(feature.WebFeature):
             signin = web.signin.check_signin(req, res)
             if signin is not None:
                 return signin
-            em, headers = self.etag(web, req, str(web.audit_html.stat().st_mtime_ns))
+            em, headers = self.etag(web, req, str(self.audit_html.stat().st_mtime_ns))
             if em:
                 return Response(status_code=304, headers=headers)
             if ondemand_load:
-                if not web.audit_html.is_file():
-                    raise HTTPException(status_code=404, detail=f'audit_html is not found. ({web.audit_html})')
-                with open(web.audit_html, 'r', encoding='utf-8') as f:
+                if not self.audit_html.is_file():
+                    raise HTTPException(status_code=404, detail=f'audit_html is not found. ({self.audit_html})')
+                with open(self.audit_html, 'r', encoding='utf-8') as f:
                     web.options.audit_exec(req, res, web)
                     return HTMLResponse(f.read(), headers=headers)
             else:
                 web.options.audit_exec(req, res, web)
-                return HTMLResponse(web.audit_html_data, headers=headers)
+                return HTMLResponse(self.audit_html_data, headers=headers)
 
         @app.post('/audit/rawlog', responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         async def audit_rawlog(req:Request, res:Response, body:feature.RequestBody):

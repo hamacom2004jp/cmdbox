@@ -21,12 +21,13 @@ class Users(feature.WebFeature):
             app (FastAPI): FastAPIオブジェクト
         """
         ondemand_load = web.logger.level == logging.DEBUG
+        self.users_html = web.doc_root / 'assets' / 'cmdbox' / 'users.html'
         if not ondemand_load:
-            if web.users_html is not None:
-                if not web.users_html.is_file():
-                    raise FileNotFoundError(f'users_html is not found. ({web.users_html})')
-                with open(web.users_html, 'r', encoding='utf-8') as f:
-                    web.users_html_data = f.read()
+            if self.users_html is not None:
+                if not self.users_html.is_file():
+                    raise FileNotFoundError(f'users_html is not found. ({self.users_html})')
+                with open(self.users_html, 'r', encoding='utf-8') as f:
+                    self.users_html_data = f.read()
 
         @app.get('/users', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         @app.post('/users', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
@@ -34,18 +35,18 @@ class Users(feature.WebFeature):
             signin = web.signin.check_signin(req, res)
             if signin is not None:
                 return signin
-            em, headers = self.etag(web, req, str(web.users_html.stat().st_mtime_ns))
+            em, headers = self.etag(web, req, str(self.users_html.stat().st_mtime_ns))
             if em:
                 return Response(status_code=304, headers=headers)
             if ondemand_load:
-                if not web.users_html.is_file():
-                    raise HTTPException(status_code=404, detail=f'users_html is not found. ({web.users_html})')
-                with open(web.users_html, 'r', encoding='utf-8') as f:
+                if not self.users_html.is_file():
+                    raise HTTPException(status_code=404, detail=f'users_html is not found. ({self.users_html})')
+                with open(self.users_html, 'r', encoding='utf-8') as f:
                     web.options.audit_exec(req, res, web)
                     return HTMLResponse(f.read(), headers=headers)
             else:
                 web.options.audit_exec(req, res, web)
-                return HTMLResponse(web.users_html_data, headers=headers)
+                return HTMLResponse(self.users_html_data, headers=headers)
 
         @app.get('/users/list', responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         async def users_list(req:Request, res:Response):

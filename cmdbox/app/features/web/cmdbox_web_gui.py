@@ -23,12 +23,12 @@ class Gui(feature.WebFeature):
             app (FastAPI): FastAPIオブジェクト
         """
         ondemand_load = web.logger.level == logging.DEBUG
+        self.gui_html = web.doc_root / 'assets' / 'cmdbox' / 'gui.html'
         if not ondemand_load:
-            if web.gui_html is not None:
-                if not web.gui_html.is_file():
-                    raise FileNotFoundError(f'gui_html is not found. ({web.gui_html})')
-                with open(web.gui_html, 'r', encoding='utf-8') as f:
-                    web.gui_html_data = f.read()
+            if not self.gui_html.is_file():
+                raise FileNotFoundError(f'gui_html is not found. ({self.gui_html})')
+            with open(self.gui_html, 'r', encoding='utf-8') as f:
+                self.gui_html_data = f.read()
 
         @app.get('/', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         async def index(req:Request, res:Response):
@@ -47,18 +47,18 @@ class Gui(feature.WebFeature):
             signin = web.signin.check_signin(req, res)
             if signin is not None:
                 return signin
-            em, headers = self.etag(web, req, str(web.gui_html.stat().st_mtime_ns))
+            em, headers = self.etag(web, req, str(self.gui_html.stat().st_mtime_ns))
             if em:
                 return Response(status_code=304, headers=headers)
             if ondemand_load:
-                if not web.gui_html.is_file():
-                    raise HTTPException(status_code=404, detail=f'gui_html is not found. ({web.gui_html})')
-                with open(web.gui_html, 'r', encoding='utf-8') as f:
+                if not self.gui_html.is_file():
+                    raise HTTPException(status_code=404, detail=f'gui_html is not found. ({self.gui_html})')
+                with open(self.gui_html, 'r', encoding='utf-8') as f:
                     web.options.audit_exec(req, res, web)
                     return HTMLResponse(f.read(), headers=headers)
             else:
                 web.options.audit_exec(req, res, web)
-                return HTMLResponse(web.gui_html_data, headers=headers)
+                return HTMLResponse(self.gui_html_data, headers=headers)
 
         @app.get('/signin/gui/appid', response_class=PlainTextResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         @app.get('/gui/appid', response_class=PlainTextResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)

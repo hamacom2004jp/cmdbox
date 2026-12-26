@@ -21,12 +21,13 @@ class Signin(feature.WebFeature):
         web.signin.signin_file_data = web.signin.load_signin_file(web.signin_file, web.signin.signin_file_data,
                                                                   self=self, logger=web.logger)
         ondemand_load = web.logger.level == logging.DEBUG
+        self.signin_html = web.doc_root / 'assets' / 'cmdbox' / 'signin.html'
         if not ondemand_load:
-            if web.signin_html is not None:
-                if not web.signin_html.is_file():
-                    raise HTTPException(status_code=500, detail=f'signin_html is not found. ({web.signin_html})')
-                with open(web.signin_html, 'r', encoding='utf-8') as f:
-                    web.signin_html_data = f.read()
+            if self.signin_html is not None:
+                if not self.signin_html.is_file():
+                    raise HTTPException(status_code=500, detail=f'signin_html is not found. ({self.signin_html})')
+                with open(self.signin_html, 'r', encoding='utf-8') as f:
+                    self.signin_html_data = f.read()
 
         @app.api_route('/signin/', methods=['GET', 'POST'], response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         @app.api_route('/{full_path:path}/signin/', methods=['GET', 'POST'], response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
@@ -36,18 +37,18 @@ class Signin(feature.WebFeature):
         @app.api_route('/{full_path:path}/signin/{next:path}', methods=['GET', 'POST'], response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         async def _signin(next:str, req:Request, res:Response, full_path:str=None):
             signin.Signin._enable_cors(req, res)
-            em, headers = self.etag(web, req, str(web.signin_html.stat().st_mtime_ns))
+            em, headers = self.etag(web, req, str(self.signin_html.stat().st_mtime_ns))
             if em:
                 return Response(status_code=304, headers=headers)
             if ondemand_load:
-                if not web.signin_html.is_file():
-                    raise HTTPException(status_code=404, detail=f'signin_html is not found. ({web.signin_html})')
-                with open(web.signin_html, 'r', encoding='utf-8') as f:
+                if not self.signin_html.is_file():
+                    raise HTTPException(status_code=404, detail=f'signin_html is not found. ({self.signin_html})')
+                with open(self.signin_html, 'r', encoding='utf-8') as f:
                     web.options.audit_exec(req, res, web)
                     return HTMLResponse(f.read(), headers=headers)
             else:
                 web.options.audit_exec(req, res, web)
-                return HTMLResponse(web.signin_html_data, headers=headers)
+                return HTMLResponse(self.signin_html_data, headers=headers)
 
         # https://developers.google.com/identity/protocols/oauth2/web-server?hl=ja#httprest
         @app.get('/oauth2/google/', responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)

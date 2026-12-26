@@ -30,12 +30,13 @@ class Agent(cmdbox_web_exec_cmd.ExecCmd):
             app (FastAPI): FastAPIオブジェクト
         """
         ondemand_load = web.logger.level == logging.DEBUG
+        self.agent_html = web.doc_root / 'assets' / 'agent' / 'agent.html'
         if not ondemand_load:
-            if web.agent_html is not None:
-                if not web.agent_html.is_file():
-                    raise FileNotFoundError(f'agent_html is not found. ({web.agent_html})')
-                with open(web.agent_html, 'r', encoding='utf-8') as f:
-                    web.agent_html_data = f.read()
+            if self.agent_html is not None:
+                if not self.agent_html.is_file():
+                    raise FileNotFoundError(f'agent_html is not found. ({self.agent_html})')
+                with open(self.agent_html, 'r', encoding='utf-8') as f:
+                    self.agent_html_data = f.read()
 
         @app.get('/agent', response_class=HTMLResponse)
         @app.post('/agent', response_class=HTMLResponse)
@@ -43,18 +44,18 @@ class Agent(cmdbox_web_exec_cmd.ExecCmd):
             signin = web.signin.check_signin(req, res)
             if signin is not None:
                 return signin
-            em, headers = self.etag(web, req, str(web.agent_html.stat().st_mtime_ns))
+            em, headers = self.etag(web, req, str(self.agent_html.stat().st_mtime_ns))
             if em:
                 return Response(status_code=304, headers=headers)
             if ondemand_load:
-                if not web.agent_html.is_file():
-                    raise HTTPException(status_code=404, detail=f'agent_html is not found. ({web.agent_html})')
-                with open(web.agent_html, 'r', encoding='utf-8') as f:
+                if not self.agent_html.is_file():
+                    raise HTTPException(status_code=404, detail=f'agent_html is not found. ({self.agent_html})')
+                with open(self.agent_html, 'r', encoding='utf-8') as f:
                     web.options.audit_exec(req, res, web)
                     return HTMLResponse(f.read(), headers=headers)
             else:
                 web.options.audit_exec(req, res, web)
-                return HTMLResponse(web.agent_html_data, headers=headers)
+                return HTMLResponse(self.agent_html_data, headers=headers)
 
         @app.websocket('/{webapp}/chat/ws/{runner_name}')
         @app.websocket('/{webapp}/chat/ws/{runner_name}/{session_id}')

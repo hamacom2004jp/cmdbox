@@ -16,12 +16,12 @@ class Filer(feature.WebFeature):
             app (FastAPI): FastAPIオブジェクト
         """
         ondemand_load = web.logger.level == logging.DEBUG
+        self.filer_html = web.doc_root / 'assets' / 'filer' / 'filer.html'
         if not ondemand_load:
-            if web.filer_html is not None:
-                if not web.filer_html.is_file():
-                    raise FileNotFoundError(f'filer_html is not found. ({web.filer_html})')
-                with open(web.filer_html, 'r', encoding='utf-8') as f:
-                    web.filer_html_data = f.read()
+            if not self.filer_html.is_file():
+                raise FileNotFoundError(f'filer_html is not found. ({self.filer_html})')
+            with open(self.filer_html, 'r', encoding='utf-8') as f:
+                self.filer_html_data = f.read()
 
         @app.get('/filer', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
         @app.post('/filer', response_class=HTMLResponse, responses=feature.WebFeature.DEFAULT_RESPONCE_STATES)
@@ -29,18 +29,18 @@ class Filer(feature.WebFeature):
             signin = web.signin.check_signin(req, res)
             if signin is not None:
                 return signin
-            em, headers = self.etag(web, req, str(web.filer_html.stat().st_mtime_ns))
+            em, headers = self.etag(web, req, str(self.filer_html.stat().st_mtime_ns))
             if em:
                 return Response(status_code=304, headers=headers)
             if ondemand_load:
-                if not web.filer_html.is_file():
-                    raise HTTPException(status_code=404, detail=f'filer_html is not found. ({web.filer_html})')
-                with open(web.filer_html, 'r', encoding='utf-8') as f:
+                if not self.filer_html.is_file():
+                    raise HTTPException(status_code=404, detail=f'filer_html is not found. ({self.filer_html})')
+                with open(self.filer_html, 'r', encoding='utf-8') as f:
                     web.options.audit_exec(req, res, web)
                     return HTMLResponse(f.read(), headers=headers)
             else:
                 web.options.audit_exec(req, res, web)
-                return HTMLResponse(web.filer_html_data, headers=headers)
+                return HTMLResponse(self.filer_html_data, headers=headers)
 
     def toolmenu(self, web:Web) -> Dict[str, Any]:
         """
