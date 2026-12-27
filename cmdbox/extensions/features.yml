@@ -89,7 +89,5 @@ license:
   private_key: license.key              # Specify the private key file to be used.
   encrypt_pass: encryption_password     # Specify the encryption password.
   payload:
+    license_title: Initial License      # Specify the license type for the license payload.
     license_type: onpremises            # Specify the license type for the license payload.
-    tenant_id: hamacom2004jp.github.io  # Specify the tenant ID for the license payload.
-    tenant_type: organization           # Specify the tenant type for the license payload.
-    tenant_key: tenant_secret           # Specify the tenant key for the license payload.

@@ -56,7 +56,6 @@ class LicenseList(feature.OneshotResultEdgeFeature, validator.Validator):
                     license_name=data.get("license_name"),
                     license_title=data.get("license_title"),
                     license_type=data.get("license_type"),
-                    path=str(license_json_path),
                 ))
 
             msg = dict(success=dict(data=results, msg=f"Found {len(results)} license(s)."))
@@ -71,7 +70,6 @@ class LicenseList(feature.OneshotResultEdgeFeature, validator.Validator):
             license_name: Union[str, None] = pydantic.Field(default=None, description="ライセンス名")
             license_title: Union[str, None] = pydantic.Field(default=None, description="ライセンスタイトル")
             license_type: Union[str, None] = pydantic.Field(default=None, description="ライセンスタイプ")
-            path: Union[str, None] = pydantic.Field(default=None, description="ライセンス保存先パス")
         class Data(resdata.Data):
             data: List[LicenseData] = pydantic.Field(default_factory=list, description="ライセンス一覧")
             msg: Union[str, None] = pydantic.Field(default=None, description="処理結果メッセージ")

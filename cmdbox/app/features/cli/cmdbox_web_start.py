@@ -59,7 +59,7 @@ class WebStart(feature.UnsupportEdgeFeature, validator.Validator):
                 dict(opt="ssl_key", type=Options.T_FILE, default=None, required=False, multi=False, hide=True, choice=None, fileio="in",
                      description_ja="SSLサーバー秘密鍵ファイルを指定します。",
                      description_en="Specify the SSL server private key file."),
-                dict(opt="ssl_keypass", type=Options.T_STR, default=None, required=False, multi=False, hide=True, choice=None,
+                dict(opt="ssl_keypass", type=Options.T_PASSWD, default=None, required=False, multi=False, hide=True, choice=None,
                      description_ja="SSLサーバー秘密鍵ファイルの複合化パスワードを指定します。",
                      description_en="Specify the composite password for the SSL server private key file."),
                 dict(opt="ssl_ca_certs", type=Options.T_FILE, default=None, required=False, multi=False, hide=True, choice=None, fileio="in",

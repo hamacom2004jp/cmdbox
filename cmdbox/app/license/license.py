@@ -1,5 +1,6 @@
 from abc import abstractmethod
 from cmdbox.app import common
+from cmdbox.app.commons import cache
 from cmdbox.app.options import Options
 from cmdbox.app.features.cli import cmdbox_web_gencert
 from cryptography import x509
@@ -12,9 +13,15 @@ from typing import Dict, Any, Union
 from contextlib import contextmanager
 import importlib
 import inspect
+import json
 import jwt
 import logging
 import os
+import platform
+import re
+import shutil
+import socket
+import subprocess
 import sys
 import zoneinfo
 
@@ -51,6 +58,7 @@ class License(object):
         self.language = language
         self.logger = logger
         self.payload = None
+        self.cache = cache.MemoryCache()
         _options = Options.getInstance(self.appcls, self.ver)
         self.license_conf = _options.features_yml_data.get('license', {}) or {}
 
@@ -210,9 +218,17 @@ class License(object):
             gencert.gen_cert(self.logger, cert_issuer, cert_subject, cert_subject, cert_validity_days,
                             license_cert, "PEM", public_key, "PEM", private_key, "PEM")
 
-    def gen_license(self, license_file:str=None):
+    def gen_license(self, license_file:str=None,
+                    machine_info:Dict[str, Any]=None, machine_hashes:Dict[str, Any]=None) -> Dict[str, Any]:
         """
         ライセンスファイルを生成します。
+        Args:
+            license_file (str, optional): 生成するライセンスファイルのパス。指定しない場合は設定から取得。
+            machine_info (Dict[str, Any], optional): マシン情報の辞書。指定しない場合はNone。
+            machine_hashes (Dict[str, Any], optional): マシンハッシュの辞書。指定しない場合はNone。
+
+        Returns:
+            Dict[str, Any]: 生成されたライセンス情報のpayloadの辞書
         """
         private_key = self.license_conf.get('private_key')
         license_cert = self.license_conf.get('cert_file', 'license.crt') or 'license.crt'
@@ -241,12 +257,277 @@ class License(object):
                           period_end=period_end.isoformat(timespec=License._timespec),
                           encrypt_pass=encrypt_pass),
                    **payload}
+        machine_info = machine_info or self.collect_fingerprint_components()
+        _mh = self.component_hashes(machine_info)
+        # 指定されたマシンハッシュが計算されたハッシュと一致するか確認
+        if machine_hashes and not all(k in _mh and machine_hashes[k] == _mh[k] for k in machine_hashes):
+            raise License.LicenseError("Provided machine_hashes do not match the computed machine hashes.")
+        machine_hashes = machine_hashes or _mh
         lic_json = dict(sub=certificate.subject.rfc4514_string(),
                         iss=certificate.issuer.rfc4514_string(),
                         aud=f"{self.ver.__title__}-v{self.ver.__version__}",
                         exp=int(period_end.timestamp()),
-                        payload=payload)
+                        payload=payload,
+                        machine_info=machine_info,
+                        machine_hashes=machine_hashes)
         # ライセンス情報をJWT形式で保存
         with open(license_file, 'wb') as f:
             f.write(jwt.encode(lic_json, private_key, algorithm=License._sign_alg).encode('utf-8'))
+        return payload
 
+    def _run_cmd(self, args: list[str], timeout:float=3.0) -> Union[str, None]:
+        """
+        指定されたコマンドを実行し、標準出力を取得します。
+
+        Args:
+            args (list[str]): 実行するコマンドと引数のリスト。
+            timeout (float): コマンドのタイムアウト時間（秒）。
+        Returns:
+            str | None: コマンドの標準出力（空文字列の場合は None）、実行できない場合も None。
+        """
+        if not shutil.which(args[0]):
+            return None
+        try:
+            out = subprocess.check_output(
+                args,
+                text=True,
+                stderr=subprocess.DEVNULL,
+                timeout=timeout,
+            )
+            text = out.strip()
+            return text or None
+        except (OSError, subprocess.SubprocessError):
+            return None
+
+    def get_hostname(self) -> Union[str, None]:
+        """
+        ホスト名を取得します。
+
+        Returns:
+            str | None: ホスト名（小文字）または取得できない場合は None。
+        """
+        # キャッシュから取得を試みる
+        if self.cache.exists("hostname"):
+            return self.cache.get("hostname")
+        # ホスト名を取得
+        name = platform.node() or socket.gethostname()
+        name = name.strip().lower() or None
+        self.cache.set("hostname", name, 3600*24)
+        return name
+
+    def get_machine_guid(self) -> Union[str, None]:
+        """
+        マシン固有のGUIDを取得します。
+
+        Returns:
+            str | None: マシンGUIDまたは取得できない場合は None。
+        """
+        # キャッシュから取得を試みる
+        if self.cache.exists("machine_guid"):
+            return self.cache.get("machine_guid")
+        sys_name = platform.system().lower()
+        if sys_name == "windows":
+            try:
+                import winreg
+                with winreg.OpenKey(
+                    winreg.HKEY_LOCAL_MACHINE,
+                    r"SOFTWARE\Microsoft\Cryptography",
+                ) as key:
+                    val, _ = winreg.QueryValueEx(key, "MachineGuid")
+                    val = str(val).strip().lower() or None
+                    self.cache.set("machine_guid", val, 3600*24)
+                    return val
+            except OSError:
+                self.cache.set("machine_guid", None, 3600*24)
+                return None
+        if sys_name == "linux":
+            for p in ("/etc/machine-id", "/var/lib/dbus/machine-id"):
+                path = Path(p)
+                if path.is_file():
+                    val = path.read_text(encoding="utf-8", errors="ignore").strip().lower()
+                    if val:
+                        self.cache.set("machine_guid", val, 3600*24)
+                        return val
+            self.cache.set("machine_guid", None, 3600*24)
+            return None
+        if sys_name == "darwin":
+            out = self._run_cmd(["ioreg", "-rd1", "-c", "IOPlatformExpertDevice"])
+            if out:
+                m = re.search(r'"IOPlatformUUID"\s*=\s*"([^"]+)"', out)
+                if m:
+                    val = m.group(1).strip().lower()
+                    self.cache.set("machine_guid", val, 3600*24)
+                    return val
+        self.cache.set("machine_guid", None, 3600*24)
+        return None
+
+    def get_disk_uuid(self) -> Union[str, None]:
+        """
+        システムディスクの UUID を取得する
+
+        Returns:
+            Union[str, None]: システムディスクの UUID または None
+        """
+        if self.cache.exists("disk_uuid"):
+            return self.cache.get("disk_uuid")
+        sys_name = platform.system().lower()
+        if sys_name == "windows":
+            # PowerShell (CIM) でシステムドライブ（C:）のパーティション/ディスクUUID相当を取得
+            ps = (
+                "$part = Get-CimInstance Win32_LogicalDisk -Filter \"DeviceID='C:'\" "
+                "| Get-CimAssociatedInstance -ResultClassName Win32_DiskPartition; "
+                "$disk = $part | Get-CimAssociatedInstance -ResultClassName Win32_DiskDrive; "
+                "[PSCustomObject]@{PartUuid=$part.UUID;Serial=$disk.SerialNumber} | ConvertTo-Json -Compress"
+            )
+            out = self._run_cmd(["powershell", "-NoProfile", "-Command", ps], timeout=5.0)
+            if out:
+                try:
+                    data = json.loads(out)
+                    part_uuid = (data.get("PartUuid") or "").strip().lower()
+                    serial = (data.get("Serial") or "").strip().lower()
+                    if part_uuid or serial:
+                        val = f"{part_uuid}:{serial}"
+                        self.cache.set("disk_uuid", val, 3600*24)
+                        return val
+                except json.JSONDecodeError:
+                    pass
+            self.cache.set("disk_uuid", None, 3600*24)
+            return None
+        if sys_name == "linux":
+            # ルート(/)が載るブロックデバイスの UUID / PARTUUID を取得
+            src = self._run_cmd(["findmnt", "-n", "-o", "SOURCE", "/"])
+            if src:
+                uuid = self._run_cmd(["blkid", "-s", "UUID", "-o", "value", src])
+                if uuid:
+                    val = uuid.lower()
+                    self.cache.set("disk_uuid", val, 3600*24)
+                    return val
+            # 代替: /dev/disk/by-uuid からシンボリックリンク照合
+            by_uuid = Path("/dev/disk/by-uuid")
+            if by_uuid.is_dir() and src:
+                real_src = str(Path(src).resolve())
+                for entry in by_uuid.iterdir():
+                    if str(entry.resolve()) == real_src:
+                        val = entry.name.lower()
+                        self.cache.set("disk_uuid", val, 3600*24)
+                        return val
+            self.cache.set("disk_uuid", None, 3600*24)
+            return None
+        if sys_name == "darwin":
+            out = self._run_cmd(["diskutil", "info", "/"])
+            if out:
+                for key in ("Volume UUID", "Disk / Partition UUID"):
+                    m = re.search(rf"{re.escape(key)}:\s*([A-Fa-f0-9-]+)", out)
+                    if m:
+                        val = m.group(1).strip().lower()
+                        self.cache.set("disk_uuid", val, 3600*24)
+                        return val
+        self.cache.set("disk_uuid", None, 3600*24)
+        return None
+
+    def get_cpu_generation_info(self) -> Dict[str, Union[str, None]]:
+        """
+        CPU の世代情報を取得する
+
+        Returns:
+            Dict[str, Union[str, None]]: CPU のブランド名、ファミリ/モデル情報、世代ヒントを含む辞書
+        """
+        if self.cache.get("cpu_generation_info"):
+            return self.cache.get("cpu_generation_info")
+        sys_name = platform.system().lower()
+        brand: str | None = None
+        family_model: str | None = None
+        if sys_name == "windows":
+            try:
+                import winreg
+                with winreg.OpenKey(
+                    winreg.HKEY_LOCAL_MACHINE,
+                    r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
+                ) as key:
+                    brand, _ = winreg.QueryValueEx(key, "ProcessorNameString")
+                    brand = re.sub(r"\s+", " ", str(brand)).strip()
+                    ident, _ = winreg.QueryValueEx(key, "Identifier")
+                    family_model = str(ident).strip()
+            except OSError:
+                pass
+        elif sys_name == "linux":
+            cpuinfo = Path("/proc/cpuinfo")
+            if cpuinfo.is_file():
+                text = cpuinfo.read_text(encoding="utf-8", errors="ignore")
+                m_name = re.search(r"^model name\s*:\s*(.+)$", text, re.M)
+                if m_name:
+                    brand = re.sub(r"\s+", " ", m_name.group(1)).strip()
+                fam = re.search(r"^cpu family\s*:\s*(.+)$", text, re.M)
+                mod = re.search(r"^model\s*:\s*(.+)$", text, re.M)
+                step = re.search(r"^stepping\s*:\s*(.+)$", text, re.M)
+                parts = [
+                    f"family={fam.group(1).strip()}" if fam else None,
+                    f"model={mod.group(1).strip()}" if mod else None,
+                    f"stepping={step.group(1).strip()}" if step else None,
+                ]
+                joined = ",".join(p for p in parts if p)
+                family_model = joined or None
+        elif sys_name == "darwin":
+            brand = self._run_cmd(["sysctl", "-n", "machdep.cpu.brand_string"])
+            fam = self._run_cmd(["sysctl", "-n", "machdep.cpu.family"])
+            mod = self._run_cmd(["sysctl", "-n", "machdep.cpu.model"])
+            parts = [
+                f"family={fam}" if fam else None,
+                f"model={mod}" if mod else None,
+            ]
+            family_model = ",".join(p for p in parts if p) or None
+        # 世代の「粗い推定」（モデル名ベース・参考値）
+        gen_hint: str | None = None
+        if brand:
+            # 例: Intel Core i7-13700H -> 13th, Core Ultra 7 155H -> Series 1
+            m_intel = re.search(r"\b(?:i[3579]|Ultra\s+[3579])-(\d{2})\d{3}", brand)
+            if m_intel:
+                gen_hint = f"intel-gen-{m_intel.group(1)}"
+            else:
+                # 例: AMD Ryzen 7 7840HS -> 7000系
+                m_amd = re.search(r"\bRyzen\s+(?:AI\s+)?[3579]\s+(\d)\d{3}", brand)
+                if m_amd:
+                    gen_hint = f"amd-ryzen-{m_amd.group(1)}000"
+                elif "Apple M" in brand:
+                    gen_hint = brand
+        val = dict(brand=brand, family_model=family_model, gen_hint=gen_hint,)
+        self.cache.set("cpu_generation_info", val, 3600*24)
+        return val
+
+    def collect_fingerprint_components(self) -> Dict[str, Any]:
+        """
+        システムのフィンガープリント構成要素を収集する
+
+        Returns:
+            Dict[str, Any]: OS、アーキテクチャ、ホスト名、マシン GUID、ディスク UUID、CPU 情報を含む辞書
+        """
+        cpu = self.get_cpu_generation_info()
+        val = dict(
+            os=platform.system().lower(),
+            arch=platform.machine().lower(),
+            hostname=self.get_hostname(),
+            machine_guid=self.get_machine_guid(),
+            disk_uuid=self.get_disk_uuid(),
+            cpu_brand=cpu["brand"],
+            cpu_family_model=cpu["family_model"],
+            cpu_gen_hint=cpu["gen_hint"],
+        )
+        return val
+
+    def component_hashes(self, fingerprint:Dict[str, Any]) -> Dict[str, str]:
+        """
+        指定されたフィンガープリント構成要素からハッシュ値を生成する
+
+        Args:
+            fingerprint (Dict[str, Any]): フィンガープリント構成要素の辞書
+        Returns:
+            Dict[str, str]: 指定されたキーに対応するハッシュ値の辞書
+        """
+        keys = ("machine_guid", "disk_uuid", "hostname", "cpu_family_model")
+        hashes: dict[str, str] = {}
+        for k in keys:
+            val = fingerprint.get(k)
+            if val:
+                raw = f"{self.ver.__title__}:{self.ver.__version__}:{fingerprint['os']}:{k}:{val}"
+                hashes[k] = common.hash_password(raw, "sha256")
+        return hashes

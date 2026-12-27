@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap">
+    <link rel="stylesheet" href="assets/cmdbox/color_mode.css">
+    <link rel="stylesheet" href="assets/status/status.css">
+</head>
+<body lang="ja" class="p-2 noflash">
+<script type="text/javascript" src="assets/cmdbox/svgicon.js"></script>
+<div class="layout-grid">
+    <nav id="navHeadbar" class="navbar navbar-expand-sm console-header fixed-top p-2">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="./">cmdbox</a>
+            <span class="page_title i18n">License</span>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse ms-2" id="navbarNavDropdown">
+                <div class="d-flex align-items-center gap-2 ms-auto">
+                    <button id="btn_license_refresh" type="button" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-sync-alt"></i>
+                        <span class="i18n ms-1">Refresh</span>
+                    </button>
+                </div>
+                <div class="d-none dropdown ms-3 user_info">
+                    <a href="#" class="d-block link-body-emphasis text-decoration-none dropdown-toggle show user-info-toggle" data-bs-toggle="dropdown">
+                        <img class="user_icon me-2" src="gui/user_data/icon" width="36" height="36">
+                        <span class="username align-middle">UserName</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end text-small shadow user-dropdown-menu">
+                        <div class="user_info_note ps-3 pe-3"></div>
+                        <li><hr class="dropdown-divider"></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <nav class="nav-sidebar" id="navSidebar">
+        <div class="nav-sidebar-content">
+            <button id="btn_toggle_sidebar" class="btn btn-nav-toggle ms-1 mt-1 me-auto" title="Toggle sidebar">
+                <i class="fas fa-bars fa-xl"></i>
+            </button>
+            <button class="btn btn-nav-action active" data-license-tab="this" title="This License">
+                <i class="fa-solid fa-certificate fa-xl"></i>
+                <span class="nav-label i18n">This License</span>
+            </button>
+            <button class="btn btn-nav-action" data-license-tab="saved" title="Issuerd Licenses">
+                <i class="fa-solid fa-key fa-xl"></i>
+                <span class="nav-label i18n">Issuerd Licenses</span>
+            </button>
+        </div>
+    </nav>
+
+    <form class="d-none filer_form">
+        <input name="filer_host" type="hidden" class="filer_host">
+        <input name="filer_port" type="hidden" class="filer_port">
+        <input name="filer_password" type="hidden" class="filer_password">
+        <input name="filer_svname" type="hidden" class="filer_svname">
+        <input name="filer_scope" type="hidden" class="filer_scope">
+        <input name="filer_client_data" type="hidden" class="filer_client_data">
+    </form>
+
+    <section class="status-frame">
+        <main class="status-main" id="main_container">
+            <div class="status-surface">
+                <section id="license_this" class="menu-content active">
+                    <div class="stat-card">
+                        <div class="stat-title i18n">This License</div>
+                        <div id="license_this_rows" class="license-copy"></div>
+                    </div>
+                </section>
+
+                <section id="license_saved" class="menu-content">
+                    <div class="stat-card">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <div class="stat-title i18n mb-0">Issuerd Licenses</div>
+                            <div class="flex-grow-1"></div>
+                            <input id="license_search" type="search" class="form-control form-control-sm" placeholder="Search">
+                            <button id="btn_license_add" type="button" class="btn btn-outline-success btn-sm">
+                                <i class="fas fa-plus"></i>
+                                <span class="i18n ms-1">Add</span>
+                            </button>
+                        </div>
+                        <div class="table-responsive mt-3">
+                            <table class="table table-sm table-flat table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="i18n">Name</th>
+                                        <th class="i18n">Title</th>
+                                        <th class="i18n">Type</th>
+                                        <th class="i18n text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="license_saved_rows"></tbody>
+                            </table>
+                        </div>
+                        <div id="license_saved_msg" class="stat-muted mt-2"></div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </section>
+
+    <div id="license_add_modal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content novalidate">
+                <div class="modal-header doc-header">
+                    <h5 class="modal-title glow-text-cyan system-font i18n">New License</h5>
+                    <button type="button" class="btn btn-sf-icon btn_window_stack"><i class="fa-regular fa-window-restore"></i></button>
+                    <button type="button" class="btn btn-sf-icon btn_window"><i class="fa-regular fa-window-maximize"></i></button>
+                    <button type="button" class="btn btn-sf-icon" data-bs-dismiss="modal" aria-label="Close"><i class="fas fa-times fa-lg"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form id="license_add_form_content" class="row"></form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary i18n" data-bs-dismiss="modal">Close</button>
+                    <button id="cmd_license_add_save" type="button" class="btn btn-outline-success i18n">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="license_detail_modal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header doc-header">
+                    <h5 id="license_detail_title" class="modal-title i18n">License Content</h5>
+                    <button type="button" class="btn btn-sf-icon" data-bs-dismiss="modal" aria-label="Close"><i class="fas fa-times fa-lg"></i></button>
+                </div>
+                <div class="modal-body"><pre id="license_detail_content" class="stat-card overflow-auto"></pre></div>
+                <div class="modal-footer"><button type="button" class="btn btn-outline-secondary i18n" data-bs-dismiss="modal">Close</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="versions_modal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <form id="version_form" class="modal-content novalidate">
+                <div class="modal-header doc-header">
+                    <h5 class="modal-title glow-text-cyan system-font i18n">Versions</h5>
+                    <button type="button" class="btn btn-sf-icon" data-bs-dismiss="modal" aria-label="Close"><i class="fas fa-times fa-lg"></i></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-tabs align-items-end version-tabs" role="tablist"></ul>
+                    <div class="tab-content version-content"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary i18n" data-bs-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="loading" class="position-absolute top-0 start-0 w-100 h-100 d-none loading-mask">
+        <div class="text-center position-absolute top-50 start-50 w-100 translate-middle">
+            <div class="spinner-border text-light" role="status"><span class="sr-only"></span></div>
+        </div>
+    </div>
+
+    <footer>
+        <span class="copyright"></span>
+        <a id="appid_version" href="#" onclick="$(`#versions_modal`).modal(`show`);">cmdbox</a>
+    </footer>
+</div>
+<script type="text/javascript" src="assets/jquery/jquery.min.3.2.0.js"></script>
+<script type="text/javascript" src="assets/jquery-ui/jquery-ui.min.js"></script>
+<script type="text/javascript" src="assets/bootstrap/bootstrap.bundle.min.5.3.0.js"></script>
+<script type="text/javascript" src="assets/dompurify/purify.js"></script>
+<script type="text/javascript" src="assets/cmdbox/common.js"></script>
+<script type="text/javascript" src="assets/license/license.js"></script>
+</body>
+</html>

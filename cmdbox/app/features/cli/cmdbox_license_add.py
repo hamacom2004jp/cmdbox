@@ -29,24 +29,16 @@ class LicenseAdd(feature.OneshotResultEdgeFeature, validator.Validator):
                 dict(opt="license_title", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
                      description_ja="ライセンスのタイトルを指定します。",
                      description_en="Specify the license title."),
-                dict(opt="license_type", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
+                dict(opt="license_type", type=Options.T_STR, default=None, required=False, multi=False, hide=False,
+                     choice=['onpremises', 'private_cloud', 'public_cloud', 'hybrid'], choice_edit=True,
                      description_ja="ライセンスタイプを指定します。",
                      description_en="Specify the license type."),
-                dict(opt="license_validity_days", type=Options.T_INT, default=None, required=False, multi=False, hide=False, choice=None,
+                dict(opt="license_validity_days", type=Options.T_INT, default=365, required=False, multi=False, hide=False, choice=None,
                      description_ja="ライセンスの有効期間（日）を指定します。",
                      description_en="Specify the license validity period in days."),
                 dict(opt="encrypt_pass", type=Options.T_PASSWD, default=None, required=False, multi=False, hide=False, choice=None,
                      description_ja="ライセンス暗号化パスワードを指定します。",
                      description_en="Specify the license encryption password."),
-                dict(opt="tenant_id", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
-                     description_ja="ライセンス対象テナントIDを指定します。",
-                     description_en="Specify the tenant ID."),
-                dict(opt="tenant_type", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
-                     description_ja="ライセンス対象テナントタイプを指定します。",
-                     description_en="Specify the tenant type."),
-                dict(opt="tenant_key", type=Options.T_PASSWD, default=None, required=False, multi=False, hide=False, choice=None,
-                     description_ja="ライセンス対象テナントキーを指定します。",
-                     description_en="Specify the tenant key."),
             ]
         )
 
@@ -72,18 +64,12 @@ class LicenseAdd(feature.OneshotResultEdgeFeature, validator.Validator):
 
             license_conf = dict(lobj.license_conf)
             license_conf["payload"] = dict(license_conf.get("payload") or {})
-
             payload = license_conf["payload"]
-            payload["title"] = args.license_title if getattr(args, "license_title", None) else args.license_name
-            optional_payload = {
-                "license_type": getattr(args, "license_type", None),
-                "tenant_id": getattr(args, "tenant_id", None),
-                "tenant_type": getattr(args, "tenant_type", None),
-                "tenant_key": getattr(args, "tenant_key", None),
-            }
-            for key, value in optional_payload.items():
-                if value is not None:
-                    payload[key] = value
+            optional_payload = dict(
+                license_title=getattr(args, "license_title", args.license_name) or args.license_name,
+                license_type=getattr(args, "license_type", "onpremises") or "onpremises",
+            )
+            payload = {key: value for key, value in optional_payload.items() if value is not None}
 
             if getattr(args, "encrypt_pass", None):
                 license_conf["encrypt_pass"] = args.encrypt_pass
@@ -123,9 +109,6 @@ class LicenseAdd(feature.OneshotResultEdgeFeature, validator.Validator):
                 "license_title": getattr(args, "license_title", None) or args.license_name,
                 "license_type": getattr(args, "license_type", None),
                 "license_validity_days": license_conf.get("license_validity_days"),
-                "tenant_id": getattr(args, "tenant_id", None),
-                "tenant_type": getattr(args, "tenant_type", None),
-                "tenant_key": getattr(args, "tenant_key", None),
                 "payload": payload,
                 "license": license_token,
             }
@@ -140,10 +123,8 @@ class LicenseAdd(feature.OneshotResultEdgeFeature, validator.Validator):
                     license_name=args.license_name,
                     path=str(license_json_path),
                     license_type=getattr(args, "license_type", None),
-                    tenant_id=getattr(args, "tenant_id", None),
-                    tenant_type=getattr(args, "tenant_type", None),
                 ),
-                msg=f"License added at '{str(license_json_path)}'.",
+                msg=f"License added '{str(args.license_name)}'.",
             ))
             return self.RESP_SUCCESS, msg, None
         except Exception as e:
@@ -156,8 +137,6 @@ class LicenseAdd(feature.OneshotResultEdgeFeature, validator.Validator):
             license_name: Union[str, None] = pydantic.Field(default=None, description="ライセンス名")
             path: Union[str, None] = pydantic.Field(default=None, description="保存先パス")
             license_type: Union[str, None] = pydantic.Field(default=None, description="ライセンスタイプ")
-            tenant_id: Union[str, None] = pydantic.Field(default=None, description="テナントID")
-            tenant_type: Union[str, None] = pydantic.Field(default=None, description="テナントタイプ")
         class Data(resdata.Data):
             data: Union[LicenseData, None] = pydantic.Field(default=None, description="ライセンス追加情報")
             msg: Union[str, None] = pydantic.Field(default=None, description="処理結果メッセージ")

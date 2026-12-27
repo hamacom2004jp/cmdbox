@@ -2318,15 +2318,25 @@ cmdbox.add_form_func = (i, cmd_modal, row_content, row, next_elem, lcolsize=12, 
                     +'<div class="input-group">'
                     +'<label class="input-group-text row_content_template_title">title</label>'
                     +'<input type="password" class="form-control row_content_template_input">'
-                    +'<button class="btn btn-outline-secondary" type="button">'
+                    +'<button class="btn btn-secondary gen_buton" type="button">'
+                    +'<svg class="bi bi-magic" width="16" height="16" fill="currentColor"><use href="#svg_magic_btn"></use></svg>'
+                    +'</button>'
+                    +'<button class="btn btn-secondary eye_buton" type="button">'
                     +'<svg class="bi bi-eyeslash" width="16" height="16" fill="currentColor"><use href="#svg_eyeslash_btn"></use></svg>'
                     +'<svg class="bi bi-eye d-none" width="16" height="16" fill="currentColor"><use href="#svg_eye_btn"></use></svg>'
                     +'</button>'
                     +'</div></div>');
-            elem.find('button').on('click', function() {
+            elem.find('.gen_buton').on('click', function() {
+                const elem = $(this);
+                cmdbox.genpass().then((pass) => {
+                if (!pass || pass.length == 0) return;
+                    elem.parent().find('input').val(pass[0]['password']);
+                });
+            });
+            elem.find('.eye_buton').on('click', function() {
                 const elem = $(this);
                 elem.find('svg').toggleClass('d-none');
-                const i = elem.prev('input');
+                const i = elem.parent().find('input');
                 i.attr('type', i.attr('type')==='password'?'text':'password');
             });
         } else {

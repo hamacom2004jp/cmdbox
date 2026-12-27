@@ -49,7 +49,7 @@ class WebUserAdd(feature.UnsupportEdgeFeature, validator.Validator, limiter.Limi
                 dict(opt="user_name", type=Options.T_STR, default=None, required=True, multi=False, hide=False, choice=None,
                      description_ja="ユーザー名を指定します。他のユーザーと重複しないようにしてください。",
                      description_en="Specify a user name. Do not duplicate other users."),
-                dict(opt="user_pass", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
+                dict(opt="user_pass", type=Options.T_PASSWD, default=None, required=False, multi=False, hide=False, choice=None,
                      description_ja="ユーザーパスワードを指定します。",
                      description_en="Specify the user password."),
                 dict(opt="user_pass_hash", type=Options.T_STR, default='sha1', required=False, multi=False, hide=False, choice=['oauth2', 'saml', 'plain', 'md5', 'sha1', 'sha256'],
