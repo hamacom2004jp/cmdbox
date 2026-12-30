@@ -553,6 +553,8 @@ class Options:
                     logger.debug(f"load features.yml: {features_yml}, data: {yml}")
             else:
                 yml = self.features_yml_data
+            if 'license' in yml:
+                del yml['license']
             return yml
         return None
 
@@ -600,7 +602,6 @@ class Options:
                 exclude_modules = data['exclude_modules']
             func(data['package'], data['prefix'], exclude_modules, appcls, ver, language, logger, self.is_features_loaded(ftype))
             self.features_loaded[ftype] = True
-
 
     def load_features_args(self, args_dict:Dict[str, Any], language:str=None, multi_check:bool=True):
         yml = self.features_yml_data

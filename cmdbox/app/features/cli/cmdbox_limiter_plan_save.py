@@ -1,5 +1,6 @@
 from cmdbox.app import common, client, feature
 from cmdbox.app.commons import convert, redis_client, resdata, validator
+from cmdbox.app.license.license import License
 from cmdbox.app.options import Options
 from cmdbox.app.features.cli import cmdbox_limiter_load, cmdbox_limiter_list
 from pathlib import Path
@@ -304,7 +305,8 @@ class LimiterPlanSave(feature.OneshotResultEdgeFeature, validator.Validator):
                     redis_cli.rpush(reskey, out)
                     return self.RESP_WARN
 
-            common.save_file(configure_path, lambda f: json.dump(configure, f, indent=4), encoding='utf-8', nolock=False)
+            lobj = License.getInstance()
+            common.save_file(configure_path, lambda f: json.dump(lobj.encrypt_dict(configure), f, indent=4), encoding='utf-8', nolock=False)
             out = dict(success=f"Plan configuration saved to '{str(configure_path)}'.")
             redis_cli.rpush(reskey, out)
             return self.RESP_SUCCESS

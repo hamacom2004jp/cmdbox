@@ -1,7 +1,9 @@
 from cmdbox.app import common, feature
-from cmdbox.app.commons import resdata, validator
+from cmdbox.app.commons import convert, resdata, validator
+from cmdbox.app.features.cli import cmdbox_client_file_download
 from cmdbox.app.license.license import License
 from cmdbox.app.options import Options
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, Any, Tuple, List, Union
 import argparse
@@ -11,6 +13,11 @@ import pydantic
 
 
 class LicenseAdd(feature.OneshotResultEdgeFeature, validator.Validator):
+
+    def __init__(self, appcls, ver, language = None):
+        super().__init__(appcls, ver, language)
+        self.file_download = cmdbox_client_file_download.ClientFileDownload(appcls, ver, language)
+
     def get_mode(self) -> Union[str, List[str]]:
         return 'license'
 
@@ -23,12 +30,9 @@ class LicenseAdd(feature.OneshotResultEdgeFeature, validator.Validator):
             description_ja="ライセンスファイルを生成して追加します。",
             description_en="Generates and adds a license file.",
             choice=[
-                dict(opt="license_name", type=Options.T_STR, default=None, required=True, multi=False, hide=False, choice=None,
-                     description_ja="保存するライセンス名を指定します。",
-                     description_en="Specify the license name."),
-                dict(opt="license_title", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
-                     description_ja="ライセンスのタイトルを指定します。",
-                     description_en="Specify the license title."),
+                dict(opt="subject_name", type=Options.T_STR, default=None, required=True, multi=False, hide=False, choice=None,
+                     description_ja="ライセンスの発行先を指定します。",
+                     description_en="Specify the subject name."),
                 dict(opt="license_type", type=Options.T_STR, default=None, required=False, multi=False, hide=False,
                      choice=['onpremises', 'private_cloud', 'public_cloud', 'hybrid'], choice_edit=True,
                      description_ja="ライセンスタイプを指定します。",
@@ -36,9 +40,15 @@ class LicenseAdd(feature.OneshotResultEdgeFeature, validator.Validator):
                 dict(opt="license_validity_days", type=Options.T_INT, default=365, required=False, multi=False, hide=False, choice=None,
                      description_ja="ライセンスの有効期間（日）を指定します。",
                      description_en="Specify the license validity period in days."),
-                dict(opt="encrypt_pass", type=Options.T_PASSWD, default=None, required=False, multi=False, hide=False, choice=None,
-                     description_ja="ライセンス暗号化パスワードを指定します。",
-                     description_en="Specify the license encryption password."),
+                dict(opt="license_data", type=Options.T_FILE, default=None, required=True, multi=False, hide=False, fileio="in", choice=None,
+                     description_ja="ユーザーが作成したライセンスの内容を指定します。この内容を元に有効化したライセンスを作成します。",
+                     description_en="Specify the details of the user-created license. A validated license will be created based on these details."),
+                dict(opt="fwpath", type=Options.T_FILE, default=None, required=True, multi=True, hide=False, choice=None, web="mask",
+                     description_ja="指定したパスが範囲外であるかどうかを判定するパスを指定します。このパスの配下でない場合エラーにします。",
+                     description_en="Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error.",),
+                dict(opt="rjpath", type=Options.T_FILE, default=None, required=False, multi=True, hide=False, choice=None, web="mask",
+                     description_ja="指定したパスが要求されたパスにマッチする場合、アクセスが拒否されます。正規表現として解釈します。",
+                     description_en="If the specified path matches the requested path, access will be denied. Interpreted as a regular expression."),
             ]
         )
 
@@ -56,31 +66,37 @@ class LicenseAdd(feature.OneshotResultEdgeFeature, validator.Validator):
                     logger.warning(msg["warn"])
                     return self.RESP_WARN, msg, None
 
-            lobj = License.getInstance(self.appcls, self.ver, self.language, logger)
+            lobj = License.getInstance()
             if lobj is None:
                 msg = dict(warn="License implementation could not be loaded.")
                 logger.warning(msg["warn"])
                 return self.RESP_WARN, msg, None
 
-            license_conf = dict(lobj.license_conf)
-            license_conf["payload"] = dict(license_conf.get("payload") or {})
-            payload = license_conf["payload"]
-            optional_payload = dict(
-                license_title=getattr(args, "license_title", args.license_name) or args.license_name,
-                license_type=getattr(args, "license_type", "onpremises") or "onpremises",
-            )
-            payload = {key: value for key, value in optional_payload.items() if value is not None}
-
-            if getattr(args, "encrypt_pass", None):
-                license_conf["encrypt_pass"] = args.encrypt_pass
+            license_conf = lobj.license_conf.copy()
+            try:
+                args.svpath = args.license_data
+                args.scope = "client"
+                st, msg, cl = self.file_download.apprun(logger, args, tm, pf)
+                if st != self.RESP_SUCCESS:
+                    return st, msg, cl
+                success = msg.get("success", None)
+                license_data = convert.b64str2str(success.get("data", None)) if success else None
+                payload = lobj.get_payload(license_data)
+                payload['activate_dt'] = datetime.now(tz=License._tz).isoformat(timespec=License._timespec)
+            except Exception as e:
+                msg = dict(warn=f"license_data is invalid. {e}")
+                logger.warning(msg["warn"])
+                return self.RESP_WARN, msg, None
             if getattr(args, "license_validity_days", None) is not None:
                 license_conf["license_validity_days"] = args.license_validity_days
-            lobj.license_conf = license_conf
 
             licenses_dir = Path(args.client_data) / ".licenses"
             licenses_dir.mkdir(parents=True, exist_ok=True)
-            license_name = common.safe_fname(args.license_name)
-            license_json_name = f"license-{license_name}.json"
+            subject_name = common.safe_fname(args.subject_name)
+            payload["issuer_name"] = lobj.load_cert().issuer.rfc4514_string()
+            payload["subject_name"] = subject_name
+            payload["license_type"] = getattr(args, "license_type", None)
+            license_json_name = f"license-{subject_name}.json"
             is_safe, error_msg = validator.Validator.validate_safe_path(licenses_dir, license_json_name)
             if not is_safe:
                 msg = dict(warn=error_msg)
@@ -89,24 +105,23 @@ class LicenseAdd(feature.OneshotResultEdgeFeature, validator.Validator):
 
             license_json_path = licenses_dir / license_json_name
             if license_json_path.exists():
-                msg = dict(warn=f"License '{args.license_name}' already exists: '{license_json_path}'.")
+                msg = dict(warn=f"License '{args.subject_name}' already exists: '{license_json_path}'.")
                 logger.warning(msg["warn"])
                 return self.RESP_WARN, msg, None
 
-            tmp_license_path = licenses_dir / f".license-{license_name}.tmp"
+            tmp_license_path = licenses_dir / f".license-{subject_name}.tmp"
             if tmp_license_path.exists():
                 tmp_license_path.unlink()
 
             try:
-                lobj.gen_license(tmp_license_path)
+                lobj.gen_license(tmp_license_path, payload)
                 license_token = tmp_license_path.read_bytes().decode("utf-8")
             finally:
                 if tmp_license_path.exists():
                     tmp_license_path.unlink()
 
             license_data = {
-                "license_name": args.license_name,
-                "license_title": getattr(args, "license_title", None) or args.license_name,
+                "subject_name": args.subject_name,
                 "license_type": getattr(args, "license_type", None),
                 "license_validity_days": license_conf.get("license_validity_days"),
                 "payload": payload,
@@ -120,11 +135,11 @@ class LicenseAdd(feature.OneshotResultEdgeFeature, validator.Validator):
 
             msg = dict(success=dict(
                 data=dict(
-                    license_name=args.license_name,
+                    subject_name=args.subject_name,
                     path=str(license_json_path),
                     license_type=getattr(args, "license_type", None),
                 ),
-                msg=f"License added '{str(args.license_name)}'.",
+                msg=f"License added '{str(args.subject_name)}'.",
             ))
             return self.RESP_SUCCESS, msg, None
         except Exception as e:
@@ -134,7 +149,7 @@ class LicenseAdd(feature.OneshotResultEdgeFeature, validator.Validator):
 
     def output_schema(self) -> type:
         class LicenseData(resdata.Base):
-            license_name: Union[str, None] = pydantic.Field(default=None, description="ライセンス名")
+            subject_name: Union[str, None] = pydantic.Field(default=None, description="発行先名")
             path: Union[str, None] = pydantic.Field(default=None, description="保存先パス")
             license_type: Union[str, None] = pydantic.Field(default=None, description="ライセンスタイプ")
         class Data(resdata.Data):

@@ -23,8 +23,8 @@ class LicenseList(feature.OneshotResultEdgeFeature, validator.Validator):
             description_en="Lists saved licenses.",
             choice=[
                 dict(opt="kwd", type=Options.T_STR, default=None, required=False, multi=False, hide=False, choice=None,
-                     description_ja="検索するライセンス名を指定します。中間マッチで検索します。",
-                     description_en="Specify the license name to search for. Searches for partial matches."),
+                     description_ja="検索する発行先名を指定します。中間マッチで検索します。",
+                     description_en="Specify the subject name to search for. Searches for partial matches."),
             ]
         )
 
@@ -52,10 +52,14 @@ class LicenseList(feature.OneshotResultEdgeFeature, validator.Validator):
                     continue
                 with license_json_path.open("r", encoding="utf-8") as f:
                     data = json.load(f)
+                payload = data.get("payload", {}) or {}
+                payload and "encrypt_pass" in payload and payload.pop("encrypt_pass")
+                payload and "machine_info" in payload and payload.pop("machine_info")
+                payload and "machine_hashes" in payload and payload.pop("machine_hashes")
                 results.append(dict(
-                    license_name=data.get("license_name"),
-                    license_title=data.get("license_title"),
+                    subject_name=data.get("subject_name"),
                     license_type=data.get("license_type"),
+                    payload=payload,
                 ))
 
             msg = dict(success=dict(data=results, msg=f"Found {len(results)} license(s)."))
@@ -67,9 +71,9 @@ class LicenseList(feature.OneshotResultEdgeFeature, validator.Validator):
 
     def output_schema(self) -> type:
         class LicenseData(resdata.Base):
-            license_name: Union[str, None] = pydantic.Field(default=None, description="ライセンス名")
-            license_title: Union[str, None] = pydantic.Field(default=None, description="ライセンスタイトル")
+            subject_name: Union[str, None] = pydantic.Field(default=None, description="発行先名")
             license_type: Union[str, None] = pydantic.Field(default=None, description="ライセンスタイプ")
+            payload: Dict[str, Any] = pydantic.Field(default_factory=dict, description="ライセンスのペイロード")
         class Data(resdata.Data):
             data: List[LicenseData] = pydantic.Field(default_factory=list, description="ライセンス一覧")
             msg: Union[str, None] = pydantic.Field(default=None, description="処理結果メッセージ")

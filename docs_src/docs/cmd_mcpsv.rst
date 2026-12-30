@@ -22,7 +22,7 @@ mcpsv ( start ) : ``cmdbox -m mcpsv -c start <Option>``
     "--ssl_mcpsv_listen_port <ssl_mcpsv_listen_port>","int","","","8453","","If omitted, `8453` is used."
     "--ssl_cert <ssl_cert>","file","","","","","Specify the SSL server certificate file."
     "--ssl_key <ssl_key>","file","","","","","Specify the SSL server private key file."
-    "--ssl_keypass <ssl_keypass>","str","","","","","Specify the composite password for the SSL server private key file."
+    "--ssl_keypass <ssl_keypass>","passwd","","","","","Specify the composite password for the SSL server private key file."
     "--ssl_ca_certs <ssl_ca_certs>","file","","","","","Specify the SSL server CA certificate file."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
     "--gunicorn_workers <gunicorn_workers>","int","","","6","","Specifies the number of gunicorn workers, valid only in Linux environment. If -1 or unspecified, the number of CPUs is used."

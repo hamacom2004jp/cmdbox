@@ -1,5 +1,6 @@
 from cmdbox.app import common, client, feature
 from cmdbox.app.commons import cache, convert, redis_client, resdata, validator
+from cmdbox.app.license.license import License
 from cmdbox.app.options import Options
 from pathlib import Path
 from typing import Dict, Any, Tuple, List, Union
@@ -54,7 +55,8 @@ class LimiterList(feature.OneshotResultEdgeFeature, validator.Validator):
                     if not name.startswith('limiter-'):
                         continue
                     with p.open('r', encoding='utf-8') as f:
-                        cfg = json.load(f)
+                        lobj = License.getInstance()
+                        cfg = lobj.decrypt_dict(json.load(f))
                     results.append(dict(
                         name=name[len('limiter-'):],
                         limiter_title=cfg.get('limiter_title', None),
@@ -117,7 +119,8 @@ class LimiterList(feature.OneshotResultEdgeFeature, validator.Validator):
                     if not name.startswith('limiter-'):
                         continue
                     with p.open('r', encoding='utf-8') as f:
-                        cfg = json.load(f)
+                        lobj = License.getInstance()
+                        cfg = lobj.decrypt_dict(json.load(f))
                     results.append(dict(
                         name=name[len('limiter-'):],
                         limiter_title=cfg.get('limiter_title', None),

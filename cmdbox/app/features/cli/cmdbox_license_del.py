@@ -21,9 +21,9 @@ class LicenseDel(feature.OneshotResultEdgeFeature, validator.Validator):
             description_ja="指定したライセンスを削除します。",
             description_en="Deletes the specified license.",
             choice=[
-                dict(opt="license_name", type=Options.T_STR, default=None, required=True, multi=False, hide=False, choice=None,
-                     description_ja="削除するライセンス名を指定します。",
-                     description_en="Specify the license name to delete."),
+                dict(opt="subject_name", type=Options.T_STR, default=None, required=True, multi=False, hide=False, choice=None,
+                     description_ja="削除する発行先名を指定します。",
+                     description_en="Specify the subject name to delete."),
             ]
         )
 
@@ -36,8 +36,8 @@ class LicenseDel(feature.OneshotResultEdgeFeature, validator.Validator):
                 return self.RESP_WARN, msg, None
 
             licenses_dir = Path(args.client_data) / ".licenses"
-            license_name = common.safe_fname(args.license_name)
-            license_json_name = f"license-{license_name}.json"
+            subject_name = common.safe_fname(args.subject_name)
+            license_json_name = f"license-{subject_name}.json"
             is_safe, error_msg = validator.Validator.validate_safe_path(licenses_dir, license_json_name)
             if not is_safe:
                 msg = dict(warn=error_msg)
@@ -46,14 +46,14 @@ class LicenseDel(feature.OneshotResultEdgeFeature, validator.Validator):
 
             license_json_path = licenses_dir / license_json_name
             if not license_json_path.is_file():
-                msg = dict(warn=f"License '{args.license_name}' not found: '{license_json_path}'.")
+                msg = dict(warn=f"License '{args.subject_name}' not found: '{license_json_path}'.")
                 logger.warning(msg["warn"])
                 return self.RESP_WARN, msg, None
 
             license_json_path.unlink()
             msg = dict(success=dict(
-                data=dict(license_name=args.license_name, path=str(license_json_path)),
-                msg=f"License '{args.license_name}' deleted.",
+                data=dict(subject_name=args.subject_name, path=str(license_json_path)),
+                msg=f"License '{args.subject_name}' deleted.",
             ))
             return self.RESP_SUCCESS, msg, None
         except Exception as e:
@@ -63,7 +63,7 @@ class LicenseDel(feature.OneshotResultEdgeFeature, validator.Validator):
 
     def output_schema(self) -> type:
         class LicenseData(resdata.Base):
-            license_name: Union[str, None] = pydantic.Field(default=None, description="ライセンス名")
+            subject_name: Union[str, None] = pydantic.Field(default=None, description="発行先名")
             path: Union[str, None] = pydantic.Field(default=None, description="削除したライセンスのパス")
         class Data(resdata.Data):
             data: Union[LicenseData, None] = pydantic.Field(default=None, description="ライセンス削除情報")

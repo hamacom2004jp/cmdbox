@@ -120,6 +120,8 @@ class LimiterCounter(feature.OneshotResultEdgeFeature, validator.Validator):
         config = self.limiter_load._load_limiter_config(data_dir, limiter_name)
         _options = Options.getInstance(self.appcls, ver=self.ver)
         feat:limiter.LimitedFeature = _options.get_cmd_feature(config.get('target_mode'), config.get('target_cmd'))
+        if not isinstance(feat, limiter.LimitedFeature):
+            raise ValueError(f"Feature not found for mode '{config.get('target_mode')}' and cmd '{config.get('target_cmd')}'")
         target_option = config.get('target_option', {})
         target_option = target_option if isinstance(target_option, dict) else {}
         command_options = dict(mode=config.get('target_mode'), cmd=config.get('target_cmd'), **target_option)

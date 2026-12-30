@@ -149,10 +149,13 @@ cmdbox.confirm = (res, i18n=false, nosave=false) => {
  * @param {Array<string>} enable_prompt - プロンプトを有効にする場合の入力タイプのリスト
  * @param {Array<string>} prompt_placeholders - プロンプトの入力欄に表示するプレースホルダーのリスト
  * @param {Array<string>} prompt_default_values - プロンプトの入力欄のデフォルト値のリスト
+ * @param {number} prompt_col_width - プロンプトの入力欄のカラム幅（1〜12）
  * @returns {Promise<string|Array<string>|boolean|null>} - 入力された値、またはキャンセルされた場合はnull
  */
-cmdbox.prompt = (res, i18n=false, nosave=false, enable_prompt=['text'], prompt_placeholders=[], prompt_default_values=[]) => {
-    return cmdbox.message(res, i18n, nosave, false, false, enable_prompt, prompt_placeholders, prompt_default_values);
+cmdbox.prompt = (res, i18n=false, nosave=false,
+                 enable_prompt=['text'], prompt_placeholders=[], prompt_default_values=[], prompt_col_width=0) => {
+    return cmdbox.message(res, i18n, nosave, false, false,
+                          enable_prompt, prompt_placeholders, prompt_default_values, prompt_col_width);
 };
 /**
  * アラートメッセージ表示
@@ -164,10 +167,11 @@ cmdbox.prompt = (res, i18n=false, nosave=false, enable_prompt=['text'], prompt_p
  * @param {Array<string>} prompt_types - プロンプトを有効にする場合の入力タイプのリスト
  * @param {Array<string>} prompt_placeholders - プロンプトの入力欄に表示するプレースホルダーのリスト
  * @param {Array<string>} prompt_default_values - プロンプトの入力欄のデフォルト値のリスト
+ * @param {number} prompt_col_width - プロンプトの入力欄のカラム幅（1〜12）
  * @returns {Promise<string|Array<string>|boolean|null>} - 入力された値、またはキャンセルされた場合はnull
  */
 cmdbox.message = (res, i18n=false, nosave=false, enable_closebot=true, enable_confirm=false,
-                  prompt_types=[], prompt_placeholders=[], prompt_default_values=[]) => {
+                  prompt_types=[], prompt_placeholders=[], prompt_default_values=[], prompt_col_width=0) => {
     return new Promise((resolve) => {
         if (typeof res === 'object') {
             if (typeof res.success === 'string') res = res.success;
@@ -223,16 +227,20 @@ cmdbox.message = (res, i18n=false, nosave=false, enable_closebot=true, enable_co
                 const placeholder = prompt_placeholders.length>idx && prompt_placeholders[idx] || "Input here..."; 
                 const default_value = prompt_default_values.length>idx && prompt_default_values[idx] || "";
                 const input = $(`<input type="${val}" class="form-control" placeholder="${placeholder}" value="${default_value}">`);
-                const col_width = prompt_count==1?12:6;
+                const col_width = prompt_count==1?12:(!prompt_col_width?6:prompt_col_width);
                 const col = $(`<div class="col-${col_width} px-1"></div>`);
                 col.append(input);
                 rows.append(col);
                 inputs.push(input);
+                if (val === 'file') {
+                    input.attr('name', 'files');
+                    input.before(`<label class="form-label i18n">${placeholder}</label>`);
+                }
             });
             ok_btn.off('click').on('click', () => {
                 const values = inputs.map(input => input.val()).filter(val => val !== null && val !== '');
-                if (prompt_count == 1) return resolve(values[0]);
-                resolve(values);
+                if (prompt_count == 1) return resolve(values[0], inputs[0]);
+                resolve([...values, ...inputs]);
             });
             cancel_btn.off('click').on('click', () => {resolve(null);});
             inputs.forEach(input => {
@@ -2644,7 +2652,7 @@ cmdbox.choice_local_file = (unique_id) => {
             const formData = new FormData();
             const file = files[0];
             formData.append('files', file);
-            upload_target = $('<form class="d-none"><input class="filer_scope" type="hidden" value="current"></form>');
+            upload_target = $('<form class="d-none"><input class="filer_scope" type="hidden" value="client"></form>');
             $('body').append(upload_target);
             cmdbox.file_upload(upload_target, svpath, formData, false,
                 undefined,

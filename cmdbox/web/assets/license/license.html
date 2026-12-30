@@ -70,7 +70,22 @@
             <div class="status-surface">
                 <section id="license_this" class="menu-content active">
                     <div class="stat-card">
-                        <div class="stat-title i18n">This License</div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <div class="stat-title i18n mb-0">This License</div>
+                            <div class="flex-grow-1"></div>
+                            <button id="btn_license_cert_download" type="button" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-download"></i>
+                                <span class="i18n ms-1">Certificate</span>
+                            </button>
+                            <button id="btn_license_data_download" type="button" class="btn btn-outline-secondary btn-sm">
+                                <i class="fas fa-download"></i>
+                                <span class="i18n ms-1">License Data</span>
+                            </button>
+                            <button id="btn_license_install" type="button" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-upload"></i>
+                                <span class="i18n ms-1">Install License</span>
+                            </button>
+                        </div>
                         <div id="license_this_rows" class="license-copy"></div>
                     </div>
                 </section>
@@ -90,10 +105,13 @@
                             <table class="table table-sm table-flat table-hover mb-0">
                                 <thead>
                                     <tr>
-                                        <th class="i18n">Name</th>
-                                        <th class="i18n">Title</th>
+                                        <th class="i18n">Subject Name</th>
                                         <th class="i18n">Type</th>
-                                        <th class="i18n text-end">Actions</th>
+                                        <th class="i18n">App Class</th>
+                                        <th class="i18n">Version</th>
+                                        <th class="i18n">Period End</th>
+                                        <th class="i18n">Activate DateTime</th>
+                                        <th class="i18n">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody id="license_saved_rows"></tbody>

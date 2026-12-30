@@ -22,7 +22,7 @@ gui ( start ) : ``cmdbox -m gui -c start <Option>``
     "--ssl_listen_port <ssl_listen_port>","int","","","8443","","If omitted, `8443` is used."
     "--ssl_cert <ssl_cert>","file","","","","","Specify the SSL server certificate file."
     "--ssl_key <ssl_key>","file","","","","","Specify the SSL server private key file."
-    "--ssl_keypass <ssl_keypass>","str","","","","","Specify the composite password for the SSL server private key file."
+    "--ssl_keypass <ssl_keypass>","passwd","","","","","Specify the composite password for the SSL server private key file."
     "--ssl_ca_certs <ssl_ca_certs>","file","","","","","Specify the SSL server CA certificate file."
     "--signin_file <signin_file>","file","","required",".cmdbox/user_list.yml","","Specify a file containing users and passwords with which they can signin.Typically, specify '.cmdbox/user_list.yml'."
     "--session_domain <session_domain>","str","","","","","Specify the domain for which the signed-in user's session is valid."

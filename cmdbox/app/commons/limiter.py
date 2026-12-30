@@ -1,5 +1,6 @@
 from cmdbox.app import common, feature
 from cmdbox.app.commons import convert, redis_client
+from cmdbox.app.license.license import License
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
@@ -663,7 +664,8 @@ return cjson.encode(c)
         for path in sorted(limiter_dir.glob(f"{self.CONFIG_PREFIX}*.json")):
             try:
                 with path.open('r', encoding='utf-8') as f:
-                    configs.append(json.load(f))
+                    lobj = License.getInstance()
+                    configs.append(lobj.decrypt_dict(json.load(f)))
             except Exception:
                 pass
         return configs

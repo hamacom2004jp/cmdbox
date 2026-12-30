@@ -1,5 +1,6 @@
 from cmdbox.app import common, client, feature
 from cmdbox.app.commons import convert, redis_client, resdata, validator
+from cmdbox.app.license.license import License
 from cmdbox.app.options import Options
 from cmdbox.app.features.cli import cmdbox_limiter_plan_list
 from pathlib import Path
@@ -68,7 +69,8 @@ class LimiterDel(feature.OneshotResultEdgeFeature, validator.Validator):
                 result = dict(warn=f"Limiter configuration '{args.limiter_name}' not found at '{configure_path}'.")
                 logger.warning(f"Limiter configuration '{args.limiter_name}' not found at '{configure_path}'.")
                 return self.RESP_WARN, result, None
-            configure = common.load_file(configure_path, lambda f: json.load(f), mode='r', encoding='utf-8', nolock=True)
+            lobj = License.getInstance()
+            configure = common.load_file(configure_path, lambda f:  lobj.decrypt_dict(json.load(f)), mode='r', encoding='utf-8', nolock=True)
             adding_limiters = configure.get('adding_limiter')
             if adding_limiters:
                 if not isinstance(adding_limiters, list):
@@ -118,7 +120,8 @@ class LimiterDel(feature.OneshotResultEdgeFeature, validator.Validator):
                 result = dict(warn=f"Limiter configuration '{limiter_name}' not found at '{configure_path}'.")
                 redis_cli.rpush(reskey, result)
                 return self.RESP_WARN
-            configure = common.load_file(configure_path, lambda f: json.load(f), mode='r', encoding='utf-8', nolock=True)
+            lobj = License.getInstance()
+            configure = common.load_file(configure_path, lambda f: lobj.decrypt_dict(json.load(f)), mode='r', encoding='utf-8', nolock=True)
             adding_limiters = configure.get('adding_limiter')
             if adding_limiters:
                 if not isinstance(adding_limiters, list):

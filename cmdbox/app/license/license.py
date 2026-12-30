@@ -1,7 +1,6 @@
 from abc import abstractmethod
 from cmdbox.app import common
-from cmdbox.app.commons import cache
-from cmdbox.app.options import Options
+from cmdbox.app.commons import cache, convert
 from cmdbox.app.features.cli import cmdbox_web_gencert
 from cryptography import x509
 from cryptography.hazmat.backends import default_backend
@@ -11,6 +10,7 @@ from jwt.exceptions import ExpiredSignatureError
 from pathlib import Path
 from typing import Dict, Any, Union
 from contextlib import contextmanager
+import copy
 import importlib
 import inspect
 import json
@@ -34,17 +34,21 @@ class License(object):
     _sign_alg = 'RS256'
 
     @staticmethod
-    def getInstance(appcls=None, ver=None, language:str=None, logger:logging.Logger=None):
+    def getInstance(appcls=None, ver=None, language:str=None, logger:logging.Logger=None, cache_timeout:int=3600*24):
         if License._instance is not None:
             return License._instance
         try:
-            _options = Options.getInstance(appcls, ver)
-            license_module = _options.features_yml_data.get('license', {}).get('license_module')
+            # ライセンスモジュールの設定はソースコード内の値を利用する
+            features_yml = Path(ver.__file__).parent / 'extensions' / 'features.yml'
+            features_yml_data = common.load_yml(features_yml, nolock=True)
+            license_module = features_yml_data.get('license', {}).get('license_module')
             license_mod = importlib.import_module(license_module)
             license_members = inspect.getmembers(license_mod, inspect.isclass)
             for name, cls in license_members:
                 if cls is not License and issubclass(cls, License):
-                    lobj = cls(appcls, ver, language, logger)
+                    lobj = cls(appcls, ver, language, logger,
+                               features_yml_data, cache_timeout=cache_timeout)
+                    lobj.features_yml_data = features_yml_data
                     License._instance = lobj
                     return lobj
             return None
@@ -52,19 +56,42 @@ class License(object):
             logger.error(f'Failed to load license. {e}')
             raise e
 
-    def __init__(self, appcls, ver, language:str, logger:logging.Logger):
+    def __init__(self, appcls, ver, language:str, logger:logging.Logger,
+                 features_yml_data, cache_timeout:int=3600*24):
         self.appcls = appcls
         self.ver = ver
         self.language = language
         self.logger = logger
-        self.payload = None
         self.cache = cache.MemoryCache()
-        _options = Options.getInstance(self.appcls, self.ver)
-        self.license_conf = _options.features_yml_data.get('license', {}) or {}
+        self.cache_timeout = cache_timeout
+        self.license_conf = features_yml_data.get('license', {}) or {}
+        self.license_conf = copy.deepcopy(self.license_conf)
+        # 設定されたパスを確認し、必要に応じてアプリケーションディレクトリに変更する
+        app_path = Path(f'.{self.ver.__appid__}')
+        # ライセンスファイル
+        license_file = self.license_conf.get('license_file', 'license.data')
+        if not license_file.startswith(f'.{self.ver.__appid__}'):
+            self.license_conf['license_file'] = app_path / license_file
+        # ライセンス証明書ファイル
+        license_cert = self.license_conf.get('license_cert', 'license.crt')
+        if not license_cert.startswith(f'.{self.ver.__appid__}'):
+            self.license_conf['license_cert'] = app_path / license_cert
+        # 証明書ファイル
+        cert_file = self.license_conf.get('cert_file', 'license.crt')
+        if not cert_file.startswith(f'.{self.ver.__appid__}'):
+            self.license_conf['cert_file'] = app_path / cert_file
+        public_key = self.license_conf.get('public_key', 'license.pkey')
+        # 公開鍵ファイル
+        if not public_key.startswith(f'.{self.ver.__appid__}'):
+            self.license_conf['public_key'] = app_path / public_key
+        # 秘密鍵ファイル
+        private_key = self.license_conf.get('private_key', 'license.key')
+        if not private_key.startswith(f'.{self.ver.__appid__}'):
+            self.license_conf['private_key'] = app_path / private_key
 
     @contextmanager
     def _process_lock(self):
-        license_file = self.license_conf.get('license_file', 'license.data') or 'license.data'
+        license_file = self.license_conf.get('license_file')
         lock_file = Path(f'{license_file}.process.lock')
         lock_file.parent.mkdir(parents=True, exist_ok=True)
 
@@ -117,6 +144,39 @@ class License(object):
                 self.gen_license()
                 self.logger.info('The license file could not be loaded, so a temporary license will be created.')
 
+    def get_payload(self, license_data:str) -> Dict[str, Any]:
+        """
+        指定されたライセンスデータからペイロードを取得します。
+
+        Args:
+            license_data (str): ライセンスデータの文字列
+        Returns:
+            Dict[str, Any]: ライセンスのペイロード
+        Raises:
+            License.LicenseError: ライセンスデータが無効な場合に発生します。
+        """
+        try:
+            parts = str(license_data).strip().split('.')
+            if len(parts) < 2:
+                raise License.LicenseError("Invalid license format")
+            license_token = parts[1].strip()
+            if not license_token:
+                raise License.LicenseError("Invalid license format")
+            # JWTのpayloadはbase64urlかつpadding省略されるため補完してデコードする
+            license_token += '=' * (-len(license_token) % 4)
+            decoded = convert.b64str2str(license_token.encode('ascii'))
+            data = json.loads(decoded)
+        except (ValueError, UnicodeDecodeError) as e:
+            raise License.LicenseError(f"Invalid license payload encoding: {e}")
+        except json.JSONDecodeError as e:
+            raise License.LicenseError(f"Invalid license data: {e}")
+        if not isinstance(data, dict):
+            raise License.LicenseError("License data must be a JSON object")
+        payload = data.get("payload", data)
+        if not isinstance(payload, dict):
+            raise License.LicenseError("Payload in license data must be a JSON object")
+        return payload
+
     @abstractmethod
     def load_license(self) -> Dict[str, Any]:
         """
@@ -125,6 +185,21 @@ class License(object):
             Dict[str, Any]: ライセンスに含まれるデータ
         """
         raise NotImplementedError('load_license method must be implemented by subclass')
+
+    def load_cert(self) -> x509.Certificate:
+        """
+        証明書を読み込みます。
+        Returns:
+            x509.Certificate: 読み込まれた証明書
+        """
+        certificate = self.cache.get('certificate')
+        if certificate is not None:
+            return certificate
+        cert_file = self.license_conf.get('cert_file')
+        with open(cert_file, 'rb') as f:
+            certificate = x509.load_pem_x509_certificate(f.read(), backend=default_backend())
+        self.cache.set('certificate', certificate, self.cache_timeout)
+        return certificate
 
     class LicenseError(Exception):
         pass
@@ -191,6 +266,17 @@ class License(object):
         """
         raise NotImplementedError('encrypt method must be implemented by subclass')
 
+    def encrypt_dict(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        辞書データを暗号化します。
+        Args:
+            data (Dict[str, Any]): 暗号化する辞書データ
+        Returns:
+            Dict[str, Any]: 暗号化された辞書データ
+        """
+        encrypted_data = dict(encrypted_data=self.encrypt(common.to_str(data)))
+        return encrypted_data
+
     @abstractmethod
     def decrypt(self, str_data:str) -> str:
         """
@@ -202,45 +288,59 @@ class License(object):
         """
         raise NotImplementedError('decrypt method must be implemented by subclass')
 
+    def decrypt_dict(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        辞書データを復号化します。
+        Args:
+            data (Dict[str, Any]): 復号化する辞書データ
+        Returns:
+            Dict[str, Any]: 復号化された辞書データ
+        """
+        if 'encrypted_data' not in data:
+            return data
+        decrypted_data = json.loads(self.decrypt(data['encrypted_data']))
+        return decrypted_data
+
     def gen_cert(self):
         """
         秘密鍵と公開鍵証明書を生成します。
         """
-        public_key = self.license_conf.get('public_key', 'license.pkey') or 'license.pkey'
-        private_key = self.license_conf.get('private_key', 'license.key') or 'license.key'
-        license_cert = self.license_conf.get('cert_file', 'license.crt') or 'license.crt'
+        public_key = self.license_conf.get('public_key')
+        private_key = self.license_conf.get('private_key')
+        cert_file = self.license_conf.get('cert_file')
         cert_issuer = self.license_conf.get('cert_issuer', self.ver.__appid__) or self.ver.__appid__
         cert_subject = self.license_conf.get('cert_subject', self.ver.__appid__) or self.ver.__appid__
         cert_validity_days = self.license_conf.get('cert_validity_days', 365) or 365
 
-        if not Path(license_cert).exists():
+        if not Path(cert_file).exists():
             gencert = cmdbox_web_gencert.WebGencert(self.appcls, self.ver, self.language)
             gencert.gen_cert(self.logger, cert_issuer, cert_subject, cert_subject, cert_validity_days,
-                            license_cert, "PEM", public_key, "PEM", private_key, "PEM")
+                            cert_file, "PEM", public_key, "PEM", private_key, "PEM")
 
-    def gen_license(self, license_file:str=None,
-                    machine_info:Dict[str, Any]=None, machine_hashes:Dict[str, Any]=None) -> Dict[str, Any]:
+    def gen_license(self, license_file:str=None, payload:Dict[str, Any]=None) -> Dict[str, Any]:
         """
         ライセンスファイルを生成します。
         Args:
             license_file (str, optional): 生成するライセンスファイルのパス。指定しない場合は設定から取得。
-            machine_info (Dict[str, Any], optional): マシン情報の辞書。指定しない場合はNone。
-            machine_hashes (Dict[str, Any], optional): マシンハッシュの辞書。指定しない場合はNone。
+            payload (Dict[str, Any], optional): ライセンスのペイロード。指定しない場合は設定から取得。
 
         Returns:
             Dict[str, Any]: 生成されたライセンス情報のpayloadの辞書
         """
         private_key = self.license_conf.get('private_key')
-        license_cert = self.license_conf.get('cert_file', 'license.crt') or 'license.crt'
-        license_file = license_file or self.license_conf.get('license_file', 'license.data') or 'license.data'
+        cert_file = self.license_conf.get('cert_file')
+        license_file = license_file or self.license_conf.get('license_file')
+        license_cert = self.license_conf.get('license_cert')
         encrypt_pass = self.license_conf.get('encrypt_pass')
         license_validity_days = self.license_conf.get('license_validity_days', 365) or 365
         period_start = datetime.now(tz=License._tz)
         period_end = period_start + timedelta(days=license_validity_days)
-        payload = self.license_conf.get('payload', {})
+        payload = payload or self.license_conf.get('payload', {}) or {}
+        machine_info = payload.get('machine_info')
+        machine_hashes = payload.get('machine_hashes')
 
         # 新しいライセンスの生成準備
-        with open(license_cert, 'rb') as f:
+        with open(cert_file, 'rb') as f:
             certificate = x509.load_pem_x509_certificate(f.read(), backend=default_backend())
         with open(private_key, 'rb') as f:
             private_key = serialization.load_pem_private_key(f.read(), None, backend=default_backend())
@@ -250,7 +350,6 @@ class License(object):
         period_end = period_end or now + timedelta(minutes=10)
         # データ暗号化用のパスワードの設定
         encrypt_pass = encrypt_pass and common.hash_password(encrypt_pass, License._hash_alg) or None
-        payload = payload or {}
         payload = {**dict(appcls=self.ver.__title__, ver=self.ver.__version__,
                           createdt=now.isoformat(timespec=License._timespec),
                           period_start=period_start.isoformat(timespec=License._timespec),
@@ -263,16 +362,19 @@ class License(object):
         if machine_hashes and not all(k in _mh and machine_hashes[k] == _mh[k] for k in machine_hashes):
             raise License.LicenseError("Provided machine_hashes do not match the computed machine hashes.")
         machine_hashes = machine_hashes or _mh
+        payload['machine_info'] = machine_info
+        payload['machine_hashes'] = machine_hashes
         lic_json = dict(sub=certificate.subject.rfc4514_string(),
                         iss=certificate.issuer.rfc4514_string(),
                         aud=f"{self.ver.__title__}-v{self.ver.__version__}",
                         exp=int(period_end.timestamp()),
-                        payload=payload,
-                        machine_info=machine_info,
-                        machine_hashes=machine_hashes)
+                        payload=payload)
         # ライセンス情報をJWT形式で保存
         with open(license_file, 'wb') as f:
             f.write(jwt.encode(lic_json, private_key, algorithm=License._sign_alg).encode('utf-8'))
+        # 署名で使用した証明書を保存
+        with open(license_cert, 'wb') as f:
+            f.write(certificate.public_bytes(serialization.Encoding.PEM))
         return payload
 
     def _run_cmd(self, args: list[str], timeout:float=3.0) -> Union[str, None]:
@@ -312,7 +414,7 @@ class License(object):
         # ホスト名を取得
         name = platform.node() or socket.gethostname()
         name = name.strip().lower() or None
-        self.cache.set("hostname", name, 3600*24)
+        self.cache.set("hostname", name, self.cache_timeout)
         return name
 
     def get_machine_guid(self) -> Union[str, None]:
@@ -335,10 +437,10 @@ class License(object):
                 ) as key:
                     val, _ = winreg.QueryValueEx(key, "MachineGuid")
                     val = str(val).strip().lower() or None
-                    self.cache.set("machine_guid", val, 3600*24)
+                    self.cache.set("machine_guid", val, self.cache_timeout)
                     return val
             except OSError:
-                self.cache.set("machine_guid", None, 3600*24)
+                self.cache.set("machine_guid", None, self.cache_timeout)
                 return None
         if sys_name == "linux":
             for p in ("/etc/machine-id", "/var/lib/dbus/machine-id"):
@@ -346,9 +448,9 @@ class License(object):
                 if path.is_file():
                     val = path.read_text(encoding="utf-8", errors="ignore").strip().lower()
                     if val:
-                        self.cache.set("machine_guid", val, 3600*24)
+                        self.cache.set("machine_guid", val, self.cache_timeout)
                         return val
-            self.cache.set("machine_guid", None, 3600*24)
+            self.cache.set("machine_guid", None, self.cache_timeout)
             return None
         if sys_name == "darwin":
             out = self._run_cmd(["ioreg", "-rd1", "-c", "IOPlatformExpertDevice"])
@@ -356,9 +458,9 @@ class License(object):
                 m = re.search(r'"IOPlatformUUID"\s*=\s*"([^"]+)"', out)
                 if m:
                     val = m.group(1).strip().lower()
-                    self.cache.set("machine_guid", val, 3600*24)
+                    self.cache.set("machine_guid", val, self.cache_timeout)
                     return val
-        self.cache.set("machine_guid", None, 3600*24)
+        self.cache.set("machine_guid", None, self.cache_timeout)
         return None
 
     def get_disk_uuid(self) -> Union[str, None]:
@@ -387,11 +489,11 @@ class License(object):
                     serial = (data.get("Serial") or "").strip().lower()
                     if part_uuid or serial:
                         val = f"{part_uuid}:{serial}"
-                        self.cache.set("disk_uuid", val, 3600*24)
+                        self.cache.set("disk_uuid", val, self.cache_timeout)
                         return val
                 except json.JSONDecodeError:
                     pass
-            self.cache.set("disk_uuid", None, 3600*24)
+            self.cache.set("disk_uuid", None, self.cache_timeout)
             return None
         if sys_name == "linux":
             # ルート(/)が載るブロックデバイスの UUID / PARTUUID を取得
@@ -400,7 +502,7 @@ class License(object):
                 uuid = self._run_cmd(["blkid", "-s", "UUID", "-o", "value", src])
                 if uuid:
                     val = uuid.lower()
-                    self.cache.set("disk_uuid", val, 3600*24)
+                    self.cache.set("disk_uuid", val, self.cache_timeout)
                     return val
             # 代替: /dev/disk/by-uuid からシンボリックリンク照合
             by_uuid = Path("/dev/disk/by-uuid")
@@ -409,9 +511,9 @@ class License(object):
                 for entry in by_uuid.iterdir():
                     if str(entry.resolve()) == real_src:
                         val = entry.name.lower()
-                        self.cache.set("disk_uuid", val, 3600*24)
+                        self.cache.set("disk_uuid", val, self.cache_timeout)
                         return val
-            self.cache.set("disk_uuid", None, 3600*24)
+            self.cache.set("disk_uuid", None, self.cache_timeout)
             return None
         if sys_name == "darwin":
             out = self._run_cmd(["diskutil", "info", "/"])
@@ -420,9 +522,9 @@ class License(object):
                     m = re.search(rf"{re.escape(key)}:\s*([A-Fa-f0-9-]+)", out)
                     if m:
                         val = m.group(1).strip().lower()
-                        self.cache.set("disk_uuid", val, 3600*24)
+                        self.cache.set("disk_uuid", val, self.cache_timeout)
                         return val
-        self.cache.set("disk_uuid", None, 3600*24)
+        self.cache.set("disk_uuid", None, self.cache_timeout)
         return None
 
     def get_cpu_generation_info(self) -> Dict[str, Union[str, None]]:
@@ -491,7 +593,7 @@ class License(object):
                 elif "Apple M" in brand:
                     gen_hint = brand
         val = dict(brand=brand, family_model=family_model, gen_hint=gen_hint,)
-        self.cache.set("cpu_generation_info", val, 3600*24)
+        self.cache.set("cpu_generation_info", val, self.cache_timeout)
         return val
 
     def collect_fingerprint_components(self) -> Dict[str, Any]:

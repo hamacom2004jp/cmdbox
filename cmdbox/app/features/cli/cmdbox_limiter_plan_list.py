@@ -1,5 +1,6 @@
 from cmdbox.app import common, client, feature
 from cmdbox.app.commons import cache, convert, redis_client, resdata, validator
+from cmdbox.app.license.license import License
 from cmdbox.app.options import Options
 from pathlib import Path
 from typing import Dict, Any, Tuple, List, Union
@@ -80,12 +81,13 @@ class LimiterPlanList(feature.OneshotResultEdgeFeature, validator.Validator):
             plan_dir = data_dir / ".limiter"
             results: List[Dict[str, Any]] = []
             if plan_dir.exists() and plan_dir.is_dir():
+                lobj = License.getInstance()
                 for p in sorted(plan_dir.glob(f"plan-{kwd}.json")):
                     name = p.stem
                     if not name.startswith('plan-'):
                         continue
                     with p.open('r', encoding='utf-8') as f:
-                        cfg = json.load(f)
+                        cfg = lobj.decrypt_dict(json.load(f))
                     results.append(dict(
                         name=name[len('plan-'):],
                         plan_title=cfg.get('plan_title', None),

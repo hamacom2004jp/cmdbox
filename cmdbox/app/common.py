@@ -424,7 +424,7 @@ def safe_fname(fname:str) -> str:
     Returns:
         str: 置換後のファイル名
     """
-    fname = re.sub('[_]', '-_-',str(fname))
+    #fname = re.sub('[_]', '-_-',str(fname))
     return re.sub(r'[\s:;\\/,\.\?\#\$\%\^\&\!\@\*\~\|\<\>\(\)\{\}\[\]\'\"\`]', '_',str(fname))
 
 def check_fname(fname:str) -> bool:
@@ -579,7 +579,10 @@ def copy_sample(data:Path, ver=version, tenant_id:str=None):
         dst_config = dst_config / tenant_id
     dst_config.mkdir(parents=True, exist_ok=True)
     if not (dst_config / 'features.yml').exists():
-        shutil.copy2(src / 'features.yml', dst_config / 'features.yml')
+        yml = load_yml(src / 'features.yml', nolock=True)
+        if 'license' in yml:
+            del yml['license']
+        save_yml(dst_config / 'features.yml', yml, nolock=False)
     if not (dst_config / 'user_list.yml').exists():
         shutil.copy2(src / 'user_list.yml', dst_config / 'user_list.yml')
     # 初期データをコピー

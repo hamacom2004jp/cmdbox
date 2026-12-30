@@ -1,5 +1,6 @@
 from cmdbox.app import common, client, feature
 from cmdbox.app.commons import convert, redis_client, resdata, validator
+from cmdbox.app.license.license import License
 from cmdbox.app.options import Options
 from pathlib import Path
 from typing import Dict, Any, Tuple, List, Union
@@ -52,7 +53,8 @@ class LimiterLoad(feature.OneshotResultEdgeFeature, validator.Validator):
                 logger.warning(f"Limiter configuration '{args.limiter_name}' not found at '{configure_path}'.")
                 return self.RESP_WARN, result, None
             with configure_path.open('r', encoding='utf-8') as f:
-                configure = json.load(f)
+                lobj = License.getInstance()
+                configure = lobj.decrypt_dict(json.load(f))
             out = dict(success=dict(data=configure))
             return self.RESP_SUCCESS, out, None
 
@@ -111,7 +113,8 @@ class LimiterLoad(feature.OneshotResultEdgeFeature, validator.Validator):
             raise FileNotFoundError(f"Limiter configuration '{limiter_name}' not found at '{configure_path}'.")
         
         with configure_path.open('r', encoding='utf-8') as f:
-            return json.load(f)
+            lobj = License.getInstance()
+            return lobj.decrypt_dict(json.load(f))
 
     def svrun(self, data_dir: Path, logger: logging.Logger, redis_cli: redis_client.RedisClient, msg: List[str],
               sessions: Dict[str, Dict[str, Any]]) -> int:

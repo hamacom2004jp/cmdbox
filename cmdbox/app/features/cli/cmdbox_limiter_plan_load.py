@@ -1,5 +1,6 @@
 from cmdbox.app import common, client, feature
 from cmdbox.app.commons import convert, limiter, redis_client, resdata, validator
+from cmdbox.app.license.license import License
 from cmdbox.app.options import Options
 from cmdbox.app.features.cli import cmdbox_limiter_counter, cmdbox_limiter_load, cmdbox_limiter_billing_load
 from pathlib import Path
@@ -151,7 +152,8 @@ class LimiterPlanLoad(feature.OneshotResultEdgeFeature, validator.Validator):
             raise FileNotFoundError(f"Plan configuration '{plan_name}' not found at '{configure_path}'.")
         
         with configure_path.open('r', encoding='utf-8') as f:
-            configure = json.load(f)
+            lobj = License.getInstance()
+            configure = lobj.decrypt_dict(json.load(f))
         
         return configure
 

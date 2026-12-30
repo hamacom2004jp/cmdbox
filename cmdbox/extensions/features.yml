@@ -80,14 +80,13 @@ license:
   license_module:                       # Specify the license module to be used.
     cmdbox.app.license.local_license
   license_file: license.data            # Specify the license file to be used.
+  license_cert: license.crt             # Specify the license certificate file to be used.
   license_validity_days: 365            # Specify the validity period of the license in days.
   cert_subject: hamacom2004jp.github.io # Specify the subject of the certificate.
   cert_issuer: hamacom2004jp.github.io  # Specify the issuer of the certificate.
-  cert_file: license.crt                # Specify the certificate file to be used.
+  cert_file: license_self.crt           # Specify the certificate file to be used.
   cert_validity_days: 365               # Specify the validity period of the certificate in days.
-  public_key: license.pkey              # Specify the public key file to be used.
-  private_key: license.key              # Specify the private key file to be used.
+  public_key: license_self.pkey         # Specify the public key file to be used.
+  private_key: license_self.key         # Specify the private key file to be used.
   encrypt_pass: encryption_password     # Specify the encryption password.
-  payload:
-    license_title: Initial License      # Specify the license type for the license payload.
-    license_type: onpremises            # Specify the license type for the license payload.
+  payload: {}                           # Specify the payload for the license. dictionary containing license details.

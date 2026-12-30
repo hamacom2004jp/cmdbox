@@ -16,14 +16,12 @@ license ( add ) : ``cmdbox -m license -c add <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--license_name <license_name>","str","","required","","","Specify the license name."
-    "--license_title <license_title>","str","","","","","Specify the license title."
-    "--license_type <license_type>","str","","","","","Specify the license type."
-    "--license_validity_days <license_validity_days>","int","","","","","Specify the license validity period in days."
-    "--encrypt_pass <encrypt_pass>","passwd","","","","","Specify the license encryption password."
-    "--tenant_id <tenant_id>","str","","","","","Specify the tenant ID."
-    "--tenant_type <tenant_type>","str","","","","","Specify the tenant type."
-    "--tenant_key <tenant_key>","passwd","","","","","Specify the tenant key."
+    "--subject_name <subject_name>","str","","required","","","Specify the subject name."
+    "--license_type <license_type>","str","","","","onpremises | private_cloud | public_cloud | hybrid","Specify the license type."
+    "--license_validity_days <license_validity_days>","int","","","365","","Specify the license validity period in days."
+    "--license_data <license_data>","file","","required","","","Specify the details of the user-created license. A validated license will be created based on these details."
+    "--fwpath <fwpath>","file","multi","required","","","Specify the path to determine whether the specified path is out of bounds. If it is not under this path, it will result in an error."
+    "--rjpath <rjpath>","file","multi","","","","If the specified path matches the requested path, access will be denied. Interpreted as a regular expression."
 
 **Output Schema**
 
@@ -41,11 +39,9 @@ This command implements ``output_schema()`` returning ``Result`` model.
           }
         ],
         "data": {
-          "license_name": "string",
+          "subject_name": "string",
           "path": "string",
-          "license_type": "string",
-          "tenant_id": "string",
-          "tenant_type": "string"
+          "license_type": "string"
         },
         "msg": "string"
       },
@@ -64,11 +60,9 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.save_mode","str | null","no","null","保存モード"
     "success.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
     "success.data","LicenseData | null","no","null","ライセンス追加情報"
-    "success.data.license_name","str | null","no","null","ライセンス名"
+    "success.data.subject_name","str | null","no","null","発行先名"
     "success.data.path","str | null","no","null","保存先パス"
     "success.data.license_type","str | null","no","null","ライセンスタイプ"
-    "success.data.tenant_id","str | null","no","null","テナントID"
-    "success.data.tenant_type","str | null","no","null","テナントタイプ"
     "success.msg","str | null","no","null","処理結果メッセージ"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
     "warn.save_mode","str | null","no","null","保存モード"
@@ -78,6 +72,12 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "error.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
     "output_schema","dict[str, any] | null","no","null","スキーマ情報"
     "end","bool | null","no","null","終了フラグ"
+
+
+license ( cert ) : ``cmdbox -m license -c cert <Option>``
+=========================================================
+
+- Get the certificate file used by license add.
 
 
 license ( del ) : ``cmdbox -m license -c del <Option>``
@@ -90,7 +90,7 @@ license ( del ) : ``cmdbox -m license -c del <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--license_name <license_name>","str","","required","","","Specify the license name to delete."
+    "--subject_name <subject_name>","str","","required","","","Specify the subject name to delete."
 
 **Output Schema**
 
@@ -108,7 +108,7 @@ This command implements ``output_schema()`` returning ``Result`` model.
           }
         ],
         "data": {
-          "license_name": "string",
+          "subject_name": "string",
           "path": "string"
         },
         "msg": "string"
@@ -128,7 +128,7 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.save_mode","str | null","no","null","保存モード"
     "success.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
     "success.data","LicenseData | null","no","null","ライセンス削除情報"
-    "success.data.license_name","str | null","no","null","ライセンス名"
+    "success.data.subject_name","str | null","no","null","発行先名"
     "success.data.path","str | null","no","null","削除したライセンスのパス"
     "success.msg","str | null","no","null","処理結果メッセージ"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
@@ -151,7 +151,7 @@ license ( list ) : ``cmdbox -m license -c list <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--kwd <kwd>","str","","","","","Specify the license name to search for. Searches for partial matches."
+    "--kwd <kwd>","str","","","","","Specify the subject name to search for. Searches for partial matches."
 
 **Output Schema**
 
@@ -170,10 +170,9 @@ This command implements ``output_schema()`` returning ``Result`` model.
         ],
         "data": [
           {
-            "license_name": "string",
-            "license_title": "string",
+            "subject_name": "string",
             "license_type": "string",
-            "path": "string"
+            "payload": {}
           }
         ],
         "msg": "string"
@@ -193,10 +192,9 @@ This command implements ``output_schema()`` returning ``Result`` model.
     "success.save_mode","str | null","no","null","保存モード"
     "success.performance","list[KeyVal] | null","no","null","パフォーマンス情報のリスト"
     "success.data","list[LicenseData]","no","(必須)","ライセンス一覧"
-    "success.data.license_name","str | null","no","null","ライセンス名"
-    "success.data.license_title","str | null","no","null","ライセンスタイトル"
+    "success.data.subject_name","str | null","no","null","発行先名"
     "success.data.license_type","str | null","no","null","ライセンスタイプ"
-    "success.data.path","str | null","no","null","ライセンス保存先パス"
+    "success.data.payload","dict[str, any]","no","(必須)","ライセンスのペイロード"
     "success.msg","str | null","no","null","処理結果メッセージ"
     "warn","dict[str, any] | list[any] | Data | str | bool | null","no","null","警告がある場合の結果"
     "warn.save_mode","str | null","no","null","保存モード"
@@ -218,7 +216,7 @@ license ( load ) : ``cmdbox -m license -c load <Option>``
     :header-rows: 1
 
     "Option","Type","Multi","Required","Default","Choices","Description"
-    "--license_name <license_name>","str","","required","","","Specify the license name to load."
+    "--subject_name <subject_name>","str","","required","","","Specify the subject name to load."
 
 **Output Schema**
 

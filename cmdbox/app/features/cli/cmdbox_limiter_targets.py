@@ -1,6 +1,7 @@
 from cmdbox.app import common, client, feature
 from cmdbox.app.commons import convert, limiter, redis_client, resdata, validator
 from cmdbox.app.features.cli import cmdbox_limiter_counter, cmdbox_limiter_evidences, cmdbox_limiter_list, cmdbox_limiter_load
+from cmdbox.app.license.license import License
 from cmdbox.app.options import Options
 from typing import Dict, Any, Tuple, List, Union
 import argparse
@@ -235,7 +236,8 @@ class LimiterTargets(feature.OneshotResultEdgeFeature, validator.Validator):
                     if not name.startswith('limiter-'):
                         continue
                     with p.open('r', encoding='utf-8') as f:
-                        cfg = json.load(f)
+                        lobj = License.getInstance()
+                        cfg = lobj.decrypt_dict(json.load(f))
                     lt.append(dict(
                         name=name[len('limiter-'):],
                         limiter_title=cfg.get('limiter_title', None),
